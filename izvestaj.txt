@@ -1,0 +1,8 @@
+7 prelaza
+  Bácsszentgyörgy–Raština                  | 07:00-19:00  | ka HU 0 (Nincs 15 percet meghaladó vára) | ka RS 0 | auto True | Rasina
+  Hercegszántó - Backi Breg                | 00:00-24:00  | ka HU 0 (Nincs 15 percet meghaladó vára) | ka RS 0 | auto True | Bački Breg
+  Kübekháza - Rabe (Rábé)                  | 07:00-19:00  | ka HU 0 (Nincs 15 percet meghaladó vára) | ka RS 0 | auto True | Rabe
+  Röszke - Horgoš autópálya                | 00:00-24:00  | ka HU 0 (Nincs 15 percet meghaladó vára) | ka RS 60 | auto True | Horgoš
+  Röszke - Horgoš közút                    | 00.00-24.00  | ka HU 0 (Nincs 15 percet meghaladó vára) | ka RS 0 | auto True | Horgoš 2
+  Tiszasziget - Đala                       | 07:00-19:00  | ka HU 0 (Nincs 15 percet meghaladó vára) | ka RS 0 | auto True | Đala
+  Tompa - Kelebia                          | 00:00-24:00  | ka HU 0 (Nincs 15 percet meghaladó vára) | ka RS 0 | auto True | Kelebija
