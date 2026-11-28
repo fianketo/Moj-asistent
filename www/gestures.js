@@ -62,6 +62,7 @@
   function probeSheet() {
     const sheet = document.getElementById('sheet');
     if (H.on || H.busy || drag.active || document.getElementById('sheetBg').hidden) return;
+    if (sheet.querySelector('[data-noprobe]')) return; // npr. kamere – unapred pripremanje bi pokrenulo dodatne plejere
     const seg = [...sheet.querySelectorAll('.seg')].find(visible); if (!seg) return;
     const btns = [...seg.querySelectorAll('button')].filter(visible), i = btns.findIndex((b) => b.classList.contains('on'));
     if (i < 0) return;

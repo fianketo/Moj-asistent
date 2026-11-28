@@ -23,7 +23,7 @@ const OTHER_CAMS = [['Batrovci', 'Hrvatska'], ['Šid', 'Hrvatska'], ['Sremska Ra
 // ---- plejer: hls.js se učitava tek kad zatreba
 let hlsLib = null;
 const loadHls = () => hlsLib || (hlsLib = new Promise((res, rej) => { if (window.Hls) return res(window.Hls); const sc = document.createElement('script'); sc.src = 'vendor/hls.light.min.js'; sc.onload = () => res(window.Hls); sc.onerror = rej; document.head.appendChild(sc); }));
-let camPlayers = [], camStop = 0, camWatch = 0;
+let camPlayers = [], camStop = 0, camWatch = 0, camGen = 0;
 function stopCams() {
   clearTimeout(camStop); clearInterval(camWatch);
   camPlayers.forEach((p) => { try { p.h && p.h.destroy(); } catch { /* */ } }); camPlayers = [];
@@ -31,8 +31,10 @@ function stopCams() {
 }
 async function playCams(urls) {
   stopCams();
-  const vids = [...document.querySelectorAll('.cam-v video')];
+  const gen = ++camGen; // radi samo poslednje pokretanje (dva plejera na istom videu se „otimaju“ o sliku)
   const H = await loadHls().catch(() => null);
+  if (gen !== camGen) return;
+  const vids = [...document.querySelectorAll('.cam-v video')];
   vids.forEach((v, k) => {
     const box = v.closest('.cam-v'), p = { v, box, h: null, stuck: 0, lastT: -1, tries: 0 };
     box.classList.add('loading'); box.classList.remove('err', 'paused');
@@ -46,8 +48,10 @@ async function playCams(urls) {
         manifestLoadingMaxRetry: 6, levelLoadingMaxRetry: 6, fragLoadingMaxRetry: 6, lowLatencyMode: false });
       h.on(H.Events.MANIFEST_PARSED, go);
       h.on(H.Events.ERROR, (e, d) => {
-        (window.__camLog = window.__camLog || []).push(`${k}:${d.type}/${d.details}${d.fatal ? ' FATAL' : ''}${d.reason ? ' ' + d.reason : ''}${d.error ? ' ' + (d.error.message || d.error) : ''}`.slice(0, 200));
+        if (window.__camLog) window.__camLog.push(`${k}:${d.type}/${d.details}${d.fatal ? ' FATAL' : ''}${d.reason ? ' ' + d.reason : ''}${d.error ? ' ' + (d.error.message || d.error) : ''}`.slice(0, 200));
         if (!d.fatal) return;
+        const off = d.details === 'manifestLoadError' && d.response && d.response.code === 404; // kamera ne emituje
+        if (off) { box.classList.remove('loading'); box.classList.add('err'); setTimeout(() => { if (gen === camGen && box.isConnected) { box.classList.remove('err'); box.classList.add('loading'); h.loadSource(urls[k]); } }, 30e3); return; }
         if (d.type === H.ErrorTypes.NETWORK_ERROR && p.tries++ < 5) { setTimeout(() => h.startLoad(), 1500); }
         else if (d.type === H.ErrorTypes.MEDIA_ERROR && p.tries++ < 5) { h.recoverMediaError(); }
         else { box.classList.remove('loading'); box.classList.add('err'); }
@@ -77,7 +81,7 @@ async function playCams(urls) {
 function camSheet(name, back) {
   const c = CAMS[name]; if (!c) return;
   let src = 'mup';
-  const draw = () => `<div class="pr-wrap" id="camWrap"><h3>📹 ${esc(name)}</h3>
+  const draw = () => `<div class="pr-wrap" id="camWrap" data-noprobe><h3>📹 ${esc(name)}</h3>
     ${c.amss ? `<div class="seg seg-in" style="position:static"><button class="${src === 'mup' ? 'on' : ''}" data-cam="src" data-v="mup">MUP Srbije</button><button class="${src === 'amss' ? 'on' : ''}" data-cam="src" data-v="amss">AMSS</button></div>` : ''}
     ${['Ulaz u Srbiju', 'Izlaz iz Srbije'].map((l) => `<div class="cam-v" data-cam="tap"><span class="cam-l">${l}</span><video playsinline muted autoplay></video><span class="cam-st"></span><button class="cam-play" data-cam="play">▶ Nastavi prenos</button></div>`).join('')}
     <p class="nut-src">Prenos uživo: ${src === 'mup' ? 'MUP Srbije – Uprava granične policije' : 'AMSS i MUP Srbije'} (javni prenos sa zvaničnog sajta). Aplikacija ništa ne snima niti čuva. Prenos se zaustavlja posle 2 minuta da štedi mobilni internet.</p>
