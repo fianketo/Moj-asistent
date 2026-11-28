@@ -1,149 +1,126 @@
 == Horgoš (mup)
-2s: 0.0L | 0.0PL
-4s: 0.0PL | 0.0PL
-6s: 5.2 | 0.0L
-8s: 5.0 | 0.0L
-10s: 0.0L | 0.0L
-12s: 5.1 | 0.0L
-14s: 0.0L | 0.0L
-16s: 5.2 | 0.0L
-18s: 5.0 | 0.0L
-20s: 0.0L | 0.0L
-22s: 5.2 | 0.0L
-24s: 5.0 | 0.0L
-26s: 0.0L | 0.0L
-28s: 4.1 | 0.0L
-30s: 0.0L | 0.0L
-32s: 0.0L | 0.0L
-34s: 5.1 | 0.0L
-36s: 0.0L | 0.0L
-38s: 4.2L | 0.0L
-40s: 4.1 | 0.0L
+2s: 5.8 | 0.0PE
+4s: 7.8 | 0.0PE
+6s: 9.8 | 0.0PE
+8s: 11.8 | 0.0PE
+10s: 13.8 | 0.0PE
+12s: 15.8 | 0.0PE
+14s: 17.8 | 0.0PE
+16s: 19.8 | 0.0PE
+18s: 21.8 | 0.0PE
+20s: 23.8 | 0.0PE
+22s: 25.8 | 0.0PE
+24s: 27.8 | 0.0PE
+26s: 29.8 | 0.0PE
+28s: 31.8 | 0.0PE
+30s: 33.8 | 0.0PE
+32s: 35.8 | 0.0PE
+34s: 37.8 | 0.0PE
+36s: 39.9 | 0.0PE
+38s: 41.9 | 0.0PE
+40s: 43.9 | 0.0PE
 LOG:
 1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-INFO: {"lv":[],"live":null} || {"lv":[[0,0,null,null]],"live":267.07250000000005} || {"lv":[[0,0,null,null]],"live":4.1113} || {"lv":[],"live":null}
+INFO: {"lv":[[0,0,null,null]],"live":45.97983338216146} || {"lv":[],"live":null}
 
 == Horgoš (amss)
-2s: 270.2 | 0.0L
-4s: 0.0L | 0.0L
-6s: 0.0L | 267.3L
-8s: 0.0L | 0.0L
-10s: 270.1 | 0.0L
-12s: 270.3 | 0.0L
-14s: 0.0L | 0.0L
-16s: 0.0L | 0.0L
-18s: 270.3L | 267.3L
-20s: 0.0L | 0.0L
-22s: 0.0L | 0.0L
-24s: 0.0L | 0.0L
-26s: 0.0L | 0.0L
-28s: 0.0L | 267.3
-30s: 270.2 | 0.0L
-32s: 270.1 | 0.0L
-34s: 0.0L | 0.0L
-36s: 0.0L | 0.0L
-38s: 0.0L | 267.0
-40s: 0.0L | 0.0L
+2s: 271.3 | 267.8
+4s: 273.3 | 269.8
+6s: 275.3 | 271.8
+8s: 277.3 | 273.8
+10s: 279.3 | 275.8
+12s: 281.3 | 277.8
+14s: 283.3 | 279.8
+16s: 285.3 | 281.8
+18s: 287.3 | 283.8
+20s: 289.3 | 285.8
+22s: 291.3 | 287.8
+24s: 293.3 | 289.8
+26s: 295.3 | 291.8
+28s: 297.3 | 293.8
+30s: 299.3 | 295.8
+32s: 301.3 | 297.8
+34s: 303.3 | 299.8
+36s: 305.3 | 301.8
+38s: 307.3 | 303.8
+40s: 309.3 | 305.8
 LOG:
 1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-1:networkError/manifestLoadError FATAL A network error (status 404) occurred while loading manifest
-INFO: {"lv":[[0,0,null,null]],"live":4.16921111111111} || {"lv":[],"live":null} || {"lv":[[0,0,null,null]],"live":270.2796999511719} || {"lv":[],"live":null}
+INFO: {"lv":[[0,0,null,null]],"live":314.50230004882815} || {"lv":[[0,0,null,null]],"live":304.8503999023437}
 
 == Batrovci (mup)
-2s: 0.0L | 0.0L
-4s: 0.0L | 0.0L
-6s: 5.0 | 5.0
-8s: 4.1 | 5.0
-10s: 0.0L | 0.0L
-12s: 5.1 | 5.0L
-14s: 0.0L | 0.0L
-16s: 5.1 | 5.0
-18s: 4.1 | 4.0
-20s: 0.0L | 0.0L
-22s: 5.1 | 4.1
-24s: 0.0L | 0.0L
-26s: 5.1 | 6.2
-28s: 4.1 | 4.1L
-30s: 0.0L | 0.0L
-32s: 6.2 | 4.2
-34s: 5.0 | 0.0L
-36s: 0.0L | 0.0L
-38s: 0.0L | 0.0L
-40s: 0.0PL | 0.0PL
+2s: 6.6 | 6.6
+4s: 8.6 | 8.6
+6s: 10.6 | 10.6
+8s: 12.6 | 12.6
+10s: 14.6 | 14.6
+12s: 16.6 | 16.6
+14s: 18.6 | 18.6
+16s: 20.6 | 20.6
+18s: 22.6 | 22.6
+20s: 24.6 | 24.6
+22s: 26.6 | 26.6
+24s: 28.6 | 28.6
+26s: 30.6 | 30.6
+28s: 32.6 | 32.6
+30s: 34.6 | 34.6
+32s: 36.6 | 36.6
+34s: 38.6 | 38.6
+36s: 40.6 | 40.6
+38s: 42.6 | 42.6
+40s: 44.6 | 44.6
 LOG:
 
-INFO: 
+INFO: {"lv":[[0,0,null,null]],"live":46.3647221733941} || {"lv":[[0,0,null,null]],"live":44.79828884006076}
 
 == Kelebija (mup)
-2s: 0.0P | 0.0PL
-4s: 0.0P | 0.0PL
-6s: 0.0P | 0.0PL
-8s: 0.0P | 0.0PL
-10s: 0.0P | 0.0PL
-12s: 0.0P | 0.0PL
-14s: 0.0P | 0.0PL
-16s: 0.0P | 0.0PL
-18s: 0.0P | 0.0PL
-20s: 0.0P | 0.0PL
-22s: 0.0P | 0.0PL
-24s: 0.0P | 0.0PL
-26s: 0.0P | 0.0PL
-28s: 0.0P | 0.0PL
-30s: 0.0P | 0.0PL
-32s: 0.0P | 0.0PL
-34s: 0.0P | 0.0PL
-36s: 0.0P | 0.0PL
-38s: 0.0P | 0.0PL
-40s: 0.0P | 0.0PL
+2s: 5.6 | 6.7
+4s: 7.6 | 8.7
+6s: 9.6 | 10.7
+8s: 11.6 | 12.7
+10s: 13.6 | 14.7
+12s: 15.6 | 16.7
+14s: 17.6 | 18.7
+16s: 19.6 | 20.7
+18s: 21.6 | 22.7
+20s: 23.6 | 24.7
+22s: 25.6 | 26.7
+24s: 27.6 | 28.7
+26s: 29.6 | 30.7
+28s: 31.6 | 32.7
+30s: 33.6 | 34.7
+32s: 35.6 | 36.7
+34s: 37.6 | 38.7
+36s: 39.6 | 40.7
+38s: 41.6 | 42.7
+40s: 43.6 | 44.7
 LOG:
 
-INFO: 
+INFO: {"lv":[[0,0,null,null]],"live":45.76686661783854} || {"lv":[[0,0,null,null]],"live":48.41442227105035}
+
+== Sremska Rača (mup)
+2s: 7.7 | 7.6
+4s: 9.7 | 9.6
+6s: 11.7 | 11.6
+8s: 13.7 | 13.6
+10s: 15.7 | 15.6
+12s: 17.7 | 17.7
+14s: 19.7 | 19.7
+16s: 21.7 | 21.7
+18s: 23.7 | 23.7
+20s: 25.7 | 25.7
+22s: 27.7 | 27.7
+24s: 29.7 | 29.7
+26s: 31.7 | 31.7
+28s: 33.7 | 33.7
+30s: 35.7 | 35.7
+32s: 37.7 | 37.7
+34s: 39.7 | 39.7
+36s: 41.7 | 41.7
+38s: 43.7 | 43.7
+40s: 45.7 | 45.7
+LOG:
+
+INFO: {"lv":[[0,0,null,null]],"live":46.870999951171875} || {"lv":[[0,0,null,null]],"live":47.87248884006076}
 
 greške: []
