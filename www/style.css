@@ -835,3 +835,13 @@ body.holo header h1 { background: linear-gradient(calc(100deg + var(--ha)), var(
 .gr-row:last-child { border-bottom: 0; } .gr-row.closed { opacity: .55; }
 .gr-l { flex: 1; min-width: 0; } .gr-l b { font-size: 15.5px; } .gr-l small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 1px; }
 .gr-row .row .btn { padding: 5px 10px; font-size: 12.5px; }
+/* kamere uživo */
+.cam-v { position: relative; border-radius: 18px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; max-width: 100%; margin: 10px 0; }
+.cam-v video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam-l { position: absolute; left: 10px; top: 10px; z-index: 2; background: rgba(0,0,0,.55); color: #fff; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.cam-l::before { content: "● "; color: #ff5252; }
+.cam-st { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 600; pointer-events: none; }
+.cam-v.loading .cam-st::after { content: "Povezujem se…"; }
+.cam-v.err .cam-st::after { content: "Kamera trenutno ne emituje"; }
+.cam-play { display: none; position: absolute; inset: 0; margin: auto; width: max-content; height: 44px; z-index: 3; border: 0; border-radius: 999px; padding: 0 18px; background: rgba(255,255,255,.92); color: #000; font: inherit; font-weight: 800; cursor: pointer; }
+.cam-v.paused .cam-play { display: block; }
