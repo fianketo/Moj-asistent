@@ -1,166 +1,89 @@
-=== https://www.mup.gov.rs/wps/portal/sr/kamer%D0%B5/kamer%D0%B5GP len 103941
-IMGS (2):
-  /wps/wcm/connect/b29b89d1-a26f-4158-bee9-19f05477ff2d/vcss-blue1.jpg?MOD=AJPERES&amp;CACHEID=ROOTWORKSPACE-b29b89d1-a26f-4158-bee9-19f05477ff2d-l9vktr7
-  /wps/wcm/connect/bc708ccf-6425-4223-aa5e-d4e1d8a980c3/valid-html401-blue1.jpg?MOD=AJPERES&amp;CACHEID=ROOTWORKSPACE-bc708ccf-6425-4223-aa5e-d4e1d8a980c3-l9vksZj
+https://kamere.mup.gov.rs:4443/SremskaRaca/sremskaraca1.m3u8 [https://localhost] 200 ACAO=* CT=application/x-mpegURL
+#EXTM3U
+#EXT-X-TARGETDURATION:6
+#EXT-X-MEDIA-SEQUENCE:378
+#EXTINF:6,
+https://kamere.mup.gov.rs:4443/SremskaRaca/sremskaraca1-00000378.ts
+#EXTINF:6,
+https://kamere.mup.gov.rs:4443/SremskaRaca/sremskaraca1-00000379.ts
+#EXTINF:6,
+https://kamere.mup.gov.rs:4443/SremskaRaca/sremskaraca1-00000380.
 
-TEXT:  | | | | | | | | | | | | | | | | | | | | | | | | | | | | Kamera na granicnim prelazima default content | | | | | | | | | | | | | | | | МУП | | | | | | | Почетна | | ﻿﻿ | | Ћирилица | | | | Latinica | | | | English | | | | Мапа сајта | | | | A | | A | | A | | | | | | | | | | | | | | Република Србија | | Министарство унутрашњих послова | | | | | | Унесите појам за претрагу сајта. | | | | | Search | | | | Унесите појам за претрагу сајта. | | | | | | | | | | | | | | | | | | | Министарство | | | | | | | | | Надлежност | | | | Организација | | | | Министар | | | | Државни секретари | | | | Помоћници министра | | | | Кабинет министра | | | | Шеф кабинета | | | | Секретаријат | | | | Секретар | | | | Служба интерне ревизије | | | | | | | Дирекција полиције | | | | | | | | | Надлежност и организација | | | | Директор полиције | | | | Организационе јединице Дирекције полиције и полицијске управе | | | | | | | Сектори | | | | | | | | | Сектор за информационо-комуникационе технологије | | | | Сектор унутрашње контроле | | | | Сектор за логистику | | | | Сектор за ванредне ситуације | | | | Сектор за међународну сарадњу, европске послове и планирање | | | | | | | Реформе | | | | | | | | | Реформа људских ресурса | | | | Реформа Дирекције полиције | | | | Реформа Сектора финансија | | | | Реформа Сектора унутрашње контроле | | | | Подршка стратешком развоју ИТ система у МУП-у | | | | | | | Грађани | | | | | | | | | Документи грађана | | | | Савети | | | | Најчешћа питања | | | | Информације за странце | | | | Информације за особе са инвалидитетом | | | | Заштита података о личности | | | | | | | Финансије | | | | | | | | | Јавне набавке | | | | Буџет | | | | Конкурси | | | | | | | Документи | | | | | | | | | Регулатива | | | | Стратегије | | | | Пројекти | | | | Извештаји | | | | Решења | | | | Meђунaрoдни спoрaзуми | | | | Огласна табла | | | | Огласна табла архива | | | | | | | Актуелно | | | | | | | | | Активности | | | | Саопштења | | | | Најаве | | | | | | | Камере | | | | | | | | | Камере на граничним прелазима | | | | Видео надзор у патролним возилима | | | | | | | Архива | | | | | | Контакти | | | | | | | | | | | | | | | | | | | | | | | Z6_K1C6HGG0LG62806QT49F8Q9PN4 | | | | | | | | | | Error: | | Javascript је искључен. Обзиром да ова страна захтева Javascript молимо Вас укључите Javascript. Консултујте документацију за Ваш browser за детаљне инструкције. | | | | | | | | {} | | | | | | | | | | | | | | | | | | Z7_K1C6HGG0LG62806QT49F8Q9PF5 | | | | | | | | | | Web Content Viewer | | | | | | | | Component Action Menu | | | | | | | | ${title} | | | | | | | | ${loading} | | | | | | | | | | | | | | | | | | Actions | | | | | | | | | | | | | Камере | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | Z7_K1C6HGG0LG62806QT49F8Q9PV2 | | | | | | | | | Kamera na granicnim prelazima default content | | | | | | | Component Action Menu | | | | | | | | ${title} | | | | | | | | ${loading} | | | | | | | | | | | | | | | | | | Actions | | | | | | | | | | | | | | | | | Почетна | | | | Камере | | | | Камере на граничним прелазима | | | | | | | | | | | | | | | | | Ђала - улаз | | | | | | | | Ђала - излаз | | | | | | | | | | | | | Келебија - улаз | | | | | | | | Келебија - излаз | | | | | | | | | | | | | Хоргош - улаз | | | | | | | | Хоргош - излаз | | | | | | | | | | | | | Јабука - улаз | | | | | | | | Јабука - излаз | | | | | | | | | | | | | Гостун - улаз | | | | | | | | Гостун - излаз | | | | | | | | | | | | | Шпиљани - улаз | | | | | | | | Шпиљани - излаз | | | | | | | | | | | | | Батровци - улаз | | | | | | | | Батровци - излаз | | | | | | | | | | | | | Шид - улаз | | | | | | | | Шид - излаз | | | | | | | | | | | | | Ватин - улаз | | | | | | | | Ватин - излаз | | | | | | | | | | | | | Котроман - улаз | | | | | | | | Котроман - излаз | | | | | | | | | | | | | Мали Зворник - улаз | | | | | | | | Мали Зворник - излаз | | | | | | | | | | | | | Сремска Рача - улаз | | | | | | | | Сремска Рача - излаз | | | | | | | | | | | | | Трбушница - улаз | | | | | | | | Трбушница - излаз | | | | | | | | | | | | | Вршка Чука - улаз | | | | | | | | Вршка Чука - излаз | | | | | | | | | | | | | Градина - улаз | | | | | | | | Градина - излаз | | | | | | | | | | | | | Прешево - улаз | | | | | | | | Прешево - излаз | | | | | | | | | | | | | Гранични прелази према Мађарској | | | Гранични прелаз Ђала | | | | Гранични прелаз Келебија | | | | Гранични прелаз Хоргош | | | | | Гранични прелази према Црној Гори | | | Гранични прелаз Јабука | | | | Гранични прелаз Гостун | | | | Гранични прелаз Шпиљани | | | | | Гранични прелази према Хрватској | | | Гранични прелаз Батровци | | | | Гранични прелаз Шид | | | | | Гранични прелаз према Румунији | | | Гранични прелаз Ватин | | | | | Гранични прелази према Босни и Херцеговини | | | Гранични прелаз Котроман | | | | Гранични прелаз Мали Зворник | | | | Гранични прелаз Сремска Рача | | | | Гранични прелаз Трбушница | | | | | Гранични прелаз према Бугарској | | | Гранични прелаз Вршка Чука | | | | Гранични прелаз Градина | | | | | Гранични прелаз према Северној Македонији | | | Гранични прелаз Прешево | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | Z7_K1C6HGG0LG62806QT49F8Q9PV3 | | | | | | | | | | Web Content Viewer | | | | | | | | Component Action Menu | | | | | | | | ${title} | | | | | | | | ${loading} | | | | | | | | | | | | | | | | | | Actions | | | | | | | | | | | | | | Штампај страницу | | | | Атом | | | | Публикације | | | | Фото галерија | | | | Видео галерија | | | | Акредитација за новинаре | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | Министарство | | | | | | Надлежност | | | | | | Организација | | | | | | Министар | | | | | | Државни секретари | | | | | | Помоћници министра | | | | | | Кабинет министра | | | | | | Шеф кабинета | | | | | | Секретаријат | | | | | | Секретар | | | | | | Служба интерне ревизије | | | | | | | | Дирекција полиције | | | | | | Надлежност и организација | | | | | | Директор полиције | | | | | | Организацио
+https://kamere.mup.gov.rs:4443/SremskaRaca/sremskaraca1.m3u8 [https://www.mup.gov.rs] 200 ACAO=* CT=application/x-mpegURL
+#EXTM3U
+#EXT-X-TARGETDURATION:6
+#EXT-X-MEDIA-SEQUENCE:379
+#EXTINF:6,
+https://kamere.mup.gov.rs:4443/SremskaRaca/sremskaraca1-00000379.ts
+#EXTINF:6,
+https://kamere.mup.gov.rs:4443/SremskaRaca/sremskaraca1-00000380.ts
+#EXTINF:6,
+https://kamere.mup.gov.rs:4443/SremskaRaca/sremskaraca1-00000381.
 
-SCRIPTS: https://www.mup.gov.rs/wps/portal/sr/kamer%D0%B5/kamer%D0%B5GP/!ut/p/z1/hc5NCsIwFATgs3iCTF7La7IMWhOJPwkI1mwkKwnY1oV4fkvpVp3dwDcwIolOpCG_yz2_yjjkx9SviW9ertlZi71lUuB4rvVWRR2OtbjMAF9iINK_fZqJJE2umgikkoieTKDgCdQs4KQPLC3IW24JJjZ641tVKYcF_Pjw7DuUnVl9APhfYsY!/ https://www.mup.gov.rs/wps/portal/sr/kamer%D0%B5/kamer%D0%B5GP/!ut/p/z1/04_Sj9CPykssy0xPLMnMz0vMAfIjo8zivQ2dzTzc3Q183M2MLAzMAkNMLN0sAi0D_Ez0C7IdFQHDgCtK/
+https://kamere.mup.gov.rs:4443/Horgos/horgos1.m3u8 [https://localhost] 200 ACAO=* CT=application/x-mpegURL
+#EXTM3U
+#EXT-X-TARGETDURATION:5
+#EXT-X-MEDIA-SEQUENCE:26181
+#EXTINF:5,
+https://kamere.mup.gov.rs:4443/Horgos/horgos1-00026181.ts
+#EXTINF:5,
+https://kamere.mup.gov.rs:4443/Horgos/horgos1-00026182.ts
+#EXTINF:5,
+https://kamere.mup.gov.rs:4443/Horgos/horgos1-00026183.ts
+#EXTINF:5,
+https://kame
 
-=== https://kamere.amss.org.rs/ len 18913
-IMGS (6):
-  slike/amss.png
-  slike/1987.png
-  slike/mup.png
-  slike/webshop_amss.jpg
-  slike/webshop_amso.jpg
-  slike/amss.png
+https://kamere.mup.gov.rs:4443/Horgos/horgos1.m3u8 [https://www.mup.gov.rs] 200 ACAO=* CT=application/x-mpegURL
+#EXTM3U
+#EXT-X-TARGETDURATION:5
+#EXT-X-MEDIA-SEQUENCE:26181
+#EXTINF:5,
+https://kamere.mup.gov.rs:4443/Horgos/horgos1-00026181.ts
+#EXTINF:5,
+https://kamere.mup.gov.rs:4443/Horgos/horgos1-00026182.ts
+#EXTINF:5,
+https://kamere.mup.gov.rs:4443/Horgos/horgos1-00026183.ts
+#EXTINF:5,
+https://kame
 
-TEXT:  | | | | | | | Тренутно стање на граничним прелазима | | | | | | | | | | | | | | | | | | | | | | | | Министарство унутрашњих послова | Дирекција полиције | Управа граничне полиције | | | | | | | | Тренутно стање на граничним прелазима | | | | | | | | | | | Хоргош, E-75 | Улаз у Србију из Мађарске | | | | | | | | Хоргош - улаз у Србију из правца Мађарске | | | | | | | | | | | | | Хоргош, E-75 | Излаз из Србије ка Мађарској | | | | | | | | Хоргош - излаз из Србије ка Мађарској | | | | | | | | | | | | | Батровци, E-70 | Улаз у Србију из Хрватске | | | | | | | | Батровци - улаз у Србију из правца Хрватске | | | | | | | | | | | | | Батровци, E-70 | Излаз из Србије ка Хрватској | | | | | | | | Батровци - излаз из Србије ка Хрватској | | | | | | | | | | | | | Градина, E-80 | Улаз у Србију из Бугарске | | | | | | | | | | Градина - улаз у Србију из правца Бугарске | | | | | | | | | | | | | Градина, E-80 | Излаз из Србије ка Бугарској | | | | | | | | | | Градина - излаз из Србије ка Бугарској | | | | | | | | | | | | | Прешево, E-75 | Улаз у Србију из Северне Македоније | | | | | | | | | | Прешево - улаз у Србију из правца Македоније (БЈРМ) | | | | | | | | | | | | | Прешево, E-75 | Излаз из Србије ка Северној Македонији | | | | | | | | | | Прешево - излаз из Србије ка Северној Македонији | | | | | | | | | | | | | | 🚕 Ауто-мото савез Србије и Министарство унутрашњих послова, 2019. година 🚓 | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | 
+https://kamere.amss.org.rs/horgos1/horgos1.m3u8 [https://localhost] 200 ACAO=* CT=application/vnd.apple.mpegurl
+#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:10
+#EXT-X-MEDIA-SEQUENCE:6154
+#EXTINF:10.000000,
+horgos14.ts
+#EXTINF:10.000000,
+horgos15.ts
+#EXTINF:10.000000,
+horgos16.ts
+#EXTINF:10.000000,
+horgos17.ts
+#EXTINF:10.000000,
+horgos18.ts
+#EXTINF:10.000000,
+horgos19.ts
+#EXTINF:10.000000,
+horgos10.ts
+#EXTIN
 
-SCRIPTS: 
-
-=== POLICE.HU SRBIJA
-Szerb határszakasz | | Horvát határszakasz | | Osztrák határszakasz | | Szlovén határszakasz | | Szlovák határszakasz | | | | | | Határszakasz: Ukrán határszakasz | | | | | | | Barabás - Koson’- | | 07.00-19.00 | | | | | | | | | Várakozási idő Magyarország felől (ki): | | Nincs 15 percet meghaladó várakozás | | | | | Várakozási idő Magyarország felé (be): | | Nincs 15 percet meghaladó várakozás | | | | | Forgalom típusa: | | Nemzetközi személyforgalom (autóbusz forgalom kivételével) | | | | | | | | Alternatív határátkelőhely: | | Beregsurány 00-24, Záhony 00-24, Tiszabecs 00-24 | | | | | | | | | | | Beregsurány - Астей- | | 00 - 24 | | | | | | | | | Várakozási idő Magyarország felől (ki): | | Nincs 15 percet meghaladó várakozás | | | | | Várakozási idő Magyarország felé (be): | | Nincs 15 percet meghaladó várakozás | | | | | Forgalom típusa: | | Nemzetközi személy- és teherforgalom (tranzit) 2020. szeptember 1-től. A határátkelőhelyet az Ukrajnából kilépő üres tehergépjárművek súlykorlátozás nélkül is használhatják. | | | | | Alternatív határátkelőhely: | | Barabás 07-19,Lónya 08-16,Tiszabecs 00-24 | | | | | | | | | | | Lónya - Dzvinkove- | | 07.00-18.00 | | | | | | | | | Várakozási idő Magyarország felől (ki): | | Nincs 15 percet meghaladó várakozás | | | | | Várakozási idő Magyarország felé (be): | | Nincs 15 percet meghaladó várakozás | | | | | Forgalom típusa: | | Nemzetközi személyforgalom (autóbusz forgalom kivételével) | | | | | | Alternatív határátkelőhely: | | Tiszabecs, Beregsurány, Barabás, Záhony | | | | | | | | | | | Nagyhódos–Nagypalád - | | 07:00–18:00 | | | | | | | | | Várakozási idő Magyarország felől (ki): | | Nincs 15 percet meghaladó várakozás | | | | | Várakozási idő Magyarország felé (be): | | Nincs 15 percet meghaladó várakozás | | | | | Forgalom típusa: | | Nemzetközi személyforgalom (autóbusz forgalom kivételével) | | | | | Alternatív határátkelőhely: | | Beregsurány 00-24, Tiszabecs 00-24 | | | | | | | | | | | Tiszabecs - Vilok - | | 00:00-24:00 | | | | | | | | | Várakozási idő Magyarország felől (ki): | | Nincs 15 percet meghaladó várakozás | | | | | Várakozási idő Magyarország felé (be): | | Nincs 15 percet meghaladó várakozás | | | | | Forgalom típusa: | | nemzetközi személyforgalom | | | | | Alternatív határátkelőhely: | | Beregsurány, Lónya, Barabás,Záhony | | | | | | | | | | | Záhony - Čop- | | 00:00-24:00 | | | | | | | | | Várakozási idő Magyarország felől (ki): | | Nincs 15 percet meghaladó várakozás | | | | | Várakozási idő Magyarország felé (be): | | Nincs 15 percet meghaladó várakozás | | | | | Forgalom típusa: | | nemzetközi személy- és teherforgalom (tranzit) 2020. szeptember 1-től. | | | | | Alternatív határátkelőhely: | | Beregsurány, Tiszabecs, Lónya, Barabás, Visny Nemecke(SK) | | | | | | | | | Az adatok tapasztalati úton megállapítottak és tájékoztató jellegűek. A tényleges várakozási idő az ellenőrzött személyek állampolgársági összetételétől, az átléptetett személyek, járművek és a foganatosított rendőri és egyéb hatósági intézkedések számától függően változhat. | | The data were collected based on police experience and they are for information purposes. The real waiting time can be changed depending on citizenship of travellers, number of travellers, vehicles, police and other authority measures. | | Die Daten wurden nach Polizeierfahrungen erhoben und haben einen Informationswert. Die tatsächliche Wartezeit kann sich nach Staatsangehörigkeit der Reisenden, nach Anzahl der Reisenden, nach Anzahl der Fahrzeugen und nach polizeilichen und anderen behördlichen Maßnahmen ändern. | | | ACHTUNG! | Bitte informieren Sie sich über Wartezeiten an den Grenzübergängen unter folgender Webseite: | https://www.police.hu/deutsch/grenze-information/alternative-fahrrouten | Reisende können am Grenzübergang Röszke–Horgoš (Ungarn-Serbien) mit stundenlangen Wartezeiten rechnen. | | | | | | | Szerb határszakasz: | | | | | A feltüntetett várakozási idő kizárólag a magyar oldalon történő határátlépés előtti várakozást mutatja. Ez az időtartam a Szerbiából történő kilépést követően, a magyarországi határellenőrzési ponthoz való eljutáshoz szükséges várakozást jelöli, így a szerb oldalon tapasztalható esetleges várakozási időt nem tartalmazza. | | | | Az Ásotthalom–Bački Vinogradi, Bácsszentgyörgy–Rasina, Röszke–Horgos és Kübekháza–Rabe közúti átkelőhelyeken azonban a magyar és a szerb hatóságok közösen, a magyar oldalon végzik az ellenőrzést. Ezeken a határátkelőhelyeken tehát a feltüntetett várakozási idő a teljes ellenőrzési folyamatra vonatkozik, külön szerb várakozási idővel nem kell számolni. | | | | 2026. május 1-től a korlátozott működésű közúti határátkelőhelyeken – Magyarország Kormánya és a Szerb Köztársaság Kormánya által 2025. október 22-én aláírt határforgalmi Megállapodás 7. cikke alapján – lehetőség nyílik a diplomata- és hivatali útlevéllel rendelkező személyek határátlépésére. | | | | | Serbian border section: | | | | | The waiting time indicated refers only to the waiting time before crossing the border on the Hungarian side. This time period refers to the waiting time required to reach the Hungarian border control point after leaving Serbia, and therefore does not include any waiting time that may occur on the Serbian side. | | | | However, at the | Ásotthalom–Bački Vinogradi, Bácsszentgyörgy–Rasina, Röszke–Horgos, and Kübekháza–Rabe road border crossing points | , Hungarian and Serbian authorities jointly carry out checks on the Hungarian side. Therefore, at these border crossing points, the indicated waiting time refers to the entire checking process; there is no separate Serbian waiting time to take into account. | | | | As of May 1, 2026, at road border crossing points with limited operating hours, it will be possible for persons holding diplomatic and official passports to cross the border, pursuant to Article 7 of the Border Traffic Agreement signed on October 22, 2025, by the Government of Hungary and the Government of the Republic of Serbia. | | | | | Serbischer Grenzabschnitt: | | | | | Die angegebene Wartezeit bezieht sich ausschließlich auf die Wartezeit vor dem Grenzübertritt auf der ungarischen Seite. Diese Zeitangabe bezieht sich auf die Wartezeit nach der Ausreise aus Serbien bis zur Erreichung des ungarischen Grenzkontrollpunkts und beinhaltet daher keine eventuelle Wartezeit auf der serbischen Seite. | | | | | An den Grenzübergängen Ásotthalom–Bački Vinogradi, Bácsszentgyörgy–Rasina Röszke–Horgos und Kübekháza–Rabe | führen die ungarischen und serbischen Behörden die Kontrollen gemeinsam auf der ungarischen Seite durch. An diesen Grenzübergängen | bezieht sich die angegebene Wartezeit deshalb auf den gesamten Kontrollvorgang | , eine separate Wartezeit auf der serbischen Seite ist nicht zu berücksichtigen. | | | | Ab dem 1. Mai 2026 wird an Grenzübergangsstellen zu Lande mit eingeschränktem Betrieb – gemäß Artikel 7 des am 22. Oktober 2025 von der Regierung Ungarns und der Regierung der Republik Serbien unterz
-
-=== POLICE.HU HTML
-Szerb határszakasz</option><option value="horvát határszakasz">Horvát határszakasz</option><option value="osztrák határszakasz">Osztrák határszakasz</option><option value="szlovén határszakasz">Szlovén határszakasz</option><option value="szlovák határszakasz">Szlovák határszakasz</option></select>
-        </div>
-
-<input data-drupal-selector="edit-submit-border-info" type="submit" id="edit-submit-border-info" value="Mehet" class="button js-form-submit form-submit" />
-
-
-
-</form>
-
-  
-
-  
-<div class="crossing-point accordions-header">Határszakasz: Ukrán határszakasz</div>
-<div id="borderinfo-accordions" class="accordions">
-		
-     <div class="panel panel-primary">
-	<div class="panel-heading">
-		<h5 class="panel-title">                     
-   				<a data-toggle="collapse" data-parent="#accordion" href="#collapse_0">   				
-   					   						<span>Barabás - Koson’-</span>
-   						<span>07.00-19.00 </span>
-   						
-   				</a>
-		</h5>
-	</div>
-	<div id="collapse_0" class="panel-collapse collapse">
-   		<div class="panel-body">
-   			<div class="row"> 
-      			       				<div class="col-xs-12">
-      					<div class="label">Várakozási idő Magyarország felől (ki):</div>				
-      					<div>Nincs 15 percet meghaladó várakozás</div>
-      					<hr>
-      				</div>  
-      				
-      			      				<div class="col-xs-12">
-      					<div class="label">Várakozási idő Magyarország felé (be):</div>  				
-      					<div>Nincs 15 percet meghaladó várakozás</div>
-      					<hr>
-      				</div>  
-      				
-      			<div class="col-xs-12">
-      				<div class="label">Forgalom típusa:</div>
-      				<div>Nemzetközi személyforgalom (autóbusz forgalom kivételével)<br />
-<br />
-<br />
-  </div>
-      				      				<hr>
-      				      			</div>
-      			      			<div class="col-xs-12">
-      				<div class="label">Alternatív határátkelőhely:</div>
-      				<div>Beregsurány 00-24, Záhony 00-24, Tiszabecs 00-24</div>
-      			</div>
-      			      		</div>
-  		</div>
-	</div>
-</div>
-		
-     <div class="panel panel-primary">
-	<div class="panel-heading">
-		<h5 class="panel-title">                     
-   				<a data-toggle="collapse" data-parent="#accordion" href="#collapse_1">   				
-   					   						<span>Beregsurány - Астей-</span>
-   						<span>00 - 24</span>
-   						
-   				</a>
-		</h5>
-	</div>
-	<div id="collapse_1" class="panel-collapse collapse">
-   		<div class="panel-body">
-   			<div class="row"> 
-      			       				<div class="col-xs-12">
-      					<div class="label">Várakozási idő Magyarország felől (ki):</div>				
-      					<div>Nincs 15 percet meghaladó várakozás</div>
-      					<hr>
-      				</div>  
-      				
-      			      				<div class="col-xs-12">
-      					<div class="label">Várakozási idő Magyarország felé (be):</div>  				
-      					<div>Nincs 15 percet meghaladó várakozás</div>
-      					<hr>
-      				</div>  
-      				
-      			<div class="col-xs-12">
-      				<div class="label">Forgalom típusa:</div>
-      				<div>Nemzetközi személy- és teherforgalom (tranzit) 2020. szeptember 1-től. A határátkelőhelyet az Ukrajnából kilépő üres tehergépjárművek súlykorlátozás nélkül is használhatják.   </div>
-      				      				<hr>
-      				      			</div>
-      			      			<div class="col-xs-12">
-      				<div class="label">Alternatív határátkelőhely:</div>
-      				<div>Barabás 07-19,Lónya 08-16,Tiszabecs 00-24</div>
-      			</div>
-      			      		</div>
-  		</div>
-	</div>
-</div>
-		
-     <div class="panel panel-primary">
-	<div class="panel-heading">
-		<h5 class="panel-title">                     
-   				<a data-toggle="collapse" data-parent="#accordion" href="#collapse_2">   				
-   					   						<span>Lónya - Dzvinkove-</span>
-   						<span>07.00-18.00</span>
-   						
-   				</a>
-		</h5>
-	</div>
-	<div id="collapse_2" class="panel-collapse collapse">
-   		<div class="panel-body">
-   			<div class="row"> 
-      			       				<div class="col-xs-12">
-      					<div class="label">Várakozási idő Magyarország felől (ki):</div>				
-      					<div>Nincs 15 percet meghaladó várakozás</div>
-      					<hr>
-      				</div>  
-      				
-      			      				<div class="col-xs-12">
-      					<div class="label">Várakozási idő Magyarország felé (be):</div>  				
-      					<div>Nincs 15 percet meghaladó várakozás</div>
-      					<hr>
-      				</div>  
-      				
-      			<div class="col-xs-12">
-      				<div class="label">Forgalom típusa:</div>
-      				<div>Nemzetközi személyforgalom (autóbusz forgalom kivételével)<br />
-  </div>
-      				      				<hr>
-      				      			</div>
-      			      			<div class="col-xs-12">
-      				<div class="label">Alternatív határátkelőhely:</div>
-      				<div>Tiszabecs, Beregsurány, Barabás, Záhony</div>
-      			</div>
-      			      		</div>
-  		</div>
-	</div>
-</div>
-		
-     <div class="panel panel-primary">
-	<div class="panel-heading">
-		<h5 class="panel-title">                     
-   				<a data-toggle="collapse" data-parent="#accordion" href="#collapse_
+https://kamere.amss.org.rs/horgos1/horgos1.m3u8 [https://www.mup.gov.rs] 200 ACAO=* CT=application/vnd.apple.mpegurl
+#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:10
+#EXT-X-MEDIA-SEQUENCE:6154
+#EXTINF:10.000000,
+horgos14.ts
+#EXTINF:10.000000,
+horgos15.ts
+#EXTINF:10.000000,
+horgos16.ts
+#EXTINF:10.000000,
+horgos17.ts
+#EXTINF:10.000000,
+horgos18.ts
+#EXTINF:10.000000,
+horgos19.ts
+#EXTINF:10.000000,
+horgos10.ts
+#EXTIN
