@@ -23,32 +23,63 @@ const OTHER_CAMS = [['Batrovci', 'Hrvatska'], ['Šid', 'Hrvatska'], ['Sremska Ra
 // ---- plejer: hls.js se učitava tek kad zatreba
 let hlsLib = null;
 const loadHls = () => hlsLib || (hlsLib = new Promise((res, rej) => { if (window.Hls) return res(window.Hls); const sc = document.createElement('script'); sc.src = 'vendor/hls.light.min.js'; sc.onload = () => res(window.Hls); sc.onerror = rej; document.head.appendChild(sc); }));
-let camPlayers = [], camStop = 0;
-function stopCams() { clearTimeout(camStop); camPlayers.forEach((h) => { try { h.destroy(); } catch { /* */ } }); camPlayers = []; document.querySelectorAll('.cam-v video').forEach((v) => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch { /* */ } }); }
+let camPlayers = [], camStop = 0, camWatch = 0;
+function stopCams() {
+  clearTimeout(camStop); clearInterval(camWatch);
+  camPlayers.forEach((p) => { try { p.h && p.h.destroy(); } catch { /* */ } }); camPlayers = [];
+  document.querySelectorAll('.cam-v video').forEach((v) => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch { /* */ } });
+}
 async function playCams(urls) {
   stopCams();
   const vids = [...document.querySelectorAll('.cam-v video')];
   const H = await loadHls().catch(() => null);
   vids.forEach((v, k) => {
-    const box = v.closest('.cam-v'); box.classList.add('loading'); box.classList.remove('err', 'paused');
-    v.addEventListener('playing', () => box.classList.remove('loading'), { once: true });
+    const box = v.closest('.cam-v'), p = { v, box, h: null, stuck: 0, lastT: -1, tries: 0 };
+    box.classList.add('loading'); box.classList.remove('err', 'paused');
+    v.muted = true; v.playsInline = true;
+    const go = () => v.play().catch(() => {});
+    v.addEventListener('playing', () => { box.classList.remove('loading', 'err'); p.stuck = 0; });
+    v.addEventListener('canplay', go);
     if (H && H.isSupported()) {
-      const h = new H({ liveSyncDurationCount: 2, maxBufferLength: 12 });
-      h.on(H.Events.ERROR, (e, d) => { if (d.fatal) { box.classList.remove('loading'); box.classList.add('err'); } });
-      h.loadSource(urls[k]); h.attachMedia(v); h.on(H.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
-      camPlayers.push(h);
-    } else { v.src = urls[k]; v.play().catch(() => {}); }
+      // malo dalje od „živog“ kraja – manje zastajkivanja; sam se oporavlja od grešaka mreže
+      const h = new H({ liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 8, maxBufferLength: 24, backBufferLength: 10,
+        manifestLoadingMaxRetry: 6, levelLoadingMaxRetry: 6, fragLoadingMaxRetry: 6, lowLatencyMode: false });
+      h.on(H.Events.MANIFEST_PARSED, go);
+      h.on(H.Events.ERROR, (e, d) => {
+        if (!d.fatal) return;
+        if (d.type === H.ErrorTypes.NETWORK_ERROR && p.tries++ < 5) { setTimeout(() => h.startLoad(), 1500); }
+        else if (d.type === H.ErrorTypes.MEDIA_ERROR && p.tries++ < 5) { h.recoverMediaError(); }
+        else { box.classList.remove('loading'); box.classList.add('err'); }
+      });
+      h.loadSource(urls[k]); h.attachMedia(v); p.h = h;
+    } else { v.src = urls[k]; go(); }
+    camPlayers.push(p);
   });
-  // kao i sajt MUP-a: prenos se sam zaustavi posle 90 s (štedi mobilni internet)
-  camStop = setTimeout(() => { stopCams(); document.querySelectorAll('.cam-v').forEach((b) => b.classList.add('paused')); }, 90e3);
+  // čuvar: ako slika stoji, vrati na „uživo“ i ponovo pusti (bez dodira)
+  camWatch = setInterval(() => camPlayers.forEach((p) => {
+    const { v, box, h } = p;
+    if (box.classList.contains('paused') || box.classList.contains('err')) return;
+    const moving = v.currentTime !== p.lastT && !v.paused; p.lastT = v.currentTime;
+    if (moving) { p.stuck = 0; box.classList.remove('loading'); return; }
+    p.stuck++;
+    if (v.paused) v.play().catch(() => {});
+    if (p.stuck === 4 && h) { // ~4 s bez pomaka: skoči na živi kraj
+      if (h.liveSyncPosition) { try { v.currentTime = h.liveSyncPosition; } catch { /* */ } }
+      h.startLoad(); v.play().catch(() => {});
+    }
+    if (p.stuck === 10 && h) { try { h.recoverMediaError(); } catch { /* */ } v.play().catch(() => {}); }
+    if (p.stuck > 3) box.classList.add('loading');
+  }), 1000);
+  // kao i sajt MUP-a: prenos se sam zaustavi posle 2 min (štedi mobilni internet)
+  camStop = setTimeout(() => { stopCams(); document.querySelectorAll('.cam-v').forEach((b) => b.classList.add('paused')); }, 120e3);
 }
 function camSheet(name, back) {
   const c = CAMS[name]; if (!c) return;
   let src = 'mup';
   const draw = () => `<div class="pr-wrap" id="camWrap"><h3>📹 ${esc(name)}</h3>
     ${c.amss ? `<div class="seg seg-in" style="position:static"><button class="${src === 'mup' ? 'on' : ''}" data-cam="src" data-v="mup">MUP Srbije</button><button class="${src === 'amss' ? 'on' : ''}" data-cam="src" data-v="amss">AMSS</button></div>` : ''}
-    ${['Ulaz u Srbiju', 'Izlaz iz Srbije'].map((l) => `<div class="cam-v"><span class="cam-l">${l}</span><video playsinline muted autoplay></video><span class="cam-st"></span><button class="cam-play" data-cam="play">▶ Nastavi prenos</button></div>`).join('')}
-    <p class="nut-src">Prenos uživo: ${src === 'mup' ? 'MUP Srbije – Uprava granične policije' : 'AMSS i MUP Srbije'} (javni prenos sa zvaničnog sajta). Aplikacija ništa ne snima niti čuva. Prenos se zaustavlja posle 90 s da štedi mobilni internet.</p>
+    ${['Ulaz u Srbiju', 'Izlaz iz Srbije'].map((l) => `<div class="cam-v" data-cam="tap"><span class="cam-l">${l}</span><video playsinline muted autoplay></video><span class="cam-st"></span><button class="cam-play" data-cam="play">▶ Nastavi prenos</button></div>`).join('')}
+    <p class="nut-src">Prenos uživo: ${src === 'mup' ? 'MUP Srbije – Uprava granične policije' : 'AMSS i MUP Srbije'} (javni prenos sa zvaničnog sajta). Aplikacija ništa ne snima niti čuva. Prenos se zaustavlja posle 2 minuta da štedi mobilni internet.</p>
     <div class="foot">${back ? '<button class="btn" data-cam="back">← Nazad</button>' : ''}<button class="btn" data-cam="site">🌐 Sajt ${src === 'mup' ? 'MUP-a' : 'AMSS-a'}</button><button class="btn" data-cam="close">Zatvori</button></div></div>`;
   const mount = () => {
     playCams(c[src]);
@@ -59,6 +90,7 @@ function camSheet(name, back) {
       if (a === 'back') { stopCams(); return back(); }
       if (a === 'site') return openExternal(src === 'mup' ? CAM_MUP : CAM_AMSS);
       if (a === 'play') return playCams(c[src]);
+      if (a === 'tap') { const v = b.querySelector('video'); if (v && v.paused) v.play().catch(() => {}); return; }
       if (a === 'src') { src = b.dataset.v; stopCams(); $('#sheet').innerHTML = draw(); mount(); }
     });
   };

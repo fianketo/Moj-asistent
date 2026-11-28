@@ -1,0 +1,21 @@
+name: Test kamera (pravi Chrome)
+on:
+  push:
+    branches: [claude/personal-assistant-app-3yx3up]
+    paths: ['.github/workflows/kamere-test.yml', 'data/granice/test/cams.js', 'www/granice.js']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1.48.2
+      - run: (cd www && python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2 && node data/granice/test/cams.js
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/granice/test
+          git commit -m "Test kamera: rezultat" || exit 0
+          git pull --rebase -q && git push
