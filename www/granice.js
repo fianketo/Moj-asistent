@@ -46,6 +46,7 @@ async function playCams(urls) {
         manifestLoadingMaxRetry: 6, levelLoadingMaxRetry: 6, fragLoadingMaxRetry: 6, lowLatencyMode: false });
       h.on(H.Events.MANIFEST_PARSED, go);
       h.on(H.Events.ERROR, (e, d) => {
+        (window.__camLog = window.__camLog || []).push(`${k}:${d.type}/${d.details}${d.fatal ? ' FATAL' : ''}${d.reason ? ' ' + d.reason : ''}${d.error ? ' ' + (d.error.message || d.error) : ''}`.slice(0, 200));
         if (!d.fatal) return;
         if (d.type === H.ErrorTypes.NETWORK_ERROR && p.tries++ < 5) { setTimeout(() => h.startLoad(), 1500); }
         else if (d.type === H.ErrorTypes.MEDIA_ERROR && p.tries++ < 5) { h.recoverMediaError(); }

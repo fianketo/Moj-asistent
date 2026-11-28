@@ -6,15 +6,18 @@ const { chromium } = require('playwright');
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('http://localhost:8080/'); await p.waitForTimeout(1500);
   const out = [];
-  for (const name of ['Sremska Rača', 'Horgoš', 'Batrovci']) {
-    await p.evaluate((n) => { S.notifDismiss = true; camSheet(n); }, name);
+  for (const [name, src] of [['Horgoš', 'mup'], ['Horgoš', 'amss'], ['Batrovci', 'mup'], ['Kelebija', 'mup']]) {
+    await p.evaluate((n) => { S.notifDismiss = true; window.__camLog = []; camSheet(n); }, name);
+    if (src === 'amss') { await p.waitForTimeout(500); await p.click('[data-cam=src][data-v=amss]'); }
     const rows = [];
     for (let i = 0; i < 20; i++) {
       await p.waitForTimeout(2000);
       rows.push(await p.evaluate(() => [...document.querySelectorAll('.cam-v')].map((b) => { const v = b.querySelector('video'); return `${v.currentTime.toFixed(1)}${v.paused ? 'P' : ''}${b.classList.contains('loading') ? 'L' : ''}${b.classList.contains('err') ? 'E' : ''}`; }).join(' | ')));
     }
-    await p.screenshot({ path: `data/granice/test/${name.replace(/\W+/g, '_')}.png` });
-    out.push(`== ${name}\n` + rows.map((r, i) => `${(i + 1) * 2}s: ${r}`).join('\n'));
+    
+    const log = await p.evaluate(() => (window.__camLog || []).slice(0, 25));
+    const info = await p.evaluate(() => camPlayers.map((x) => x.h ? JSON.stringify({ lv: x.h.levels && x.h.levels.map((l) => [l.width, l.height, l.videoCodec, l.audioCodec]), live: x.h.liveSyncPosition }) : 'native'));
+    out.push(`== ${name} (${src})\n` + rows.map((r, i) => `${(i + 1) * 2}s: ${r}`).join('\n') + '\nLOG:\n' + log.join('\n') + '\nINFO: ' + info.join(' || '));
     await p.evaluate(() => closeSheet());
   }
   out.push('greške: ' + JSON.stringify(errs));
