@@ -913,6 +913,7 @@ function renderSettings() {
 
     ${holoSettingsCard()}
     ${subvSettingsCard()}
+    ${grSettingsCard()}
 
     <h2>Parking</h2>
     <div class="card">
@@ -1030,6 +1031,7 @@ $('#view').addEventListener('click', async (e) => {
     case 'prices': return compareSheet();
     case 'cheapest': return cheapestSheet();
     case 'subv-open': return subvSheet();
+    case 'gr-open': return grSheet();
     case 'paste-import': return pasteImport();
     case 'clear-bought': {
       const L = curList(), prev = L.items.slice();
