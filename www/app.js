@@ -911,6 +911,7 @@ function renderSettings() {
       ${IS_NATIVE ? '' : `<p style="margin-top:10px">ℹ️ U pregledaču obaveštenja stižu samo dok je aplikacija otvorena ili u pozadini. Za pouzdane podsetnike i kad je ugašena, instaliraj Android aplikaciju (dole).</p>`}
     </div>
 
+    ${holoSettingsCard()}
     ${subvSettingsCard()}
 
     <h2>Parking</h2>
