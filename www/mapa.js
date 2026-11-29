@@ -126,29 +126,47 @@ function stopMap() {
   Object.assign(MAPST, { map: null, me: null, acc: null, watch: null, follow: false, last: null, apply: null });
 }
 
-// ---------------- mala mapa u režimu vožnje (prati te, kamere ispred)
-const MINI = { map: null, me: null, cams: null, L: null };
+// ---------------- mapa u režimu vožnje: okrenuta u pravcu kretanja (kao navigacija), ti si dole u sredini
+// Leaflet ne okreće mapu, pa se okreće unutrašnji (veći) sloj oko tvoje tačke; strelica i natpis stoje van njega.
+const MINI = { map: null, cams: null, L: null, rot: 0, pivot: 0.74 };
 async function driveMapMount(el) {
   try { MINI.L = await loadLeaflet(); } catch { el.innerHTML = '<div class="mp-load">Mapa nije dostupna</div>'; return; }
   if (!el.isConnected) return;
   const L = MINI.L;
-  MINI.map = L.map(el, { zoomControl: false, attributionControl: true, preferCanvas: true, dragging: true }).setView(DR.last ? [DR.last.lat, DR.last.lon] : [45.2551, 19.8452], 15);
-  baseLayer(L).addTo(MINI.map); MINI.map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  el.innerHTML = '<div class="drv-map-in"></div><div class="drv-me">▲</div><div class="drv-attr">© OpenStreetMap</div>';
+  const inner = el.firstElementChild;
+  MINI.el = el; MINI.inner = inner; sizeMini();
+  MINI.map = L.map(inner, { zoomControl: false, attributionControl: false, preferCanvas: true, dragging: false, touchZoom: false, doubleClickZoom: false, scrollWheelZoom: false, boxZoom: false, keyboard: false, fadeAnimation: false, zoomSnap: 0 })
+    .setView(DR.last ? [DR.last.lat, DR.last.lon] : [45.2551, 19.8452], 16);
+  baseLayer(L).addTo(MINI.map);
   MINI.cams = camLayer(L, MINI.map, true);
-  MINI.follow = true;
-  MINI.map.on('dragstart', () => { MINI.follow = false; clearTimeout(MINI.t); MINI.t = setTimeout(() => { MINI.follow = true; }, 8000); });
-  setTimeout(() => MINI.map && MINI.map.invalidateSize(), 250);
+  MINI.rs = () => { sizeMini(); MINI.map && MINI.map.invalidateSize(); driveMapUpdate(); };
+  addEventListener('resize', MINI.rs);
+  setTimeout(MINI.rs, 250);
   driveMapUpdate();
+}
+// unutrašnji sloj mora da pokrije ceo prozor i kad je okrenut: kvadrat oko tačke (W/2, 74% visine)
+function sizeMini() {
+  const W = MINI.el.clientWidth, H = MINI.el.clientHeight, px = W / 2, py = H * MINI.pivot;
+  const r = Math.ceil(Math.hypot(Math.max(px, W - px), Math.max(py, H - py))) + 24, S2 = r * 2;
+  Object.assign(MINI.inner.style, { width: S2 + 'px', height: S2 + 'px', left: (px - r) + 'px', top: (py - r) + 'px' });
+  MINI.el.querySelector('.drv-me').style.top = py + 'px';
 }
 function driveMapUpdate() {
   if (!MINI.map || !DR.last) return;
-  const L = MINI.L, ll = [DR.last.lat, DR.last.lon];
-  const arrow = `<span style="transform:rotate(${DR.heading == null ? 0 : Math.round(DR.heading)}deg)">${DR.heading == null ? '●' : '▲'}</span>`;
-  if (!MINI.me) MINI.me = L.marker(ll, { icon: L.divIcon({ className: 'mp-me', iconSize: [30, 30], iconAnchor: [15, 15], html: arrow }), interactive: false, zIndexOffset: 1000 }).addTo(MINI.map);
-  else { MINI.me.setLatLng(ll); const s = MINI.me.getElement() && MINI.me.getElement().firstElementChild; if (s) { s.style.transform = `rotate(${DR.heading == null ? 0 : Math.round(DR.heading)}deg)`; s.textContent = DR.heading == null ? '●' : '▲'; } }
-  if (MINI.follow) MINI.map.setView(ll, DR.speed > 90 ? 14 : DR.speed > 50 ? 15 : 16, { animate: true });
+  const ll = [DR.last.lat, DR.last.lon];
+  // okretanje: najkraćim putem (359° → 1° ne vrti ceo krug)
+  if (DR.heading != null) { let d = (-DR.heading - MINI.rot) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; MINI.rot += d; }
+  MINI.inner.style.transform = `rotate(${MINI.rot}deg)`;
+  MINI.el.style.setProperty('--rot', (-MINI.rot) + 'deg'); // brojevi na kamerama ostaju uspravni
+  MINI.el.querySelector('.drv-me').textContent = DR.heading == null ? '●' : '▲';
+  MINI.map.setView(ll, DR.speed > 100 ? 15 : DR.speed > 60 ? 15.5 : 16.3, { animate: true, duration: 0.9, easeLinearity: 1 });
 }
-function driveMapStop() { try { MINI.map && MINI.map.remove(); } catch { /* */ } Object.assign(MINI, { map: null, me: null, cams: null }); }
+function driveMapStop() {
+  try { MINI.map && MINI.map.remove(); } catch { /* */ }
+  if (MINI.rs) removeEventListener('resize', MINI.rs);
+  Object.assign(MINI, { map: null, cams: null, rot: 0, rs: null, el: null, inner: null });
+}
 
 function mapTileHtml() {
   return `<button class="tile t-map" data-home="map"><small>🗺️ Mapa</small><b class="t-title">Kamere, zone parkinga i tvoje auto</b><small class="t-foot">Dodirni da otvoriš</small></button>`;
