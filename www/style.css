@@ -878,14 +878,15 @@ body.holo header h1 { background: linear-gradient(calc(100deg + var(--ha)), var(
 .t-drive.on { outline: 2px solid #146c2e; }
 
 /* ---- mapa */
-.mp-wrap { display: flex; flex-direction: column; gap: 8px; min-height: calc(100dvh - 60px); position: relative; }
-.mp-head { display: flex; align-items: center; gap: 8px; }
-.mp-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0; }
-.mp-map { flex: 1; min-height: 58vh; border-radius: 20px; overflow: hidden; background: var(--surface-2, #e7e0ec); position: relative; z-index: 0; }
+.mp-wrap { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; position: relative; }
+.sheet.full:has(.mp-wrap) { overflow: hidden; }
+.mp-head { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.mp-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0; flex-shrink: 0; padding-bottom: 2px; }
+.mp-map { flex: 1; min-height: 0; border-radius: 20px; overflow: hidden; background: var(--surface-2, #e7e0ec); position: relative; z-index: 0; }
 .mp-load { display: grid; place-items: center; height: 100%; min-height: 200px; color: var(--muted); }
-.mp-fab { position: absolute; right: 12px; bottom: 56px; z-index: 5; }
+.mp-fab { position: absolute; right: 12px; bottom: 44px; z-index: 5; }
 .mp-btn { width: 48px; height: 48px; border-radius: 16px; border: 0; background: var(--card, #fff); color: var(--accent); font-size: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-.mp-info { min-height: 18px; font-size: 13px; color: var(--muted); text-align: center; }
+.mp-info { flex-shrink: 0; min-height: 18px; font-size: 13px; color: var(--muted); text-align: center; }
 .mp-cam { background: #fff; border: 3px solid #d32f2f; border-radius: 50%; display: grid !important; place-items: center; color: #000; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
 .mp-cam span { line-height: 1; }
 .mp-car, .mp-spot { font-size: 26px; line-height: 1; text-align: center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); background: none; border: 0; }

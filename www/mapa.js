@@ -1,4 +1,4 @@
-/* Mapa: tvoja lokacija, fiksne kamere za brzinu, zone parkinga (Novi Sad), parkirano auto i sačuvana mesta.
+/* Mapa: tvoja lokacija, fiksne kamere za brzinu, parkirano auto i sačuvana mesta.
  * Leaflet (BSD-2) + podloga © OpenStreetMap saradnici. Učitava se tek kad se mapa otvori. */
 'use strict';
 let leafLib = null;
@@ -53,7 +53,6 @@ async function openMap(focus) {
     <div class="mp-head"><h3 style="margin:0">🗺️ Mapa</h3><span class="grow"></span><button class="iconbtn" data-mp="close" aria-label="Zatvori">✕</button></div>
     <div class="chips mp-chips">
       <button class="chip ${MP().cams ? 'on' : ''}" data-mpl="cams">📷 Kamere</button>
-      <button class="chip ${MP().zones ? 'on' : ''}" data-mpl="zones">🅿️ Zone NS</button>
       <button class="chip ${MP().car ? 'on' : ''}" data-mpl="car">🚗 Moje auto</button>
       <button class="chip ${MP().spots ? 'on' : ''}" data-mpl="spots">📍 Moja mesta</button>
     </div>
@@ -80,16 +79,7 @@ async function openMap(focus) {
   map.on('dragstart', () => { MAPST.follow = false; });
 
   const cams = camLayer(L, map, false);
-  const zones = L.layerGroup(), car = L.layerGroup(), spots = L.layerGroup();
-  // zone parkinga Novi Sad (katastar Parking servisa)
-  if (typeof loadNs === 'function') loadNs().then((d) => {
-    if (!d) return; const rnd = L.canvas({ padding: 0.3 });
-    for (let i = 0; i < d.n; i++) {
-      const z = d.zones[d.pts[i * 4 + 2]], ci = d.pts[i * 4 + 3];
-      L.circleMarker([d.lat[i], d.lng[i]], { renderer: rnd, radius: 3, weight: 0, fillOpacity: 0.55, fillColor: NS_COL[z] || '#64748b' })
-        .bindPopup(`<b>${esc(z[0].toUpperCase() + z.slice(1))} zona</b>${ci >= 0 ? '<br>' + esc(d.codes[ci][0] + ' · ' + d.codes[ci][1]) : ''}`).addTo(zones);
-    }
-  });
+  const car = L.layerGroup(), spots = L.layerGroup();
   // parkirano auto (telefon ga sam prepozna) i sačuvana parking mesta
   const lp = typeof homePark === 'function' ? homePark() : null;
   if (lp && lp.loc) {
@@ -103,7 +93,7 @@ async function openMap(focus) {
   }
   MAPST.apply = () => {
     cams.set(MP().cams);
-    for (const [k, g] of [['zones', zones], ['car', car], ['spots', spots]]) { if (MP()[k]) g.addTo(map); else g.remove(); }
+    for (const [k, g] of [['car', car], ['spots', spots]]) { if (MP()[k]) g.addTo(map); else g.remove(); }
     $('#mpInfo').textContent = MP().cams && map.getZoom() < 10 ? 'Približi mapu da vidiš kamere za brzinu' : '';
   };
   map.on('zoomend', () => MAPST.apply());
@@ -169,5 +159,5 @@ function driveMapStop() {
 }
 
 function mapTileHtml() {
-  return `<button class="tile t-map" data-home="map"><small>🗺️ Mapa</small><b class="t-title">Kamere, zone parkinga i tvoje auto</b><small class="t-foot">Dodirni da otvoriš</small></button>`;
+  return `<button class="tile t-map" data-home="map"><small>🗺️ Mapa</small><b class="t-title">Kamere za brzinu i tvoje auto</b><small class="t-foot">Dodirni da otvoriš</small></button>`;
 }
