@@ -121,10 +121,10 @@ function drawDrive() {
   const el = $('#drv'); if (!el) return;
   const c = DR.next, over = c && c.lim && DR.speed > c.lim + 3;
   el.innerHTML = `<div class="drv-top"><span>${DR.last ? (DR.acc > 40 ? '📡 Slab GPS signal' : '📡 GPS') : '📡 Tražim GPS…'}</span><span>${RAD ? `${fmtNum(RAD.n)} kamera` : 'Učitavam kamere…'}</span></div>
-    <div class="drv-speed ${over ? 'over' : ''}"><b>${Math.round(DR.speed)}</b><small>km/h</small></div>
-    ${c ? `<div class="drv-cam ${c.d < 200 ? 'near' : ''} ${over ? 'over' : ''}"><div class="drv-sign">${c.lim || '?'}</div><div><small>📷 KAMERA ISPRED</small><b>${c.d >= 1000 ? fmtNum(Math.round(c.d / 100) / 10) + ' km' : Math.round(c.d / 10) * 10 + ' m'}</b><span>${c.lim ? 'ograničenje ' + c.lim + ' km/h' : 'ograničenje nepoznato'}</span></div></div>`
-      : `<div class="drv-cam none"><div class="drv-sign ok">✓</div><div><small>NEMA KAMERA ISPRED</small><b>Srećan put</b><span>${DR.heading == null ? 'smer će se odrediti kad kreneš' : 'pratim put ispred tebe'}</span></div></div>`}
-    ${DR.bg ? `<p class="drv-bg">✅ Radi i u pozadini – slobodno otvori navigaciju, muziku ili zatvori ovaj prozor. Upozorenja stižu glasom ili pištanjem${DV().bubble ? ', a kad spustiš aplikaciju pojavi se mali plutajući prozor sa ograničenjem (zelen → žut → crven kako se približavaš kameri; prevuci ga gde ti odgovara, dodir otvara aplikaciju)' : ''}. Obaveštenje „🚗 Vožnja“ ostaje gore dok ne završiš.</p>` : ''}
+    <div class="drv-row"><div class="drv-speed ${over ? 'over' : ''}"><b>${Math.round(DR.speed)}</b><small>km/h</small></div>
+    ${c ? `<div class="drv-cam ${c.d < 200 ? 'near' : ''} ${over ? 'over' : ''}"><div class="drv-sign">${c.lim || '?'}</div><div><small>📷 KAMERA ISPRED</small><b>${c.d >= 1000 ? fmtNum(Math.round(c.d / 100) / 10) + ' km' : Math.round(c.d / 10) * 10 + ' m'}</b><span>${c.lim ? 'ograničenje ' + c.lim : 'ograničenje ?'}</span></div></div>`
+      : `<div class="drv-cam none"><div class="drv-sign ok">✓</div><div><small>NEMA KAMERA ISPRED</small><b>Srećan put</b><span>${DR.heading == null ? 'smer kad kreneš' : 'pratim put'}</span></div></div>`}</div>
+    ${DR.bg ? `<p class="drv-bg">✅ Radi i u pozadini${DV().bubble ? ' · kad spustiš aplikaciju vidiš mali prozor sa ograničenjem' : ''}</p>` : ''}
     <div class="chips drv-mode" style="margin:2px 0 0"><button data-drvmode="voice" class="chip ${DV().voice ? 'on' : ''}">🗣️ Glas</button><button data-drvmode="beep" class="chip ${!DV().voice ? 'on' : ''}">📶 Pištanje</button></div>
     <small class="meta" style="display:block;margin:4px 2px 0">${DV().voice ? 'Izgovara „Kamera za 500 metara, ograničenje 80“.' : 'Bez govora: pi … pi .. pi . pipipi – sve brže kako se približavaš kameri.'}</small>
     ${BG() ? `<label class="switch" style="margin:8px 0 0"><input type="checkbox" id="drvBubble" ${DV().bubble ? 'checked' : ''}> 🫧 Plutajući prozor kad spustiš aplikaciju</label>` : ''}

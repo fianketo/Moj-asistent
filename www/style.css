@@ -849,7 +849,17 @@ body.holo header h1 { background: linear-gradient(calc(100deg + var(--ha)), var(
 /* vožnja – kamere za brzinu */
 .t-drive { grid-column: 1 / -1; background: #1d1b20; color: #fff; }
 .t-drive small { color: #cac4d0; } .t-drive .t-cta { background: #ffb547; color: #1b1203; }
-.drv { display: flex; flex-direction: column; gap: 14px; min-height: 80vh; }
+.drv { display: flex; flex-direction: column; gap: 10px; }
+.drv > * { flex-shrink: 0; }
+.drv-row { display: flex; gap: 10px; align-items: stretch; }
+.drv-row .drv-speed { flex: none; min-width: 104px; padding: 6px 4px; border-radius: 24px; background: var(--card2); display: flex; flex-direction: column; justify-content: center; }
+.drv-row .drv-speed b { font-size: 56px; }
+.drv-row .drv-speed small { font-size: 13px; }
+.drv-row .drv-cam { flex: 1; min-width: 0; gap: 10px; padding: 10px 12px; border-radius: 24px; }
+.drv-row .drv-cam b { font-size: 28px; }
+.drv-row .drv-cam span { font-size: 13px; }
+.drv-row .drv-sign { width: 56px; height: 56px; border-width: 6px; font-size: 21px; }
+.drv-mode { padding-bottom: 2px; }
 .drv-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--muted); }
 .drv-speed { text-align: center; padding: 10px 0; }
 .drv-speed b { font-size: 120px; line-height: 1; font-weight: 1000; font-stretch: 130%; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
@@ -882,7 +892,7 @@ body.holo header h1 { background: linear-gradient(calc(100deg + var(--ha)), var(
 .mp-car { font-size: 30px; }
 .mp-me { display: grid !important; place-items: center; background: #1a73e8; border: 3px solid #fff; border-radius: 50%; color: #fff; font-size: 13px; box-shadow: 0 0 0 6px rgba(26,115,232,.22); }
 .mp-me span { display: block; line-height: 1; transition: transform .4s; }
-.drv-map { height: 46vh; min-height: 260px; flex-shrink: 0; border-radius: 22px; overflow: hidden; margin-bottom: 10px; background: #e8e4dc; position: relative; z-index: 0; }
+.drv-map { height: 52vh; min-height: 260px; flex-shrink: 0; border-radius: 22px; overflow: hidden; margin-bottom: 10px; background: #e8e4dc; position: relative; z-index: 0; }
 .drv-map-in { position: absolute; transition: transform .9s linear; will-change: transform; }
 .drv-map .mp-cam span { display: inline-block; transform: rotate(var(--rot, 0deg)); transition: transform .9s linear; }
 .drv-me { position: absolute; left: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; color: #fff; display: grid; place-items: center; font-size: 16px; line-height: 1; z-index: 500; box-shadow: 0 0 0 8px rgba(26,115,232,.22), 0 2px 6px rgba(0,0,0,.35); pointer-events: none; }
