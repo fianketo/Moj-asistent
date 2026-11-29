@@ -81,7 +81,7 @@ function onFix(pos) {
       const stage = c.d <= steps[2] ? 3 : c.d <= steps[1] ? 2 : c.d <= steps[0] ? 1 : 0;
       if (stage > w) {
         DR.warned.set(key, stage);
-        if (DR.bg) return drawDrive(); // upozorava pozadinska usluga – bez duplog glasa
+        if (DR.bg) { drawDrive(); return driveMapUpdate(); } // upozorava pozadinska usluga – bez duplog glasa
         const over = c.lim && DR.speed > c.lim + 3;
         if (DV().voice) beep(stage === 3 || over ? 3 : stage, over);
         try { navigator.vibrate && navigator.vibrate(over ? [300, 120, 300, 120, 300] : [200, 100, 200]); } catch { /* */ }
@@ -91,7 +91,7 @@ function onFix(pos) {
     }
     if (DR.warned.size > 200) DR.warned.clear();
   }
-  drawDrive();
+  drawDrive(); driveMapUpdate();
 }
 function drawDrive() {
   const el = $('#drv'); if (!el) return;
@@ -127,7 +127,8 @@ setInterval(() => {
   beep(1, over); DR.beepAt = Date.now() + Math.max(140, Math.min(2200, 120 + d * 2.1)) * (over ? 0.66 : 1);
 }, 60);
 async function startDrive() {
-  openSheet('<div id="drv" class="drv"></div>', () => {
+  openSheet('<div id="drvMap" class="drv-map" data-noswipe data-noprobe></div><div id="drv" class="drv"></div>', () => {
+    driveMapMount($('#drvMap'));
     $('#sheet').classList.add('full');
     $('#drv').addEventListener('click', (e) => {
       if (e.target.id === 'drvStop') return stopDrive();
@@ -161,6 +162,7 @@ async function startDrive() {
   window.onSheetClose = () => { stopDrive(true); window.onSheetClose = prev; };
 }
 function stopDrive(fromClose) {
+  driveMapStop();
   // zatvaranje prozora NE gasi pozadinska upozorenja – gasi ih samo „Završi vožnju“ (ovde ili u obaveštenju)
   if (!fromClose && DR.bg) { Geo.driveStop().catch(() => {}); DR.bg = false; setTimeout(render, 50); toast('Vožnja završena'); }
   if (DR.watch != null) navigator.geolocation.clearWatch(DR.watch);

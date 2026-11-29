@@ -130,7 +130,7 @@ function renderHome() {
   }
 
   const envTiles = airTileHtml().replace('<button', '<button id="envAir"') + pollenTileHtml().replace('<button', '<button id="envPollen"');
-  $('#view').innerHTML = notifBanner() + `<div class="bento">${parkTile}${dialTileHtml()}${driveTileHtml()}${remTile}${grTileHtml().replace('<button', '<button id="grTile"')}${subvTileHtml().replace('<button', '<button id="subvTile"')}${shopTile}${whoTile}${envTiles}${mealTile}${trainTile}</div>`;
+  $('#view').innerHTML = notifBanner() + `<div class="bento">${parkTile}${dialTileHtml()}${driveTileHtml()}${mapTileHtml()}${remTile}${grTileHtml().replace('<button', '<button id="grTile"')}${subvTileHtml().replace('<button', '<button id="subvTile"')}${shopTile}${whoTile}${envTiles}${mealTile}${trainTile}</div>`;
   refreshEnvHome(); refreshSubvHome(); refreshGrHome();
   clearInterval(homeTimer);
   if (A) homeTimer = setInterval(() => { const el = $('#homePark'); if (!el || tab !== 'danas') return clearInterval(homeTimer); el.textContent = parkLeftTxt(A.end - Date.now()); }, 1000);
@@ -147,6 +147,7 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
   if (a === 'subv') return subvSheet();
   if (a === 'gr') return grSheet();
   if (a === 'drive') return startDrive();
+  if (a === 'map') return openMap();
   if (a === 'pollen') return loadEnv().then(pollenSheet).catch(() => toast('Podaci o polenu trenutno nisu dostupni'));
   if (a === 'rem-edit') return editReminder(S.reminders.find((r) => r.id === b.dataset.id));
   if (a === 'rem-done') {
@@ -156,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
     return setTimeout(renderHome, 260);
   }
   if (a === 'park-start') return setTab('parking');
-  if (a === 'park-map') return openExternal(`https://www.google.com/maps/search/?api=1&query=${b.dataset.ll}`); // korisnik bira zonu i trajanje na ekranu Parking
+  if (a === 'park-map') return openMap(b.dataset.ll.split(',').map(Number)); // korisnik bira zonu i trajanje na ekranu Parking
   if (a === 'park-extend') { setTab('parking'); return extendParking(); }
   if (a === 'recipe') return openRecipe(b.dataset.id);
   if (a === 'treninzi') { hsub = 'treninzi'; return setTab('zdravlje'); }

@@ -866,3 +866,27 @@ body.holo header h1 { background: linear-gradient(calc(100deg + var(--ha)), var(
 .drv-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: auto; }
 .drv-bg { margin: 4px 0 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #146c2e 14%, transparent); font-size: .9rem; line-height: 1.35; }
 .t-drive.on { outline: 2px solid #146c2e; }
+
+/* ---- mapa */
+.mp-wrap { display: flex; flex-direction: column; gap: 8px; min-height: calc(100dvh - 60px); position: relative; }
+.mp-head { display: flex; align-items: center; gap: 8px; }
+.mp-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0; }
+.mp-map { flex: 1; min-height: 58vh; border-radius: 20px; overflow: hidden; background: var(--surface-2, #e7e0ec); position: relative; z-index: 0; }
+.mp-load { display: grid; place-items: center; height: 100%; min-height: 200px; color: var(--muted); }
+.mp-fab { position: absolute; right: 12px; bottom: 56px; z-index: 5; }
+.mp-btn { width: 48px; height: 48px; border-radius: 16px; border: 0; background: var(--card, #fff); color: var(--accent); font-size: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.mp-info { min-height: 18px; font-size: 13px; color: var(--muted); text-align: center; }
+.mp-cam { background: #fff; border: 3px solid #d32f2f; border-radius: 50%; display: grid !important; place-items: center; color: #000; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.mp-cam span { line-height: 1; }
+.mp-car, .mp-spot { font-size: 26px; line-height: 1; text-align: center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); background: none; border: 0; }
+.mp-car { font-size: 30px; }
+.mp-me { display: grid !important; place-items: center; background: #1a73e8; border: 3px solid #fff; border-radius: 50%; color: #fff; font-size: 13px; box-shadow: 0 0 0 6px rgba(26,115,232,.22); }
+.mp-me span { display: block; line-height: 1; transition: transform .4s; }
+.drv-map { height: 30vh; min-height: 170px; border-radius: 20px; overflow: hidden; margin-bottom: 10px; background: #2b2930; position: relative; z-index: 0; }
+.leaflet-container { font-family: inherit; }
+.leaflet-popup-content { font-size: 14px; }
+.t-map { grid-column: 1 / -1; background: linear-gradient(135deg, #d3e3fd, #c4eed0); color: #0b1f17; }
+.t-map small { color: #31473c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .t-map { background: linear-gradient(135deg, #1f3a5f, #1d3b2a); color: #e6f0ea; } :root:not([data-theme="light"]) .t-map small { color: #b4c7bb; } }
+:root[data-theme="dark"] .t-map { background: linear-gradient(135deg, #1f3a5f, #1d3b2a); color: #e6f0ea; }
+:root[data-theme="dark"] .t-map small { color: #b4c7bb; }

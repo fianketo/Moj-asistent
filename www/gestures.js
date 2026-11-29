@@ -189,7 +189,7 @@
       if (e.touches.length !== 1) return;
       const r = sheet.getBoundingClientRect(), y = e.touches[0].clientY;
       // samo kad je prozor skrolovan do vrha, ili kad se uhvati gornja ivica (ručka)
-      drag.can = (sheet.scrollTop <= 0 || y - r.top < 44) && !sheet.querySelector('#pl, [data-noclose]'); // trening u toku se ne zatvara slučajno
+      drag.can = (sheet.scrollTop <= 0 || y - r.top < 44) && !sheet.querySelector('#pl, [data-noclose]') && !(e.target.closest && e.target.closest('[data-noswipe]')); // trening u toku se ne zatvara slučajno
       drag.active = false; drag.y0 = y; drag.t0 = Date.now(); drag.dy = 0;
     }, { passive: true });
     sheet.addEventListener('touchmove', (e) => {
