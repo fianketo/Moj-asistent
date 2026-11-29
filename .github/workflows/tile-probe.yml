@@ -1,0 +1,16 @@
+name: Proba podloge mape
+on:
+  push:
+    branches: [claude/personal-assistant-app-3yx3up]
+    paths: ['.github/workflows/tile-probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (Linux; Android 14; SM-S911B Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36"
+          for u in https://tile.openstreetmap.org/15/18197/11534.png https://a.basemaps.cartocdn.com/rastertiles/voyager/15/18197/11534.png https://a.tile.openstreetmap.fr/hot/15/18197/11534.png https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/15/11534/18197 https://tiles.openfreemap.org/styles/liberty; do
+            for ref in "https://localhost/" "" "https://fianketo.github.io/"; do
+              curl -s -m 20 -o /tmp/t -w "%{http_code} %{content_type} %{size_download}" -A "$UA" ${ref:+-H "Referer: $ref"} "$u"; echo "  md5=$(md5sum </tmp/t | cut -c1-8) ref=[$ref] $u"
+            done
+          done
