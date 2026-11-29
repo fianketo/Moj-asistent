@@ -129,8 +129,12 @@ function renderHome() {
     trainTile = `<button class="tile t-train" data-home="treninzi"><small>🏋️ Trening</small><b class="t-title">Izaberi program</b><div class="t-row"><span>18 programa, kod kuće i u teretani</span><span class="t-cta">Pogledaj</span></div></button>`;
   }
 
-  const envTiles = airTileHtml().replace('<button', '<button id="envAir"') + pollenTileHtml().replace('<button', '<button id="envPollen"');
-  $('#view').innerHTML = notifBanner() + `<div class="bento">${parkTile}${dialTileHtml()}${driveTileHtml()}${remTile}${grTileHtml().replace('<button', '<button id="grTile"')}${subvTileHtml().replace('<button', '<button id="subvTile"')}${shopTile}${whoTile}${envTiles}${mealTile}${trainTile}</div>`;
+  const T = { park: parkTile, dial: dialTileHtml(), drive: driveTileHtml(), rem: remTile, gr: grTileHtml().replace('<button', '<button id="grTile"'),
+    subv: subvTileHtml().replace('<button', '<button id="subvTile"'), shop: shopTile, who: whoTile,
+    air: airTileHtml().replace('<button', '<button id="envAir"'), pollen: pollenTileHtml().replace('<button', '<button id="envPollen"'), meal: mealTile, train: trainTile };
+  const HL = homeLayout();
+  $('#view').innerHTML = notifBanner() + `<div class="bento">${HL.order.filter((id) => !HL.hidden.includes(id)).map((id) => T[id] || '').join('')}</div>
+    <button class="home-edit" data-home="edit-home">✏️ Uredi ekran</button>`;
   refreshEnvHome(); refreshSubvHome(); refreshGrHome();
   clearInterval(homeTimer);
   if (A) homeTimer = setInterval(() => { const el = $('#homePark'); if (!el || tab !== 'danas') return clearInterval(homeTimer); el.textContent = parkLeftTxt(A.end - Date.now()); }, 1000);
@@ -147,6 +151,7 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
   if (a === 'subv') return subvSheet();
   if (a === 'gr') return grSheet();
   if (a === 'drive') return startDrive();
+  if (a === 'edit-home') return editHome();
   if (a === 'pollen') return loadEnv().then(pollenSheet).catch(() => toast('Podaci o polenu trenutno nisu dostupni'));
   if (a === 'rem-edit') return editReminder(S.reminders.find((r) => r.id === b.dataset.id));
   if (a === 'rem-done') {
@@ -162,3 +167,62 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
   if (a === 'treninzi') { hsub = 'treninzi'; return setTab('zdravlje'); }
   if (a === 'start') return startWorkout(b.dataset.p, +b.dataset.w);
 }, true));
+
+// ---------------- raspored ekrana „Danas“: redosled i skrivene pločice
+const HOME_TILES = [
+  ['park', '🅿️', 'Parking'], ['dial', '📞', 'Brzo biranje'], ['drive', '🚗', 'Vožnja – kamere'], ['rem', '⏰', 'Podsetnici'],
+  ['gr', '🛂', 'Granični prelazi'], ['subv', '🌾', 'Subvencije'], ['shop', '🛒', 'Kupovina'], ['who', '🏃', 'Aktivnost (SZO)'],
+  ['air', '🌫️', 'Kvalitet vazduha'], ['pollen', '🌼', 'Polen'], ['meal', '🍽️', 'Predlog obroka'], ['train', '🏋️', 'Trening'],
+];
+const HOME_OFF = { drive: () => !DV().on && !DR.bg, gr: () => !grTileHtml(), subv: () => !subvTileHtml(), air: () => !airTileHtml(), pollen: () => !pollenTileHtml() };
+function homeLayout() {
+  const h = (S.home = S.home || {}), ids = HOME_TILES.map((t) => t[0]);
+  const order = (h.order || []).filter((id) => ids.includes(id));
+  ids.forEach((id, i) => { if (!order.includes(id)) order.splice(Math.min(i, order.length), 0, id); }); // nove pločice na podrazumevano mesto
+  return { order, hidden: (h.hidden || []).filter((id) => ids.includes(id)) };
+}
+function editHome() {
+  const L = homeLayout(); let order = [...L.order]; const hidden = new Set(L.hidden);
+  const meta = Object.fromEntries(HOME_TILES.map((t) => [t[0], t]));
+  const off = (id) => { try { return HOME_OFF[id] && HOME_OFF[id](); } catch { return false; } };
+  const row = (id) => { const [, ic, nm] = meta[id]; return `<div class="he-row ${hidden.has(id) ? 'off' : ''}" data-id="${id}">
+      <span class="he-grip" data-noswipe aria-label="Prevuci">⠿</span><span class="he-ic">${ic}</span>
+      <span class="he-nm">${nm}${off(id) ? '<small>uključuje se u Podešavanjima</small>' : ''}</span>
+      <label class="he-sw"><input type="checkbox" ${hidden.has(id) ? '' : 'checked'} data-he="vis"><i></i></label></div>`; };
+  const draw = () => `<div id="heWrap"><h3>Uredi ekran Danas</h3><p class="meta" style="margin:0 0 10px">Prevuci ⠿ da promeniš redosled · prekidačem sakrij pločicu</p>
+    <div class="he-list" data-noswipe>${order.map(row).join('')}</div>
+    <div class="foot"><button class="btn" data-he="reset">Podrazumevano</button><button class="btn primary" data-he="done">Gotovo</button></div></div>`;
+  const persist = () => { S.home = { order: [...order], hidden: [...hidden] }; save(false); };
+  const mount = () => {
+    const w = $('#heWrap'), list = w.querySelector('.he-list');
+    w.addEventListener('change', (e) => { const r = e.target.closest('.he-row'); if (!r) return; if (e.target.checked) hidden.delete(r.dataset.id); else hidden.add(r.dataset.id); r.classList.toggle('off', !e.target.checked); persist(); haptic(8); });
+    w.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-he]'); if (!b || b.dataset.he === 'vis') return;
+      if (b.dataset.he === 'done') { closeSheet(); return render(); }
+      if (b.dataset.he === 'reset') { order = HOME_TILES.map((t) => t[0]); hidden.clear(); persist(); $('#sheet').innerHTML = draw(); mount(); toast('Vraćen podrazumevani raspored'); }
+    });
+    // prevlačenje za ručicu ⠿ (prst ili miš)
+    list.addEventListener('pointerdown', (e) => {
+      const g = e.target.closest('.he-grip'); if (!g) return;
+      e.preventDefault(); const r = g.closest('.he-row'); const rows = () => [...list.children];
+      const h = r.getBoundingClientRect().height + 6; let y0 = e.clientY, moved = 0;
+      r.classList.add('drag'); haptic(10); // praćenje na prozoru: premeštanje reda u DOM-u prekida „pointer capture“
+      const mv = (ev) => {
+        let dy = ev.clientY - y0;
+        const i = rows().indexOf(r);
+        if (dy > h / 2 && r.nextElementSibling) { r.nextElementSibling.after(r); y0 += h; dy -= h; moved++; haptic(6); }
+        else if (dy < -h / 2 && i > 0) { r.previousElementSibling.before(r); y0 -= h; dy += h; moved++; haptic(6); }
+        r.style.transform = `translateY(${dy}px)`;
+      };
+      const up = () => {
+        removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+        r.classList.remove('drag'); r.style.transform = '';
+        // klik koji pregledač pošalje posle prevlačenja ne sme da zatvori prozor
+        const sw = (ce) => { ce.stopPropagation(); ce.preventDefault(); document.removeEventListener('click', sw, true); }; document.addEventListener('click', sw, true); setTimeout(() => document.removeEventListener('click', sw, true), 300);
+        if (moved) { order = rows().map((x) => x.dataset.id); persist(); }
+      };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+  };
+  openSheet(draw(), mount);
+}
