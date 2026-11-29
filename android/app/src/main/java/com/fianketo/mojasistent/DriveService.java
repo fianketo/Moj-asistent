@@ -81,6 +81,7 @@ public class DriveService extends Service {
     private Location last;
     private float speedKmh = 0, heading = -1;
     private final Map<String, Integer> warned = new HashMap<>();
+    private Map<String, double[]> track = new HashMap<>();
     private String url = "";
     private AudioManager am;
     private AudioFocusRequest focusReq;
@@ -196,7 +197,7 @@ public class DriveService extends Service {
     @SuppressLint("MissingPermission")
     private void startLocation() {
         fused = LocationServices.getFusedLocationProviderClient(this);
-        LocationRequest req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).setMinUpdateIntervalMillis(700).build();
+        LocationRequest req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).setMinUpdateIntervalMillis(500).setMaxUpdateDelayMillis(0).setWaitForAccurateLocation(false).build();
         cb = new LocationCallback() { @Override public void onLocationResult(LocationResult r) { Location l = r.getLastLocation(); if (l != null) onFix(l); } };
         try { fused.requestLocationUpdates(req, cb, Looper.getMainLooper()); }
         catch (Exception e) { update("Nema dozvole za lokaciju", "Dozvoli lokaciju aplikaciji Moj Asistent"); }
@@ -221,34 +222,55 @@ public class DriveService extends Service {
         last = l;
         if (camCount == 0) { setCur(-1, 0, 0, false); update(Math.round(speedKmh) + " km/h", "Učitavam kamere…"); return; }
 
-        double look = speedKmh > 90 ? 1500 : 1000, la = l.getLatitude(), lo = l.getLongitude();
+        // pragovi po VREMENU do kamere (ne samo po metrima) + kompenzacija kašnjenja GPS-a i govora
+        double ms = speedKmh / 3.6;
+        int[] base = speedKmh > 90 ? new int[] { 1000, 500, 150 } : new int[] { 600, 300, 120 };
+        double s1 = Math.max(base[0], ms * 24), s2 = Math.max(base[1], ms * 12), s3 = Math.max(base[2], ms * 5);
+        double lead = ms * 2.0; // ~2 s: GPS kasni, glas treba vremena
+        double look = s1 + lead + 400, la = l.getLatitude(), lo = l.getLongitude();
+        long now = l.getTime() > 0 ? l.getTime() : System.currentTimeMillis();
         Cam best = null; double bd = 1e9;
+        Map<String, double[]> seen = new HashMap<>();
         int cy = (int) Math.floor(la * 10), cx = (int) Math.floor(lo * 10);
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
             List<Cam> cs = grid.get((cy + dy) + ":" + (cx + dx)); if (cs == null) continue;
             for (Cam c : cs) {
                 double d = dist(la, lo, c.lat, c.lon); if (d > look) continue;
-                if (heading < 0) { if (d > 400) continue; }
-                else {
-                    if (angDiff(bearing(la, lo, c.lat, c.lon), heading) > (d < 120 ? 60 : 30)) continue; // mora biti ispred
-                    if (c.dir >= 0 && angDiff(heading, (c.dir + 180) % 360) > 70 && angDiff(heading, c.dir) > 70) continue;
+                String ck = c.lat + "," + c.lon;
+                seen.put(ck, new double[] { d, now });
+                // 1) približava li se rastojanje (radi i u krivinama, bez obzira na smer GPS-a)
+                double[] pv = track.get(ck); boolean closing = false, receding = false;
+                if (pv != null && now - pv[1] > 300 && now - pv[1] < 8000) {
+                    double rate = (pv[0] - d) / ((now - pv[1]) / 1000.0);
+                    closing = ms > 3 && rate >= 0.5 * ms;
+                    receding = rate < -1.5 && d > 40; // već prođena
                 }
+                if (receding) continue;
+                // 2) ili je u širem uglu ispred
+                boolean ahead = false;
+                if (heading >= 0) {
+                    double lim = d < 150 ? 75 : d < 400 ? 50 : 40;
+                    ahead = angDiff(bearing(la, lo, c.lat, c.lon), heading) <= lim
+                        && (c.dir < 0 || angDiff(heading, (c.dir + 180) % 360) <= 80 || angDiff(heading, c.dir) <= 80);
+                } else ahead = d < 400;
+                if (!ahead && !closing) continue;
                 if (d < bd) { bd = d; best = c; }
             }
         }
+        track = seen;
         if (best == null) { setCur(-1, 0, 0, false); update(Math.round(speedKmh) + " km/h", "Nema kamera ispred · " + camCount + " kamera u bazi"); return; }
-        int[] steps = speedKmh > 90 ? new int[] { 1000, 500, 150 } : new int[] { 600, 300, 120 };
-        int stage = bd <= steps[2] ? 3 : bd <= steps[1] ? 2 : bd <= steps[0] ? 1 : 0;
+        double de = Math.max(0, bd - lead); // gde ćeš biti kad upozorenje stigne
+        int stage = de <= s3 ? 3 : de <= s2 ? 2 : de <= s1 ? 1 : 0;
         String k = String.format(Locale.US, "%.5f,%.5f", best.lat, best.lon);
         Integer w = warned.get(k); if (w == null) w = 0;
         boolean over = best.lim > 0 && speedKmh > best.lim + 3;
-        setCur(bd, best.lim, bd <= steps[1] ? 2 : 1, over);
+        setCur(bd, best.lim, de <= s2 ? 2 : 1, over);
         String distTxt = bd >= 1000 ? String.format(Locale.US, "%.1f km", bd / 1000) : (Math.round(bd / 10) * 10) + " m";
         update((over ? "⚠️ " : "📷 ") + "Kamera za " + distTxt + (best.lim > 0 ? " · ograničenje " + best.lim : ""), Math.round(speedKmh) + " km/h" + (over ? " – USPORI!" : ""));
         if (stage > w) {
             warned.put(k, stage);
             if (warned.size() > 300) warned.clear();
-            alert(stage, over, bd, best.lim);
+            alert(stage, over, de, best.lim);
         }
     }
 

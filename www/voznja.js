@@ -67,25 +67,36 @@ function onFix(pos) {
   DR.last = p; DR.acc = pos.coords.accuracy;
   DR.next = null;
   if (RAD) {
-    const look = DR.speed > 90 ? 1500 : 1000;
-    const ahead = camsNear(p, look).filter((c) => {
-      if (DR.heading == null) return c.d < 400; // bez smera – samo vrlo blizu
-      if (angDiff(bearing(p, c), DR.heading) > (c.d < 120 ? 60 : 30)) return false; // mora biti ispred
-      // ako je poznat smer kamere: snima vozila koja joj dolaze u susret (ili, ređe, odlaze)
-      return c.dir < 0 || angDiff(DR.heading, (c.dir + 180) % 360) < 70 || angDiff(DR.heading, c.dir) < 70;
+    // pragovi po vremenu do kamere + ~2 s kompenzacije (GPS kasni, glas treba vremena)
+    const ms = DR.speed / 3.6, base = DR.speed > 90 ? [1000, 500, 150] : [600, 300, 120];
+    const s1 = Math.max(base[0], ms * 24), s2 = Math.max(base[1], ms * 12), s3 = Math.max(base[2], ms * 5), lead = ms * 2;
+    const now = p.t || Date.now(), seen = new Map(), prev = DR.track || new Map();
+    const ahead = camsNear(p, s1 + lead + 400).filter((c) => {
+      const k = c.lat + ',' + c.lon, pv = prev.get(k); seen.set(k, [c.d, now]);
+      let closing = false;
+      if (pv && now - pv[1] > 300 && now - pv[1] < 8000) {
+        const rate = (pv[0] - c.d) / ((now - pv[1]) / 1000);
+        if (rate < -1.5 && c.d > 40) return false; // već prođena
+        closing = ms > 3 && rate >= 0.5 * ms; // rastojanje se smanjuje – radi i u krivinama
+      }
+      if (DR.heading == null) return closing || c.d < 400;
+      const lim = c.d < 150 ? 75 : c.d < 400 ? 50 : 40;
+      const inCone = angDiff(bearing(p, c), DR.heading) <= lim && (c.dir < 0 || angDiff(DR.heading, (c.dir + 180) % 360) <= 80 || angDiff(DR.heading, c.dir) <= 80);
+      return inCone || closing;
     }).sort((a, b) => a.d - b.d);
+    DR.track = seen;
     DR.next = ahead[0] || null; DR.nextAt = Date.now();
     if (DR.next) {
       const c = DR.next, key = c.lat.toFixed(5) + c.lon.toFixed(5), w = DR.warned.get(key) || 0;
-      const steps = DR.speed > 90 ? [1000, 500, 150] : [600, 300, 120];
-      const stage = c.d <= steps[2] ? 3 : c.d <= steps[1] ? 2 : c.d <= steps[0] ? 1 : 0;
+      const de = Math.max(0, c.d - lead);
+      const stage = de <= s3 ? 3 : de <= s2 ? 2 : de <= s1 ? 1 : 0;
       if (stage > w) {
         DR.warned.set(key, stage);
         if (DR.bg) { drawDrive(); return driveMapUpdate(); } // upozorava pozadinska usluga – bez duplog glasa
         const over = c.lim && DR.speed > c.lim + 3;
         if (DV().voice) beep(stage === 3 || over ? 3 : stage, over);
         try { navigator.vibrate && navigator.vibrate(over ? [300, 120, 300, 120, 300] : [200, 100, 200]); } catch { /* */ }
-        if (stage < 3) say(`Kamera za ${Math.round(c.d / 50) * 50} metara${c.lim ? ', ograničenje ' + c.lim : ''}${over ? '. Uspori!' : ''}`);
+        if (stage < 3) say(`Kamera za ${Math.round(de / 50) * 50} metara${c.lim ? ', ograničenje ' + c.lim : ''}${over ? '. Uspori!' : ''}`);
         else if (over) say('Uspori!');
       }
     }
