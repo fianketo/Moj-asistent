@@ -1,0 +1,115 @@
+RS 454
+BA 244
+  retry ME https://overpass.private.coffee/api/interpreter HTTP Error 504: Gateway Timeout
+HR 698
+ME 0
+  retry AL https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+  retry HU https://overpass.private.coffee/api/interpreter HTTP Error 502: Bad Gateway
+  retry XK https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+XK 0
+  retry AL https://overpass.private.coffee/api/interpreter HTTP Error 504: Gateway Timeout
+  retry HU https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+BG 71
+HU 544
+SI 276
+  retry AL https://overpass.kumi.systems/api/interpreter HTTP Error 502: Bad Gateway
+  retry AL https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+  retry RO https://overpass.kumi.systems/api/interpreter HTTP Error 502: Bad Gateway
+RO 353
+  retry AT https://overpass.private.coffee/api/interpreter HTTP Error 504: Gateway Timeout
+  retry AL https://overpass.private.coffee/api/interpreter HTTP Error 504: Gateway Timeout
+  retry SK https://overpass.kumi.systems/api/interpreter HTTP Error 502: Bad Gateway
+SK 65
+  retry AT https://overpass.kumi.systems/api/interpreter The read operation timed out
+  retry AT https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+  retry AL https://overpass.kumi.systems/api/interpreter The read operation timed out
+CZ 1770
+AL 24
+  retry AT https://overpass.private.coffee/api/interpreter The read operation timed out
+  retry PL https://overpass.private.coffee/api/interpreter The read operation timed out
+  retry AT https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+  retry AT https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+  retry IT https://overpass.kumi.systems/api/interpreter The read operation timed out
+IT 5241
+  retry GR https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+  retry AT https://overpass.private.coffee/api/interpreter HTTP Error 504: Gateway Timeout
+GR 0
+  retry PL https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+  retry AT https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+PL 628
+AT 1431
+  retry ES https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+PT 300
+  retry TR https://overpass.private.coffee/api/interpreter HTTP Error 502: Bad Gateway
+ES 2574
+  retry NL https://overpass.private.coffee/api/interpreter The read operation timed out
+  retry LU https://overpass.kumi.systems/api/interpreter HTTP Error 502: Bad Gateway
+  retry TR https://overpass.kumi.systems/api/interpreter The read operation timed out
+  retry TR https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+LU 37
+GB 3520
+  retry NL https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+  retry TR https://overpass.private.coffee/api/interpreter HTTP Error 504: Gateway Timeout
+NL 901
+  retry TR https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+  retry TR https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+DK 0
+SE 2475
+  retry IE https://overpass.private.coffee/api/interpreter The read operation timed out
+IE 20
+  retry NO https://overpass.private.coffee/api/interpreter HTTP Error 502: Bad Gateway
+  retry TR https://overpass.private.coffee/api/interpreter HTTP Error 504: Gateway Timeout
+  retry TR https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+  retry NO https://overpass.kumi.systems/api/interpreter HTTP Error 502: Bad Gateway
+  retry NO https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+  retry FI https://overpass.kumi.systems/api/interpreter The read operation timed out
+TR 795
+FI 930
+EE 88
+  retry LV https://overpass.private.coffee/api/interpreter HTTP Error 504: Gateway Timeout
+  retry LT https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+LT 372
+MD 81
+  retry NO https://overpass.private.coffee/api/interpreter The read operation timed out
+  retry LV https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+  retry LV https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+LV 0
+UA 660
+  retry NO https://overpass.kumi.systems/api/interpreter The read operation timed out
+  retry MT https://overpass.kumi.systems/api/interpreter The read operation timed out
+MT 22
+NO 402
+RS: 454 (pravac puta za 454)
+HU: 544 (pravac puta za 544)
+HR: 698 (pravac puta za 698)
+BA: 244 (pravac puta za 243)
+ME: 0 (pravac puta za 0)
+XK: 0 (pravac puta za 0)
+AL: 24 (pravac puta za 24)
+BG: 71 (pravac puta za 71)
+RO: 353 (pravac puta za 353)
+SI: 276 (pravac puta za 276)
+AT: 1431 (pravac puta za 1429)
+SK: 65 (pravac puta za 65)
+CZ: 1770 (pravac puta za 1769)
+PL: 628 (pravac puta za 628)
+IT: 5241 (pravac puta za 5236)
+GR: 424 (stari podaci, novi upit vratio 0)
+TR: 795 (pravac puta za 794)
+ES: 2574 (pravac puta za 2571)
+PT: 300 (pravac puta za 300)
+NL: 901 (pravac puta za 901)
+LU: 37 (pravac puta za 37)
+GB: 3520 (pravac puta za 3514)
+IE: 20 (pravac puta za 20)
+DK: 25 (stari podaci, novi upit vratio 0)
+SE: 2475 (pravac puta za 2470)
+NO: 402 (pravac puta za 402)
+FI: 930 (pravac puta za 929)
+EE: 88 (pravac puta za 88)
+LV: 140 (stari podaci, novi upit vratio 0)
+LT: 372 (pravac puta za 372)
+MD: 81 (pravac puta za 81)
+UA: 660 (pravac puta za 660)
+MT: 22 (pravac puta za 22)
+ukupno 25565 kB 674
