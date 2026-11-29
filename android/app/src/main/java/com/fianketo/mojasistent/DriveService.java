@@ -9,6 +9,19 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.provider.Settings;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.location.Location;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -53,6 +66,9 @@ public class DriveService extends Service {
     static final int NID = 7201;
     static final String ACTION_STOP = "com.fianketo.mojasistent.DRIVE_STOP";
     static volatile boolean running = false;
+    static volatile boolean appVisible = true;
+    static DriveService inst;
+    static final int GREEN = 0xFF1E8E3E, YELLOW = 0xFFF9AB00, RED = 0xFFD93025;
 
     static class Cam { double lat, lon; int lim, dir; }
 
@@ -68,9 +84,24 @@ public class DriveService extends Service {
     private String url = "";
     private AudioManager am;
     private AudioFocusRequest focusReq;
+    // pištanje (kad je glas isključen) i plutajući prozor
+    private boolean bubble = false;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private ToneGenerator tone;
+    private double curDist = -1; private long curAt = 0; private int curLim = 0, curStage = 0; private boolean curOver = false;
+    private long nextBeep = 0;
+    private WindowManager wm; private LinearLayout bRoot; private TextView bSign, bTxt; private WindowManager.LayoutParams blp;
+    private final Runnable loop = new Runnable() { @Override public void run() { beepTick(); h.postDelayed(this, 60); } };
 
-    static void start(Context ctx, String url, boolean voice) {
-        Intent i = new Intent(ctx, DriveService.class).putExtra("url", url).putExtra("voice", voice);
+    /** aplikacija u prvom planu ili spuštena – plutajući prozor se prikazuje samo kad je spuštena */
+    static void setAppVisible(boolean v) {
+        appVisible = v;
+        DriveService d = inst;
+        if (d != null) d.h.post(d::syncBubble);
+    }
+
+    static void start(Context ctx, String url, boolean voice, boolean bubble) {
+        Intent i = new Intent(ctx, DriveService.class).putExtra("url", url).putExtra("voice", voice).putExtra("bubble", bubble);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i); else ctx.startService(i);
     }
     static void stop(Context ctx) { ctx.stopService(new Intent(ctx, DriveService.class)); }
@@ -80,12 +111,15 @@ public class DriveService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
-        if (intent != null) { url = intent.getStringExtra("url"); voice = intent.getBooleanExtra("voice", true); }
+        if (intent != null && intent.hasExtra("voice")) { url = intent.getStringExtra("url"); voice = intent.getBooleanExtra("voice", true); bubble = intent.getBooleanExtra("bubble", false); }
+        h.post(this::syncBubble);
         Notification n = note("Pokrećem…", "Učitavam kamere za brzinu");
         if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
         else startForeground(NID, n);
         if (running) return START_STICKY;
-        running = true;
+        running = true; inst = this;
+        try { tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 100); } catch (Exception ignored) { }
+        h.post(loop);
         am = (AudioManager) getSystemService(AUDIO_SERVICE);
         tts = new TextToSpeech(this, status -> {
             if (status != TextToSpeech.SUCCESS) return;
@@ -107,7 +141,10 @@ public class DriveService extends Service {
 
     @Override
     public void onDestroy() {
-        running = false;
+        running = false; inst = null;
+        h.removeCallbacksAndMessages(null);
+        removeBubble();
+        try { if (tone != null) tone.release(); } catch (Exception ignored) { }
         try { if (fused != null && cb != null) fused.removeLocationUpdates(cb); } catch (Exception ignored) { }
         try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Exception ignored) { }
         releaseFocus();
@@ -182,7 +219,7 @@ public class DriveService extends Service {
         if (l.hasBearing() && speedKmh > 8) heading = l.getBearing();
         else if (last != null && last.distanceTo(l) > 8 && speedKmh > 8) heading = (float) bearing(last.getLatitude(), last.getLongitude(), l.getLatitude(), l.getLongitude());
         last = l;
-        if (camCount == 0) { update(Math.round(speedKmh) + " km/h", "Učitavam kamere…"); return; }
+        if (camCount == 0) { setCur(-1, 0, 0, false); update(Math.round(speedKmh) + " km/h", "Učitavam kamere…"); return; }
 
         double look = speedKmh > 90 ? 1500 : 1000, la = l.getLatitude(), lo = l.getLongitude();
         Cam best = null; double bd = 1e9;
@@ -199,12 +236,13 @@ public class DriveService extends Service {
                 if (d < bd) { bd = d; best = c; }
             }
         }
-        if (best == null) { update(Math.round(speedKmh) + " km/h", "Nema kamera ispred · " + camCount + " kamera u bazi"); return; }
+        if (best == null) { setCur(-1, 0, 0, false); update(Math.round(speedKmh) + " km/h", "Nema kamera ispred · " + camCount + " kamera u bazi"); return; }
         int[] steps = speedKmh > 90 ? new int[] { 1000, 500, 150 } : new int[] { 600, 300, 120 };
         int stage = bd <= steps[2] ? 3 : bd <= steps[1] ? 2 : bd <= steps[0] ? 1 : 0;
         String k = String.format(Locale.US, "%.5f,%.5f", best.lat, best.lon);
         Integer w = warned.get(k); if (w == null) w = 0;
         boolean over = best.lim > 0 && speedKmh > best.lim + 3;
+        setCur(bd, best.lim, bd <= steps[1] ? 2 : 1, over);
         String distTxt = bd >= 1000 ? String.format(Locale.US, "%.1f km", bd / 1000) : (Math.round(bd / 10) * 10) + " m";
         update((over ? "⚠️ " : "📷 ") + "Kamera za " + distTxt + (best.lim > 0 ? " · ograničenje " + best.lim : ""), Math.round(speedKmh) + " km/h" + (over ? " – USPORI!" : ""));
         if (stage > w) {
@@ -216,7 +254,7 @@ public class DriveService extends Service {
 
     // ---------------- upozorenje: zvuk + vibracija + glas (muzika/navigacija se privremeno utišaju)
     private void alert(int stage, boolean over, double d, int lim) {
-        try {
+        if (voice) try {
             ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90);
             tg.startTone(over || stage == 3 ? ToneGenerator.TONE_PROP_BEEP2 : ToneGenerator.TONE_PROP_BEEP, 250);
             new android.os.Handler(Looper.getMainLooper()).postDelayed(tg::release, 600);
@@ -243,6 +281,94 @@ public class DriveService extends Service {
     }
     private void releaseFocus() {
         try { if (am == null) return; if (Build.VERSION.SDK_INT >= 26 && focusReq != null) am.abandonAudioFocusRequest(focusReq); else am.abandonAudioFocus(null); } catch (Exception ignored) { }
+    }
+
+    private void setCur(double d, int lim, int stage, boolean over) {
+        boolean newCam = d >= 0 && (curDist < 0 || d > curDist + 300);
+        curDist = d; curAt = System.currentTimeMillis(); curLim = lim; curStage = d < 0 ? 0 : stage; curOver = over;
+        if (newCam) nextBeep = 0;
+        h.post(this::drawBubble);
+    }
+
+    /** „pi … pi .. pi . pipipi“ – što bliže kameri, to brže (samo kad je glas isključen) */
+    private void beepTick() {
+        if (voice || curDist < 0 || tone == null) return;
+        double d = Math.max(0, curDist - speedKmh / 3.6 * (System.currentTimeMillis() - curAt) / 1000.0); // između GPS tačaka
+        if (System.currentTimeMillis() - curAt > 6000) return; // nema svežeg GPS-a
+        long now = System.currentTimeMillis();
+        if (now < nextBeep) return;
+        long iv = (long) Math.max(140, Math.min(2200, 120 + d * 2.1));
+        if (curOver) iv = Math.max(110, iv * 2 / 3);
+        try { tone.startTone(curOver ? ToneGenerator.TONE_PROP_BEEP2 : ToneGenerator.TONE_PROP_BEEP, d < 60 ? 70 : 90); } catch (Exception ignored) { }
+        nextBeep = now + iv;
+    }
+
+    // ---------------- plutajući prozor (preko drugih aplikacija)
+    private int dp(float v) { return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()); }
+    private void syncBubble() {
+        boolean want = running && bubble && !appVisible && (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this));
+        if (want && bRoot == null) addBubble(); else if (!want && bRoot != null) removeBubble();
+    }
+    @SuppressLint("ClickableViewAccessibility")
+    private void addBubble() {
+        try {
+            wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+            bRoot = new LinearLayout(this); bRoot.setOrientation(LinearLayout.VERTICAL); bRoot.setGravity(Gravity.CENTER_HORIZONTAL);
+            bRoot.setPadding(dp(8), dp(8), dp(8), dp(6)); bRoot.setElevation(dp(6));
+            bSign = new TextView(this); bSign.setGravity(Gravity.CENTER); bSign.setTextColor(Color.BLACK); bSign.setTypeface(Typeface.DEFAULT_BOLD);
+            GradientDrawable sg = new GradientDrawable(); sg.setShape(GradientDrawable.OVAL); sg.setColor(Color.WHITE); sg.setStroke(dp(5), 0xFFD32F2F);
+            bSign.setBackground(sg);
+            bRoot.addView(bSign, new LinearLayout.LayoutParams(dp(56), dp(56)));
+            bTxt = new TextView(this); bTxt.setTextColor(Color.WHITE); bTxt.setTypeface(Typeface.DEFAULT_BOLD); bTxt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12); bTxt.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); tl.topMargin = dp(3);
+            bRoot.addView(bTxt, tl);
+            blp = new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
+            blp.gravity = Gravity.TOP | Gravity.START;
+            android.content.SharedPreferences pr = getSharedPreferences("drive_bubble", MODE_PRIVATE);
+            blp.x = pr.getInt("x", dp(12)); blp.y = pr.getInt("y", dp(160));
+            final float[] st = new float[4]; final boolean[] moved = { false };
+            bRoot.setOnTouchListener((v, e) -> {
+                switch (e.getAction()) {
+                    case MotionEvent.ACTION_DOWN: st[0] = blp.x; st[1] = blp.y; st[2] = e.getRawX(); st[3] = e.getRawY(); moved[0] = false; return true;
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = e.getRawX() - st[2], dy = e.getRawY() - st[3];
+                        if (Math.abs(dx) + Math.abs(dy) > dp(6)) moved[0] = true;
+                        blp.x = (int) (st[0] + dx); blp.y = (int) (st[1] + dy);
+                        try { wm.updateViewLayout(bRoot, blp); } catch (Exception ignored) { }
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        if (!moved[0]) { // dodir – otvori aplikaciju
+                            Intent li = getPackageManager().getLaunchIntentForPackage(getPackageName());
+                            if (li != null) { li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT); startActivity(li); }
+                        } else pr.edit().putInt("x", blp.x).putInt("y", blp.y).apply();
+                        return true;
+                }
+                return false;
+            });
+            wm.addView(bRoot, blp);
+            drawBubble();
+        } catch (Exception e) { bRoot = null; }
+    }
+    private void removeBubble() {
+        try { if (bRoot != null && wm != null) wm.removeView(bRoot); } catch (Exception ignored) { }
+        bRoot = null;
+    }
+    private void drawBubble() {
+        if (bRoot == null) return;
+        int col = curDist < 0 ? GREEN : (curStage >= 2 || curOver) ? RED : YELLOW;
+        GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(dp(22)); bg.setColor(col); bg.setStroke(dp(2), 0x55FFFFFF);
+        bRoot.setBackground(bg);
+        if (curDist >= 0) {
+            bSign.setText(curLim > 0 ? String.valueOf(curLim) : "📷");
+            bSign.setTextSize(TypedValue.COMPLEX_UNIT_SP, curLim >= 100 ? 19 : 22);
+            bTxt.setText(curDist >= 1000 ? String.format(Locale.US, "%.1f km", curDist / 1000) : (Math.round(curDist / 10) * 10) + " m");
+        } else {
+            bSign.setText(String.valueOf(Math.round(speedKmh)));
+            bSign.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+            bTxt.setText("km/h");
+        }
     }
 
     // ---------------- trajno obaveštenje

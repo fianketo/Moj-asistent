@@ -324,7 +324,7 @@ public class ParkingGeofencePlugin extends Plugin {
     @PluginMethod
     public void driveStart(PluginCall call) {
         if (getPermissionState("location") != PermissionState.GRANTED) { call.reject("Nema dozvole za lokaciju"); return; }
-        try { DriveService.start(getContext(), call.getString("url", ""), call.getBoolean("voice", true)); }
+        try { DriveService.start(getContext(), call.getString("url", ""), call.getBoolean("voice", true), call.getBoolean("bubble", false)); }
         catch (Exception e) { call.reject(e.getMessage()); return; }
         call.resolve();
     }
@@ -334,6 +334,27 @@ public class ParkingGeofencePlugin extends Plugin {
         DriveService.stop(getContext());
         call.resolve();
     }
+
+    /** Plutajući prozor: dozvola „Prikaz preko drugih aplikacija“. */
+    @PluginMethod
+    public void overlayStatus(PluginCall call) {
+        JSObject r = new JSObject(); r.put("granted", Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(getContext())); call.resolve(r);
+    }
+
+    @PluginMethod
+    public void overlayRequest(PluginCall call) {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i);
+        } catch (Exception e) { call.reject(e.getMessage()); return; }
+        call.resolve();
+    }
+
+    @Override
+    protected void handleOnPause() { super.handleOnPause(); DriveService.setAppVisible(false); }
+
+    @Override
+    protected void handleOnResume() { super.handleOnResume(); DriveService.setAppVisible(true); }
 
     @PluginMethod
     public void driveStatus(PluginCall call) {
