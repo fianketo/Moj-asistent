@@ -1,8 +1,9 @@
 /* Režim vožnje: upozorenje na FIKSNE kamere za brzinu (OpenStreetMap, ODbL).
- * Radi dok je aplikacija otvorena (ekran ostaje upaljen, kao navigacija).
+ * Na Androidu radi i u pozadini (usluga sa trajnim obaveštenjem) – dok koristiš navigaciju, muziku ili druge aplikacije.
  * Za zemlje u kojima su takva upozorenja zabranjena podaci se ne preuzimaju. Mobilne kontrole se ne prikazuju. */
 'use strict';
 const RAD_URL = 'https://raw.githubusercontent.com/fianketo/Moj-asistent/radari-data/radari.json';
+const BG = () => typeof Geo !== 'undefined' && !!Geo && !!Geo.driveStart; // Android: pozadinska usluga
 const DV = () => (S.drive = Object.assign({ on: false, voice: true }, S.drive || {}));
 let RAD = null, radLoading = null;
 async function loadRad() {
@@ -80,6 +81,7 @@ function onFix(pos) {
       const stage = c.d <= steps[2] ? 3 : c.d <= steps[1] ? 2 : c.d <= steps[0] ? 1 : 0;
       if (stage > w) {
         DR.warned.set(key, stage);
+        if (DR.bg) return drawDrive(); // upozorava pozadinska usluga – bez duplog glasa
         const over = c.lim && DR.speed > c.lim + 3;
         beep(stage === 3 || over ? 3 : stage, over);
         try { navigator.vibrate && navigator.vibrate(over ? [300, 120, 300, 120, 300] : [200, 100, 200]); } catch { /* */ }
@@ -98,6 +100,7 @@ function drawDrive() {
     <div class="drv-speed ${over ? 'over' : ''}"><b>${Math.round(DR.speed)}</b><small>km/h</small></div>
     ${c ? `<div class="drv-cam ${c.d < 200 ? 'near' : ''} ${over ? 'over' : ''}"><div class="drv-sign">${c.lim || '?'}</div><div><small>📷 KAMERA ISPRED</small><b>${c.d >= 1000 ? fmtNum(Math.round(c.d / 100) / 10) + ' km' : Math.round(c.d / 10) * 10 + ' m'}</b><span>${c.lim ? 'ograničenje ' + c.lim + ' km/h' : 'ograničenje nepoznato'}</span></div></div>`
       : `<div class="drv-cam none"><div class="drv-sign ok">✓</div><div><small>NEMA KAMERA ISPRED</small><b>Srećan put</b><span>${DR.heading == null ? 'smer će se odrediti kad kreneš' : 'pratim put ispred tebe'}</span></div></div>`}
+    ${DR.bg ? '<p class="drv-bg">✅ Radi i u pozadini – slobodno otvori navigaciju, muziku ili zatvori ovaj prozor. Upozorenja stižu glasom, a obaveštenje „🚗 Vožnja“ ostaje gore dok ne završiš.</p>' : ''}
     <div class="drv-foot"><label class="switch" style="margin:0"><input type="checkbox" id="drvVoice" ${DV().voice ? 'checked' : ''}> 🔊 Glasovna upozorenja</label>
       <button class="btn danger" id="drvStop">Završi vožnju</button></div>
     <p class="nut-src">Samo FIKSNE kamere iz OpenStreetMap-a (© OSM saradnici, ODbL), bez mobilnih kontrola – podaci mogu biti nepotpuni. U zemljama gde je zabranjeno (${RAD ? esc(Object.values(RAD.banned).join(', ')) : 'Nemačka, Švajcarska, Francuska…'}) upozorenja nema. Uvek poštuj saobraćajne znake.</p>`;
@@ -106,10 +109,18 @@ async function startDrive() {
   openSheet('<div id="drv" class="drv"></div>', () => {
     $('#sheet').classList.add('full');
     $('#drv').addEventListener('click', (e) => { if (e.target.id === 'drvStop') stopDrive(); });
-    $('#drv').addEventListener('change', (e) => { if (e.target.id === 'drvVoice') { DV().voice = e.target.checked; save(false); } });
+    $('#drv').addEventListener('change', (e) => { if (e.target.id === 'drvVoice') { DV().voice = e.target.checked; save(false); if (DR.bg) Geo.driveStart({ url: RAD_URL, voice: DV().voice }).catch(() => {}); } });
   });
+  if (BG() && !DR.bg) {
+    try {
+      const r = await Geo.requestLocation().catch(() => ({}));
+      if (r && r.location === false) toast('Dozvoli lokaciju da bi upozorenja radila', 4000);
+      await Geo.driveStart({ url: RAD_URL, voice: DV().voice });
+      DR.bg = true; render();
+    } catch (e) { toast('Pozadinska upozorenja: ' + (e.message || 'greška') + ' – radim dok je aplikacija otvorena', 4500); }
+  }
   drawDrive();
-  beep(1); // „otključava“ zvuk na telefonu (mora iz dodira)
+  if (!DR.bg) beep(1); // „otključava“ zvuk na telefonu (mora iz dodira)
   try { DR.wake = await navigator.wakeLock.request('screen'); } catch { /* */ }
   loadRad().then(drawDrive).catch(() => toast('Kamere trenutno nisu dostupne (internet)'));
   if (!navigator.geolocation) return toast('Lokacija nije dostupna');
@@ -119,6 +130,8 @@ async function startDrive() {
   window.onSheetClose = () => { stopDrive(true); window.onSheetClose = prev; };
 }
 function stopDrive(fromClose) {
+  // zatvaranje prozora NE gasi pozadinska upozorenja – gasi ih samo „Završi vožnju“ (ovde ili u obaveštenju)
+  if (!fromClose && DR.bg) { Geo.driveStop().catch(() => {}); DR.bg = false; setTimeout(render, 50); toast('Vožnja završena'); }
   if (DR.watch != null) navigator.geolocation.clearWatch(DR.watch);
   DR.watch = null; try { DR.wake && DR.wake.release(); } catch { /* */ } DR.wake = null;
   try { speechSynthesis.cancel(); } catch { /* */ }
@@ -127,12 +140,17 @@ function stopDrive(fromClose) {
 }
 document.addEventListener('visibilitychange', async () => { if (DR.watch != null && document.visibilityState === 'visible') { try { DR.wake = await navigator.wakeLock.request('screen'); } catch { /* */ } } });
 function driveTileHtml() {
+  if (DR.bg) return `<button class="tile t-drive on" data-home="drive"><small>🚗 Vožnja u toku</small><div class="t-row" style="align-items:flex-end"><div><b class="t-title">Pratim kamere u pozadini</b><small style="display:block">upozorenja stižu i dok koristiš druge aplikacije</small></div><span class="t-cta">Otvori</span></div></button>`;
   if (!DV().on) return '';
   return `<button class="tile t-drive" data-home="drive"><small>🚗 Vožnja</small><div class="t-row" style="align-items:flex-end"><div><b class="t-title">Upozorenja na kamere za brzinu</b><small style="display:block">fiksne kamere · zvuk, glas i vibracija</small></div><span class="t-cta">▶ Kreni</span></div></button>`;
 }
 function driveSettingsCard() {
   return `<h2>Vožnja – kamere za brzinu</h2><div class="card">
     <label class="switch" style="margin-top:0"><input type="checkbox" id="drvOn" ${DV().on ? 'checked' : ''}> Prikaži „Vožnja“ na ekranu Danas</label>
-    <p>Dok voziš, aplikacija prikazuje brzinu i upozorava na fiksne kamere za brzinu ispred tebe (OpenStreetMap). Radi dok je aplikacija otvorena – ekran ostaje upaljen, kao kod navigacije. Mobilne kontrole se ne prikazuju. U zemljama gde su takva upozorenja zabranjena (Nemačka, Švajcarska, Francuska, Belgija, Kipar, S. Makedonija, Lihtenštajn) nema podataka.</p></div>`;
+    <p>Dok voziš, aplikacija prikazuje brzinu i upozorava na fiksne kamere za brzinu ispred tebe (OpenStreetMap). Na telefonu radi i u pozadini: posle „▶ Kreni“ možeš da otvoriš Google Maps, Waze, muziku ili bilo šta drugo – upozorenja stižu glasom (muzika se na trenutak utiša) i vibracijom, a gore stoji obaveštenje „🚗 Vožnja“ sa dugmetom „Završi vožnju“. Mobilne kontrole se ne prikazuju. U zemljama gde su takva upozorenja zabranjena (Nemačka, Švajcarska, Francuska, Belgija, Kipar, S. Makedonija, Lihtenštajn) nema podataka.</p></div>`;
 }
 document.addEventListener('change', (e) => { if (e.target.id === 'drvOn') { DV().on = e.target.checked; save(false); render(); } });
+
+// posle ponovnog otvaranja aplikacije: da li pozadinska vožnja još traje (npr. ugašena iz obaveštenja)
+setTimeout(async () => { if (!BG() || !Geo.driveStatus) return; try { const r = await Geo.driveStatus(); if (!!r.running !== !!DR.bg) { DR.bg = !!r.running; render(); } } catch { /* */ } }, 800);
+document.addEventListener('visibilitychange', async () => { if (document.visibilityState !== 'visible' || !DR.bg || !Geo.driveStatus) return; try { const r = await Geo.driveStatus(); if (!r.running) { DR.bg = false; render(); } } catch { /* */ } });

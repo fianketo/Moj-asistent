@@ -320,6 +320,26 @@ public class ParkingGeofencePlugin extends Plugin {
         call.resolve();
     }
 
+    /** Vožnja u pozadini: upozorenja na kamere i dok se koriste druge aplikacije. */
+    @PluginMethod
+    public void driveStart(PluginCall call) {
+        if (getPermissionState("location") != PermissionState.GRANTED) { call.reject("Nema dozvole za lokaciju"); return; }
+        try { DriveService.start(getContext(), call.getString("url", ""), call.getBoolean("voice", true)); }
+        catch (Exception e) { call.reject(e.getMessage()); return; }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void driveStop(PluginCall call) {
+        DriveService.stop(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void driveStatus(PluginCall call) {
+        JSObject r = new JSObject(); r.put("running", DriveService.running); call.resolve(r);
+    }
+
     @PluginMethod
     public void setCarDevice(PluginCall call) {
         prefs(getContext()).edit().putString("carBt", call.getString("address", "")).putString("carBtName", call.getString("name", "")).apply();
