@@ -11,11 +11,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with: { ref: claude/personal-assistant-app-3yx3up }
-      - run: mkdir -p /tmp/out && python3 data/radari/build.py /tmp/out/radari.json | tee /tmp/out/izvestaj.txt
+      - run: mkdir -p /tmp/out && python3 -u data/radari/build.py /tmp/out/radari.json | tee /tmp/out/izvestaj.txt
       - name: Objavi na granu radari-data
         run: |
           cd /tmp/out && git init -q -b radari-data
