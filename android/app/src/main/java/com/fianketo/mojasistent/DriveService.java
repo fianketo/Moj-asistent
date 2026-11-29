@@ -70,7 +70,7 @@ public class DriveService extends Service {
     static DriveService inst;
     static final int GREEN = 0xFF1E8E3E, YELLOW = 0xFFF9AB00, RED = 0xFFD93025;
 
-    static class Cam { double lat, lon; int lim, dir; }
+    static class Cam { double lat, lon; int lim, dir, rb = -1; }
 
     private FusedLocationProviderClient fused;
     private LocationCallback cb;
@@ -82,6 +82,7 @@ public class DriveService extends Service {
     private float speedKmh = 0, heading = -1;
     private final Map<String, Integer> warned = new HashMap<>();
     private Map<String, double[]> track = new HashMap<>();
+    private final List<double[]> hHist = new ArrayList<>();
     private String url = "";
     private AudioManager am;
     private AudioFocusRequest focusReq;
@@ -175,7 +176,7 @@ public class DriveService extends Service {
                 JSONArray pts = c.getJSONArray(it.next());
                 for (int i = 0; i < pts.length(); i++) {
                     JSONArray a = pts.getJSONArray(i);
-                    Cam cam = new Cam(); cam.lat = a.getInt(0) / 1e5; cam.lon = a.getInt(1) / 1e5; cam.lim = a.getInt(2); cam.dir = a.getInt(3);
+                    Cam cam = new Cam(); cam.lat = a.getInt(0) / 1e5; cam.lon = a.getInt(1) / 1e5; cam.lim = a.getInt(2); cam.dir = a.getInt(3); if (a.length() > 4) cam.rb = a.getInt(4);
                     String k = key(cam.lat, cam.lon);
                     List<Cam> l = grid.get(k); if (l == null) { l = new ArrayList<>(); grid.put(k, l); }
                     l.add(cam); n++;
@@ -211,6 +212,7 @@ public class DriveService extends Service {
         double x = Math.cos(Math.toRadians(la1)) * Math.sin(Math.toRadians(la2)) - Math.sin(Math.toRadians(la1)) * Math.cos(Math.toRadians(la2)) * Math.cos(Math.toRadians(lo2 - lo1));
         return (Math.toDegrees(Math.atan2(y, x)) + 360) % 360;
     }
+    private static double ang180(double a, double b) { double d = Math.abs(a - b) % 180; return d > 90 ? 180 - d : d; }
     private static double angDiff(double a, double b) { double d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
 
     private void onFix(Location l) {
@@ -231,6 +233,10 @@ public class DriveService extends Service {
         long now = l.getTime() > 0 ? l.getTime() : System.currentTimeMillis();
         Cam best = null; double bd = 1e9;
         Map<String, double[]> seen = new HashMap<>();
+        // smer pre ~3 s – da li stvarno skrećeš (krivina) ili ideš pravo (odvojak)
+        while (!hHist.isEmpty() && now - hHist.get(0)[0] > 4500) hHist.remove(0);
+        if (heading >= 0) hHist.add(new double[] { now, heading });
+        double h0 = -1; for (double[] x : hHist) if (now - x[0] >= 2500) { h0 = x[1]; break; }
         int cy = (int) Math.floor(la * 10), cx = (int) Math.floor(lo * 10);
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
             List<Cam> cs = grid.get((cy + dy) + ":" + (cx + dx)); if (cs == null) continue;
@@ -239,21 +245,32 @@ public class DriveService extends Service {
                 String ck = c.lat + "," + c.lon;
                 seen.put(ck, new double[] { d, now });
                 // 1) približava li se rastojanje (radi i u krivinama, bez obzira na smer GPS-a)
-                double[] pv = track.get(ck); boolean closing = false, receding = false;
+                double[] pv = track.get(ck); boolean closing = false, strong = false, receding = false;
                 if (pv != null && now - pv[1] > 300 && now - pv[1] < 8000) {
                     double rate = (pv[0] - d) / ((now - pv[1]) / 1000.0);
                     closing = ms > 3 && rate >= 0.5 * ms;
+                    strong = ms > 3 && rate >= 0.8 * ms;
                     receding = rate < -1.5 && d > 40; // već prođena
                 }
                 if (receding) continue;
-                // 2) ili je u širem uglu ispred
-                boolean ahead = false;
-                if (heading >= 0) {
-                    double lim = d < 150 ? 75 : d < 400 ? 50 : 40;
-                    ahead = angDiff(bearing(la, lo, c.lat, c.lon), heading) <= lim
-                        && (c.dir < 0 || angDiff(heading, (c.dir + 180) % 360) <= 80 || angDiff(heading, c.dir) <= 80);
-                } else ahead = d < 400;
-                if (!ahead && !closing) continue;
+                double toCam = bearing(la, lo, c.lat, c.lon);
+                boolean ok;
+                if (heading < 0) ok = d < 400 && (c.rb < 0 || strong);
+                else {
+                    double off = angDiff(toCam, heading);
+                    boolean dirOk = c.dir < 0 || angDiff(heading, (c.dir + 180) % 360) <= 80 || angDiff(heading, c.dir) <= 80;
+                    // bočno odstupanje: kamera na tvom putu je blizu linije kretanja (u krivini malo dalje)
+                    boolean lateralOk = d * Math.sin(Math.toRadians(Math.min(off, 90))) <= 30 + d * d / 1000.0;
+                    if (c.rb >= 0) {
+                        // poznat pravac puta na kome je kamera: mora da se poklapa sa tvojim (sporedni i poprečni putevi otpadaju)
+                        double tol = d < 150 ? 40 : 30;
+                        // krivina: linija do kamere zaklapa isti ugao sa tvojim smerom i sa putem kod kamere (luk); odvojak to nema
+                        boolean arc = closing && h0 >= 0 && ang180(heading, c.rb) < ang180(h0, c.rb) - 2 && off <= 40 && Math.abs(ang180(toCam, c.rb) - off) <= 8 && ang180(heading, c.rb) <= 80;
+                        boolean roadOk = ang180(heading, c.rb) <= tol || arc;
+                        ok = roadOk && dirOk && lateralOk && (off <= (d < 150 ? 75 : 45) || closing);
+                    } else ok = dirOk && lateralOk && (off <= (d < 150 ? 60 : 30) || (strong && off <= 50));
+                }
+                if (!ok) continue;
                 if (d < bd) { bd = d; best = c; }
             }
         }

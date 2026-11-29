@@ -16,9 +16,9 @@ async function loadRad() {
     catch (e) { if (cache) { const r = await cache.match(RAD_URL); if (r) d = await r.json().catch(() => null); } if (!d) throw e; }
     // mreža ćelija 0,1° za brzu pretragu
     const grid = new Map(); let n = 0;
-    for (const [cc, pts] of Object.entries(d.c)) for (const [la, lo, lim, dir] of pts) {
+    for (const [cc, pts] of Object.entries(d.c)) for (const [la, lo, lim, dir, rb = -1] of pts) {
       const lat = la / 1e5, lon = lo / 1e5, k = Math.floor(lat * 10) + ':' + Math.floor(lon * 10);
-      (grid.get(k) || grid.set(k, []).get(k)).push({ lat, lon, lim, dir, cc }); n++;
+      (grid.get(k) || grid.set(k, []).get(k)).push({ lat, lon, lim, dir, rb, cc }); n++;
     }
     d.grid = grid; d.n = n; RAD = d; return d;
   })().finally(() => { radLoading = null; });
@@ -28,6 +28,7 @@ const R_E = 6371000, rad = (x) => (x * Math.PI) / 180;
 const distM2 = (a, b) => { const dLa = rad(b.lat - a.lat), dLo = rad(b.lon - a.lon), x = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R_E * Math.asin(Math.sqrt(x)); };
 const bearing = (a, b) => { const y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat)), x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lon - a.lon)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; };
 const angDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+const ang180 = (a, b) => { const d = Math.abs(a - b) % 180; return d > 90 ? 180 - d : d; };
 function camsNear(p, maxM) {
   const out = [], cy = Math.floor(p.lat * 10), cx = Math.floor(p.lon * 10);
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const c of RAD.grid.get((cy + dy) + ':' + (cx + dx)) || []) {
@@ -71,18 +72,30 @@ function onFix(pos) {
     const ms = DR.speed / 3.6, base = DR.speed > 90 ? [1000, 500, 150] : [600, 300, 120];
     const s1 = Math.max(base[0], ms * 24), s2 = Math.max(base[1], ms * 12), s3 = Math.max(base[2], ms * 5), lead = ms * 2;
     const now = p.t || Date.now(), seen = new Map(), prev = DR.track || new Map();
+    // da li stvarno skrećeš ka pravcu puta kamere (poslednje ~3 s)
+    DR.hh = (DR.hh || []).filter((x) => now - x[0] < 4500); if (DR.heading != null) DR.hh.push([now, DR.heading]);
+    const h0 = DR.hh.find((x) => now - x[0] >= 2500);
+    const turning = (rb) => !!h0 && DR.heading != null && ang180(DR.heading, rb) < ang180(h0[1], rb) - 2;
     const ahead = camsNear(p, s1 + lead + 400).filter((c) => {
       const k = c.lat + ',' + c.lon, pv = prev.get(k); seen.set(k, [c.d, now]);
-      let closing = false;
+      let closing = false, strong = false;
       if (pv && now - pv[1] > 300 && now - pv[1] < 8000) {
         const rate = (pv[0] - c.d) / ((now - pv[1]) / 1000);
         if (rate < -1.5 && c.d > 40) return false; // već prođena
-        closing = ms > 3 && rate >= 0.5 * ms; // rastojanje se smanjuje – radi i u krivinama
+        closing = ms > 3 && rate >= 0.5 * ms; strong = ms > 3 && rate >= 0.8 * ms;
       }
-      if (DR.heading == null) return closing || c.d < 400;
-      const lim = c.d < 150 ? 75 : c.d < 400 ? 50 : 40;
-      const inCone = angDiff(bearing(p, c), DR.heading) <= lim && (c.dir < 0 || angDiff(DR.heading, (c.dir + 180) % 360) <= 80 || angDiff(DR.heading, c.dir) <= 80);
-      return inCone || closing;
+      if (DR.heading == null) return c.d < 400 && (c.rb < 0 || strong);
+      const toCam = bearing(p, c), off = angDiff(toCam, DR.heading);
+      const dirOk = c.dir < 0 || angDiff(DR.heading, (c.dir + 180) % 360) <= 80 || angDiff(DR.heading, c.dir) <= 80;
+      const lateralOk = c.d * Math.sin(rad(Math.min(off, 90))) <= 30 + c.d * c.d / 1000; // blizu linije kretanja
+      if (c.rb >= 0) { // pravac puta kamere mora da se poklapa sa tvojim – sporedni i poprečni putevi otpadaju
+        const tol = c.d < 150 ? 40 : 30;
+        // krivina: linija do kamere zaklapa ISTI ugao sa tvojim smerom i sa putem kod kamere (luk); odvojak to nema
+        const arc = closing && turning(c.rb) && off <= 40 && Math.abs(ang180(toCam, c.rb) - off) <= 8 && ang180(DR.heading, c.rb) <= 80;
+        const roadOk = ang180(DR.heading, c.rb) <= tol || arc;
+        return roadOk && dirOk && lateralOk && (off <= (c.d < 150 ? 75 : 45) || closing);
+      }
+      return dirOk && lateralOk && (off <= (c.d < 150 ? 60 : 30) || (strong && off <= 50));
     }).sort((a, b) => a.d - b.d);
     DR.track = seen;
     DR.next = ahead[0] || null; DR.nextAt = Date.now();
