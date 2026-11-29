@@ -1,5 +1,5 @@
 /* Mapa: tvoja lokacija, fiksne kamere za brzinu, zone parkinga (Novi Sad), parkirano auto i sačuvana mesta.
- * Leaflet (BSD-2) + podloga © OpenStreetMap saradnici, © CARTO. Učitava se tek kad se mapa otvori. */
+ * Leaflet (BSD-2) + podloga © OpenStreetMap saradnici. Učitava se tek kad se mapa otvori. */
 'use strict';
 let leafLib = null;
 const loadLeaflet = () => leafLib || (leafLib = new Promise((res, rej) => {
@@ -12,9 +12,10 @@ const isDark = () => document.documentElement.dataset.theme === 'dark' || (docum
 const NS_COL = { ekstra: '#a16207', crvena: '#dc2626', plava: '#2563eb', bela: '#94a3b8' };
 
 function baseLayer(L) {
-  return L.tileLayer(`https://{s}.basemaps.cartocdn.com/${isDark() ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {
-    subdomains: 'abcd', maxZoom: 19, detectRetina: true,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>',
+  // standardne OSM pločice (CARTO sada traži ključ); tamna tema = isti prikaz, invertovan u CSS-u
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, className: isDark() ? 'mp-dark' : '',
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> saradnici',
   });
 }
 // znak ograničenja (beli krug, crvena ivica) – kamera za brzinu

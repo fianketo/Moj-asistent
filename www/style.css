@@ -890,3 +890,4 @@ body.holo header h1 { background: linear-gradient(calc(100deg + var(--ha)), var(
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .t-map { background: linear-gradient(135deg, #1f3a5f, #1d3b2a); color: #e6f0ea; } :root:not([data-theme="light"]) .t-map small { color: #b4c7bb; } }
 :root[data-theme="dark"] .t-map { background: linear-gradient(135deg, #1f3a5f, #1d3b2a); color: #e6f0ea; }
 :root[data-theme="dark"] .t-map small { color: #b4c7bb; }
+.mp-dark { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
