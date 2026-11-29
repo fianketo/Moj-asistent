@@ -130,7 +130,7 @@ function renderHome() {
   }
 
   const envTiles = airTileHtml().replace('<button', '<button id="envAir"') + pollenTileHtml().replace('<button', '<button id="envPollen"');
-  $('#view').innerHTML = notifBanner() + `<div class="bento">${parkTile}${dialTileHtml()}${remTile}${grTileHtml().replace('<button', '<button id="grTile"')}${subvTileHtml().replace('<button', '<button id="subvTile"')}${shopTile}${whoTile}${envTiles}${mealTile}${trainTile}</div>`;
+  $('#view').innerHTML = notifBanner() + `<div class="bento">${parkTile}${dialTileHtml()}${driveTileHtml()}${remTile}${grTileHtml().replace('<button', '<button id="grTile"')}${subvTileHtml().replace('<button', '<button id="subvTile"')}${shopTile}${whoTile}${envTiles}${mealTile}${trainTile}</div>`;
   refreshEnvHome(); refreshSubvHome(); refreshGrHome();
   clearInterval(homeTimer);
   if (A) homeTimer = setInterval(() => { const el = $('#homePark'); if (!el || tab !== 'danas') return clearInterval(homeTimer); el.textContent = parkLeftTxt(A.end - Date.now()); }, 1000);
@@ -146,6 +146,7 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
   if (a === 'air') return loadEnv().then(airSheet).catch(() => toast('Podaci o vazduhu trenutno nisu dostupni'));
   if (a === 'subv') return subvSheet();
   if (a === 'gr') return grSheet();
+  if (a === 'drive') return startDrive();
   if (a === 'pollen') return loadEnv().then(pollenSheet).catch(() => toast('Podaci o polenu trenutno nisu dostupni'));
   if (a === 'rem-edit') return editReminder(S.reminders.find((r) => r.id === b.dataset.id));
   if (a === 'rem-done') {

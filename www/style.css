@@ -845,3 +845,22 @@ body.holo header h1 { background: linear-gradient(calc(100deg + var(--ha)), var(
 .cam-v.err .cam-st::after { content: "Kamera trenutno ne emituje"; }
 .cam-play { display: none; position: absolute; inset: 0; margin: auto; width: max-content; height: 44px; z-index: 3; border: 0; border-radius: 999px; padding: 0 18px; background: rgba(255,255,255,.92); color: #000; font: inherit; font-weight: 800; cursor: pointer; }
 .cam-v.paused .cam-play { display: block; }
+
+/* vožnja – kamere za brzinu */
+.t-drive { grid-column: 1 / -1; background: #1d1b20; color: #fff; }
+.t-drive small { color: #cac4d0; } .t-drive .t-cta { background: #ffb547; color: #1b1203; }
+.drv { display: flex; flex-direction: column; gap: 14px; min-height: 80vh; }
+.drv-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--muted); }
+.drv-speed { text-align: center; padding: 10px 0; }
+.drv-speed b { font-size: 120px; line-height: 1; font-weight: 1000; font-stretch: 130%; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.drv-speed small { display: block; font-size: 18px; font-weight: 700; color: var(--muted); }
+.drv-speed.over b { color: var(--danger); animation: pulse 1s ease-in-out infinite; }
+.drv-cam { display: flex; gap: 16px; align-items: center; background: var(--card2); border-radius: 28px; padding: 16px 18px; }
+.drv-cam small { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--muted); display: block; }
+.drv-cam b { display: block; font-size: 40px; font-weight: 950; font-stretch: 120%; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.drv-cam span { font-size: 14px; font-weight: 600; }
+.drv-cam.near { background: var(--amber); color: var(--on-amber); } .drv-cam.near small { color: color-mix(in srgb, var(--on-amber) 70%, transparent); }
+.drv-cam.over { background: var(--danger); color: #fff; } .drv-cam.over small { color: rgba(255,255,255,.8); }
+.drv-sign { flex: none; width: 78px; height: 78px; border-radius: 50%; background: #fff; border: 8px solid #d32f2f; color: #111; display: grid; place-items: center; font-size: 28px; font-weight: 950; font-stretch: 110%; }
+.drv-sign.ok { border-color: #2e7d32; color: #2e7d32; }
+.drv-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: auto; }

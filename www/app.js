@@ -914,6 +914,7 @@ function renderSettings() {
     ${holoSettingsCard()}
     ${subvSettingsCard()}
     ${grSettingsCard()}
+    ${driveSettingsCard()}
 
     <h2>Parking</h2>
     <div class="card">
