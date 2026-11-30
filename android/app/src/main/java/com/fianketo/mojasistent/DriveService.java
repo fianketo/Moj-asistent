@@ -84,6 +84,12 @@ public class DriveService extends Service {
     private Map<String, double[]> track = new HashMap<>();
     private final List<double[]> hHist = new ArrayList<>();
     private String url = "";
+    // zemlje u kojima su upozorenja na kamere zabranjena (iz radari.json) i trenutna zemlja
+    static final Map<String, String> BANNED = new HashMap<>();
+    static { BANNED.put("DE", "Nemačka"); BANNED.put("CH", "Švajcarska"); BANNED.put("FR", "Francuska"); BANNED.put("BE", "Belgija");
+             BANNED.put("CY", "Kipar"); BANNED.put("MK", "Severna Makedonija"); BANNED.put("LI", "Lihtenštajn"); }
+    static volatile String country = ""; static volatile boolean inBanned = false;
+    private long geoAt = 0; private Location geoLoc; private volatile boolean geoBusy = false;
     private AudioManager am;
     private AudioFocusRequest focusReq;
     // pištanje (kad je glas isključen) i plutajući prozor
@@ -143,7 +149,7 @@ public class DriveService extends Service {
 
     @Override
     public void onDestroy() {
-        running = false; inst = null;
+        running = false; inst = null; country = ""; inBanned = false;
         h.removeCallbacksAndMessages(null);
         removeBubble();
         try { if (tone != null) tone.release(); } catch (Exception ignored) { }
@@ -169,7 +175,9 @@ public class DriveService extends Service {
             }
             if (json == null && f.exists()) json = read(new FileInputStream(f));
             if (json == null) { update("Kamere nisu dostupne", "Proveri internet – brzina se i dalje prikazuje"); return; }
-            JSONObject c = new JSONObject(json).getJSONObject("c");
+            JSONObject root = new JSONObject(json), c = root.getJSONObject("c");
+            JSONObject bn = root.optJSONObject("banned");
+            if (bn != null) { Iterator<String> bi = bn.keys(); while (bi.hasNext()) { String k = bi.next(); BANNED.put(k, bn.optString(k, k)); } }
             Iterator<String> it = c.keys();
             int n = 0;
             while (it.hasNext()) {
@@ -222,6 +230,12 @@ public class DriveService extends Service {
         if (l.hasBearing() && speedKmh > 8) heading = l.getBearing();
         else if (last != null && last.distanceTo(l) > 8 && speedKmh > 8) heading = (float) bearing(last.getLatitude(), last.getLongitude(), l.getLatitude(), l.getLongitude());
         last = l;
+        checkCountry(l);
+        if (inBanned) {
+            setCur(-1, 0, 0, false);
+            update("Upozorenja isključena – " + BANNED.get(country), Math.round(speedKmh) + " km/h · u ovoj zemlji su upozorenja na kamere zabranjena");
+            return;
+        }
         if (camCount == 0) { setCur(-1, 0, 0, false); update(Math.round(speedKmh) + " km/h", "Učitavam kamere…"); return; }
 
         // pragovi po VREMENU do kamere (ne samo po metrima) + kompenzacija kašnjenja GPS-a i govora
@@ -291,6 +305,39 @@ public class DriveService extends Service {
         }
     }
 
+    // ---------------- zemlja: na ~1 min ili posle 3 km (Android Geocoder); ulazak u „zabranjenu“ zemlju gasi upozorenja
+    private void checkCountry(Location l) {
+        long now = System.currentTimeMillis();
+        if (geoBusy || !android.location.Geocoder.isPresent()) return;
+        if (geoLoc != null && now - geoAt < 60000 && geoLoc.distanceTo(l) < 3000) return;
+        geoBusy = true; geoAt = now; geoLoc = l;
+        final double la = l.getLatitude(), lo = l.getLongitude();
+        new Thread(() -> {
+            String cc = null;
+            try {
+                @SuppressWarnings("deprecation")
+                List<android.location.Address> a = new android.location.Geocoder(this, Locale.US).getFromLocation(la, lo, 1);
+                if (a != null && !a.isEmpty() && a.get(0).getCountryCode() != null) cc = a.get(0).getCountryCode().toUpperCase(Locale.US);
+            } catch (Exception ignored) { }
+            final String code = cc;
+            h.post(() -> { geoBusy = false; if (code != null) setCountry(code); });
+        }).start();
+    }
+    private void setCountry(String cc) {
+        boolean was = inBanned, now = BANNED.containsKey(cc), first = country.isEmpty();
+        country = cc; inBanned = now;
+        if (now == was && !(first && now)) return;
+        String msg = now ? BANNED.get(cc) + ". Upozorenja na kamere su isključena, jer su u ovoj zemlji zabranjena."
+                         : "Upozorenja na kamere su ponovo uključena.";
+        if (now) { setCur(-1, 0, 0, false); warned.clear(); }
+        try {
+            Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            if (v != null) { if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(new long[] { 0, 120, 80, 120 }, -1)); else v.vibrate(new long[] { 0, 120, 80, 120 }, -1); }
+        } catch (Exception ignored) { }
+        if (ttsOk) { requestFocus(); tts.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "zemlja" + System.currentTimeMillis()); }
+        else if (tone != null) try { tone.startTone(ToneGenerator.TONE_PROP_ACK, 300); } catch (Exception ignored) { }
+    }
+
     // ---------------- upozorenje: zvuk + vibracija + glas (muzika/navigacija se privremeno utišaju)
     private void alert(int stage, boolean over, double d, int lim) {
         if (voice) try {
@@ -331,7 +378,7 @@ public class DriveService extends Service {
 
     /** „pi … pi .. pi . pipipi“ – što bliže kameri, to brže (samo kad je glas isključen) */
     private void beepTick() {
-        if (voice || curDist < 0 || tone == null) return;
+        if (voice || inBanned || curDist < 0 || tone == null) return;
         double d = Math.max(0, curDist - speedKmh / 3.6 * (System.currentTimeMillis() - curAt) / 1000.0); // između GPS tačaka
         if (System.currentTimeMillis() - curAt > 6000) return; // nema svežeg GPS-a
         long now = System.currentTimeMillis();
@@ -399,6 +446,11 @@ public class DriveService extends Service {
         int col = curDist < 0 ? GREEN : (curStage >= 2 || curOver) ? RED : YELLOW;
         GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(dp(22)); bg.setColor(col); bg.setStroke(dp(2), 0x55FFFFFF);
         bRoot.setBackground(bg);
+        if (inBanned) {
+            GradientDrawable g2 = new GradientDrawable(); g2.setCornerRadius(dp(22)); g2.setColor(0xFF5F6368); bRoot.setBackground(g2);
+            bSign.setText(String.valueOf(Math.round(speedKmh))); bSign.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+            bTxt.setText("isključeno"); return;
+        }
         if (curDist >= 0) {
             bSign.setText(curLim > 0 ? String.valueOf(curLim) : "📷");
             bSign.setTextSize(TypedValue.COMPLEX_UNIT_SP, curLim >= 100 ? 19 : 22);

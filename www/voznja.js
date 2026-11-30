@@ -67,7 +67,9 @@ function onFix(pos) {
   if (hd != null && !isNaN(hd) && DR.speed > 8) DR.heading = hd;
   DR.last = p; DR.acc = pos.coords.accuracy;
   DR.next = null;
-  if (RAD) {
+  // pozadinska usluga zna u kojoj si zemlji (Android Geocoder) – osveži na ~15 s
+  if (DR.bg && Geo.driveStatus && Date.now() - (DR.banAt || 0) > 15000) { DR.banAt = Date.now(); Geo.driveStatus().then((r) => { const b = r.banned ? r.bannedName || r.country : ''; if (b !== (DR.ban || '')) { DR.ban = b; drawDrive(); } }).catch(() => {}); }
+  if (RAD && !DR.ban) {
     // pragovi po vremenu do kamere + ~2 s kompenzacije (GPS kasni, glas treba vremena)
     const ms = DR.speed / 3.6, base = DR.speed > 90 ? [1000, 500, 150] : [600, 300, 120];
     const s1 = Math.max(base[0], ms * 24), s2 = Math.max(base[1], ms * 12), s3 = Math.max(base[2], ms * 5), lead = ms * 2;
@@ -122,7 +124,8 @@ function drawDrive() {
   const c = DR.next, over = c && c.lim && DR.speed > c.lim + 3;
   el.innerHTML = `<div class="drv-top"><span>${DR.last ? (DR.acc > 40 ? '📡 Slab GPS signal' : '📡 GPS') : '📡 Tražim GPS…'}</span><span>${RAD ? `${fmtNum(RAD.n)} kamera` : 'Učitavam kamere…'}</span></div>
     <div class="drv-row"><div class="drv-speed ${over ? 'over' : ''}"><b>${Math.round(DR.speed)}</b><small>km/h</small></div>
-    ${c ? `<div class="drv-cam ${c.d < 200 ? 'near' : ''} ${over ? 'over' : ''}"><div class="drv-sign">${c.lim || '?'}</div><div><small>📷 KAMERA ISPRED</small><b>${c.d >= 1000 ? fmtNum(Math.round(c.d / 100) / 10) + ' km' : Math.round(c.d / 10) * 10 + ' m'}</b><span>${c.lim ? 'ograničenje ' + c.lim : 'ograničenje ?'}</span></div></div>`
+    ${DR.ban ? `<div class="drv-cam none ban"><div class="drv-sign off">⛔</div><div><small>${esc(DR.ban.toUpperCase())}</small><b>Isključeno</b><span>ovde su upozorenja zabranjena</span></div></div>`
+      : c ? `<div class="drv-cam ${c.d < 200 ? 'near' : ''} ${over ? 'over' : ''}"><div class="drv-sign">${c.lim || '?'}</div><div><small>📷 KAMERA ISPRED</small><b>${c.d >= 1000 ? fmtNum(Math.round(c.d / 100) / 10) + ' km' : Math.round(c.d / 10) * 10 + ' m'}</b><span>${c.lim ? 'ograničenje ' + c.lim : 'ograničenje ?'}</span></div></div>`
       : `<div class="drv-cam none"><div class="drv-sign ok">✓</div><div><small>NEMA KAMERA ISPRED</small><b>Srećan put</b><span>${DR.heading == null ? 'smer kad kreneš' : 'pratim put'}</span></div></div>`}</div>
     ${DR.bg ? `<p class="drv-bg">✅ Radi i u pozadini${DV().bubble ? ' · kad spustiš aplikaciju vidiš mali prozor sa ograničenjem' : ''}</p>` : ''}
     <div class="chips drv-mode" style="margin:2px 0 0"><button data-drvmode="voice" class="chip ${DV().voice ? 'on' : ''}">🗣️ Glas</button><button data-drvmode="beep" class="chip ${!DV().voice ? 'on' : ''}">📶 Pištanje</button></div>
@@ -186,6 +189,7 @@ async function startDrive() {
   window.onSheetClose = () => { stopDrive(true); window.onSheetClose = prev; };
 }
 function stopDrive(fromClose) {
+  DR.ban = ""; DR.banAt = 0;
   driveMapStop();
   // zatvaranje prozora NE gasi pozadinska upozorenja – gasi ih samo „Završi vožnju“ (ovde ili u obaveštenju)
   if (!fromClose && DR.bg) { Geo.driveStop().catch(() => {}); DR.bg = false; setTimeout(render, 50); toast('Vožnja završena'); }

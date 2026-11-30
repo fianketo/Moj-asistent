@@ -873,6 +873,8 @@ body.holo header h1 { background: linear-gradient(calc(100deg + var(--ha)), var(
 .drv-cam.over { background: var(--danger); color: #fff; } .drv-cam.over small { color: rgba(255,255,255,.8); }
 .drv-sign { flex: none; width: 78px; height: 78px; border-radius: 50%; background: #fff; border: 8px solid #d32f2f; color: #111; display: grid; place-items: center; font-size: 28px; font-weight: 950; font-stretch: 110%; }
 .drv-sign.ok { border-color: #2e7d32; color: #2e7d32; }
+.drv-sign.off { border-color: #5f6368; font-size: 24px; }
+.drv-cam.ban { background: color-mix(in srgb, #5f6368 18%, transparent); }
 .drv-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: auto; }
 .drv-bg { margin: 4px 0 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #146c2e 14%, transparent); font-size: .9rem; line-height: 1.35; }
 .t-drive.on { outline: 2px solid #146c2e; }

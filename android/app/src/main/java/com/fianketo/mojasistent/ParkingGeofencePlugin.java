@@ -358,7 +358,8 @@ public class ParkingGeofencePlugin extends Plugin {
 
     @PluginMethod
     public void driveStatus(PluginCall call) {
-        JSObject r = new JSObject(); r.put("running", DriveService.running); call.resolve(r);
+        JSObject r = new JSObject(); r.put("running", DriveService.running); r.put("country", DriveService.country); r.put("banned", DriveService.inBanned);
+        r.put("bannedName", DriveService.inBanned ? DriveService.BANNED.get(DriveService.country) : ""); call.resolve(r);
     }
 
     @PluginMethod
