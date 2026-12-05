@@ -7,7 +7,23 @@ function greeting(d = new Date()) { const h = d.getHours(); return h < 5 ? 'Laku
 // Laboratorija je posebna aplikacija „Asistent lab” – pločica vodi na preuzimanje
 const LAB_APK_URL = 'https://github.com/fianketo/Moj-asistent/releases/download/asistent-lab/asistent-lab.apk';
 const labAppTile = () => `<button class="tile t-lab" data-home="lab"><small>🧪 Asistent lab</small><b class="t-title">Posebna aplikacija</b>
-  <div class="t-row"><span>Simptomi · tumačenje · učenje</span><span class="t-cta">Preuzmi</span></div></button>`;
+  <div class="t-row"><span>Simptomi · tumačenje · učenje</span><span class="t-cta">Otvori</span></div></button>`;
+// pokušaj da otvoriš instaliranu aplikaciju; ako se ništa ne desi – ponudi preuzimanje
+function openLabApp() {
+  let left = false; const mark = () => { left = true; };
+  document.addEventListener('visibilitychange', mark, { once: true }); window.addEventListener('blur', mark, { once: true });
+  if (IS_NATIVE) openExternal('asistentlab://open');
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', mark); window.removeEventListener('blur', mark);
+    if (left) return;
+    openSheet(`<h3>🧪 Asistent lab</h3><p>Laboratorija je sada posebna aplikacija: simptomi → moguća stanja i analize, tumačenje nalaza, kviz i priručnik.</p>
+      <p class="meta">${IS_NATIVE ? 'Izgleda da još nije instalirana na ovom telefonu.' : 'Za Android telefon preuzmi APK.'} Posle preuzimanja otvori fajl i dozvoli instalaciju iz ovog izvora.</p>
+      <div class="foot"><button class="btn" id="labNo">Zatvori</button><button class="btn primary" id="labDl">Preuzmi Asistent lab</button></div>`, (sh) => {
+      sh.querySelector('#labNo').onclick = closeSheet;
+      sh.querySelector('#labDl').onclick = () => { closeSheet(); openExternal(LAB_APK_URL); };
+    });
+  }, IS_NATIVE ? 1500 : 0);
+}
 const ico = (id) => `<svg viewBox="0 0 24 24" class="ti"><use href="#i-${id}"/></svg>`;
 
 function homeMealKey(d = new Date()) { const h = d.getHours(); return h < 10 ? 'dorucak' : h < 15 ? 'rucak' : h < 18 ? 'uzina' : 'vecera'; }
@@ -149,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
   e.stopPropagation(); haptic();
   const a = b.dataset.home;
   if (a === 'parking' || a === 'podsetnici' || a === 'kupovina') return setTab(a);
-  if (a === 'lab') return openExternal(LAB_APK_URL);
+  if (a === 'lab') return openLabApp();
   if (a === 'new-rem') return editReminder();
   if (a === 'dial-add') return dialEdit();
   if (a === 'air') return loadEnv().then(airSheet).catch(() => toast('Podaci o vazduhu trenutno nisu dostupni'));
@@ -175,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
 
 // ---------------- raspored ekrana „Danas“: redosled i skrivene pločice
 const HOME_TILES = [
-  ['park', '🅿️', 'Parking'], ['lab', '🧪', 'Laboratorija'], ['dial', '📞', 'Brzo biranje'], ['drive', '🚗', 'Vožnja – kamere'], ['rem', '⏰', 'Podsetnici'],
+  ['park', '🅿️', 'Parking'], ['lab', '🧪', 'Asistent lab'], ['dial', '📞', 'Brzo biranje'], ['drive', '🚗', 'Vožnja – kamere'], ['rem', '⏰', 'Podsetnici'],
   ['gr', '🛂', 'Granični prelazi'], ['subv', '🌾', 'Subvencije'], ['shop', '🛒', 'Kupovina'], ['who', '🏃', 'Aktivnost (SZO)'],
   ['air', '🌫️', 'Kvalitet vazduha'], ['pollen', '🌼', 'Polen'], ['meal', '🍽️', 'Predlog obroka'], ['train', '🏋️', 'Trening'],
 ];

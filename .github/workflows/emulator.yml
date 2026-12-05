@@ -3,7 +3,7 @@ name: Test na emulatoru
 on:
   push:
     branches: [claude/personal-assistant-app-3yx3up]
-    paths-ignore: ['README.md']
+    paths-ignore: ['README.md', 'lab/**', 'ci/lab-*', '.github/workflows/lab*.yml']
   workflow_dispatch:
 
 jobs:

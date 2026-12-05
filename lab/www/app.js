@@ -3,7 +3,8 @@
 'use strict';
 const Cap = window.Capacitor;
 const IS_NATIVE = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
-const AppP = IS_NATIVE ? Cap.registerPlugin('App') : null;
+let AppP = null;
+try { AppP = IS_NATIVE && Cap.registerPlugin ? Cap.registerPlugin('App') : null; } catch (e) { AppP = null; }
 const BUILD = '__BUILD__';
 
 const $ = (s, el = document) => el.querySelector(s);

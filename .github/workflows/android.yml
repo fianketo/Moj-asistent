@@ -2,7 +2,7 @@ name: Android APK
 
 on:
   push:
-    paths-ignore: ['README.md', 'lab/**', '.github/workflows/lab.yml']
+    paths-ignore: ['README.md', 'lab/**', '.github/workflows/lab*.yml', 'ci/lab-*']
   workflow_dispatch:
 
 permissions:
