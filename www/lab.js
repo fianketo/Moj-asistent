@@ -5,14 +5,22 @@
 const LAB_DEF = () => ({ m: {}, g: 'sve', q: '', sub: 'tum', pg: 'obr', pq: '', qa: 'sve', qz: { ok: 0, n: 0, st: 0, best: 0, w: {}, seen: {} }, qc: null });
 // isti objekat uvek (dopunjavaju se samo nedostajuća polja), da izmene ne bi otišle na kopiju
 const LB = () => { const L = S.lab || (S.lab = {}), d = LAB_DEF(); for (const k in d) if (L[k] === undefined) L[k] = d[k]; return L; };
-const LAB_BY = Object.fromEntries(LAB_A.map((a) => [a[0], { id: a[0], grp: a[1], name: a[2], ab: a[3], ref: a[4], hi: a[5], lo: a[6] }]));
+if (typeof LAB_GROUP_ORDER !== 'undefined') LAB_A.sort((a, b) => LAB_GROUP_ORDER.indexOf(a[1]) - LAB_GROUP_ORDER.indexOf(b[1]));
+const LAB_AL = typeof LAB_ALIAS !== 'undefined' ? LAB_ALIAS : {};
+// q = kvalitativna analiza (negativno/pozitivno): u podacima „n” = negativan, „h” = pozitivan
+const LAB_BY = Object.fromEntries(LAB_A.map((a) => [a[0], { id: a[0], grp: a[1], name: a[2], ab: a[3], ref: a[4], hi: a[5], lo: a[6], q: a[7] === 'q', al: [a[8] || '', LAB_AL[a[0]] || ''].join(' ') }]));
+const labHay = (a) => fold(a.name + ' ' + a.ab + ' ' + a.al);
 const LAB_PBY = Object.fromEntries(LAB_P.map((p) => [p.id, p]));
 const LAB_AREAS = [...new Set(LAB_P.map((p) => p.area))];
 const LAB_GORD = Object.fromEntries(LAB_A.map((a, i) => [a[0], i]));
 const ARW = { h: '↑', l: '↓', n: 'N' };
 const ARW_T = { h: 'povišen', l: 'snižen', n: 'u referentnim vrednostima' };
+const ARQ = { h: '+', n: '−', l: '−' }, ARQ_T = { h: 'pozitivan', n: 'negativan', l: 'negativan' };
+const isQ = (k) => !!(LAB_BY[k] && LAB_BY[k].q);
+const arw = (k, v) => (isQ(k) ? ARQ : ARW)[v] || '';
+const arwT = (k, v) => (isQ(k) ? ARQ_T : ARW_T)[v] || '';
 const okv = (want, got) => (Array.isArray(want) ? want.includes(got) : want === got);
-const wantTxt = (w) => (Array.isArray(w) ? w.map((x) => ARW[x]).join('/') : ARW[w]);
+const wantTxt = (w, k) => [].concat(w).map((x) => arw(k, x)).join('/');
 
 // rangiranje obrazaca prema označenim vrednostima
 function labMatch(m) {
@@ -41,9 +49,9 @@ function labMatch(m) {
 }
 
 // ---------------- zajednički prikaz: kriterijumi, patofiziologija, dalje, literatura
-const labChip = (k, v, cls = '') => `<span class="lab-chip ${cls} ${v || ''}">${esc(LAB_BY[k].ab)} ${v ? ARW[v] : ''}</span>`;
+const labChip = (k, v, cls = '') => `<span class="lab-chip ${cls} ${v || ''}">${esc(LAB_BY[k].ab)} ${v ? arw(k, v) : ''}</span>`;
 function labKeyHtml(p) {
-  const row = (o, star) => Object.entries(o).map(([k, v]) => `<span class="lab-chip ${Array.isArray(v) ? '' : v}">${esc(LAB_BY[k].ab)} ${wantTxt(v)}${star ? ' ★' : ''}</span>`).join('');
+  const row = (o, star) => Object.entries(o).map(([k, v]) => `<span class="lab-chip ${Array.isArray(v) ? '' : v}">${esc(LAB_BY[k].ab)} ${wantTxt(v, k)}${star ? ' ★' : ''}</span>`).join('');
   return `<div class="lab-why"><span>Ključni:</span> ${row(p.n, true)}</div>${Object.keys(p.o).length ? `<div class="lab-why"><span>Prateći:</span> ${row(p.o)}</div>` : ''}`;
 }
 function labRefHtml(id, open) {
@@ -63,11 +71,11 @@ function labRow(a) {
   const v = LB().m[a.id] || '';
   return `<div class="lab-row ${v ? 'set ' + v : ''}" data-lab-row="${a.id}">
     <div class="lab-nm"><b>${esc(a.name)}</b> <span class="lab-ab">${esc(a.ab)}</span><small>${esc(a.ref)}</small></div>
-    <div class="lab-tri">${['l', 'n', 'h'].map((x) => `<button class="${v === x ? 'on ' + x : ''}" data-lab="set" data-id="${a.id}" data-v="${x}" aria-label="${x === 'l' ? 'sniženo' : x === 'h' ? 'povišeno' : 'normalno'}">${ARW[x]}</button>`).join('')}</div></div>`;
+    <div class="lab-tri ${a.q ? 'q' : ''}">${(a.q ? ['n', 'h'] : ['l', 'n', 'h']).map((x) => `<button class="${v === x ? 'on ' + x : ''}" data-lab="set" data-id="${a.id}" data-v="${x}" aria-label="${a.q ? (x === 'h' ? 'pozitivno' : 'negativno') : x === 'l' ? 'sniženo' : x === 'h' ? 'povišeno' : 'normalno'}">${arw(a.id, x)}</button>`).join('')}</div></div>`;
 }
 function labList() {
   const L = LB(), q = fold(L.q || '').trim();
-  const list = LAB_A.map((a) => LAB_BY[a[0]]).filter((a) => (L.g === 'sve' || (L.g === 'oznaceno' ? L.m[a.id] : a.grp === L.g)) && (!q || fold(a.name + ' ' + a.ab).includes(q)));
+  const list = LAB_A.map((a) => LAB_BY[a[0]]).filter((a) => (L.g === 'sve' || (L.g === 'oznaceno' ? L.m[a.id] : a.grp === L.g)) && (!q || labHay(a).includes(q)));
   if (!list.length) return '<p class="meta" style="text-align:center;padding:20px">Nema analiza za ovaj izbor</p>';
   let html = '', last = '';
   for (const a of list) {
@@ -117,7 +125,7 @@ function labSheet() {
         <div class="lab-rb">
           <div class="lab-why"><span>U prilog:</span> ${ok.map((x) => labChip(x.k, x.got, 'ok')).join('')}</div>
           ${bad.length ? `<div class="lab-why"><span>Protiv:</span> ${bad.map((x) => labChip(x.k, x.got, 'bad')).join('')}</div>` : ''}
-          ${miss.length ? `<div class="lab-why"><span>Proveriti:</span> ${miss.map((x) => `<span class="lab-chip miss">${esc(LAB_BY[x.k].ab)} ${wantTxt(x.want)}${x.need ? ' ★' : ''}</span>`).join('')}</div>` : ''}
+          ${miss.length ? `<div class="lab-why"><span>Proveriti:</span> ${miss.map((x) => `<span class="lab-chip miss">${esc(LAB_BY[x.k].ab)} ${wantTxt(x.want, x.k)}${x.need ? ' ★' : ''}</span>`).join('')}</div>` : ''}
           ${labDetailHtml(r.p, { key: false })}
         </div></details>`;
     });
@@ -182,7 +190,7 @@ function labQuiz() {
       <div><b>${Object.keys(Q.seen).length}/${LAB_P.length}</b><small>obrađeno</small></div></div>
     <div class="chips lab-chips">${['sve', ...LAB_AREAS].map((a) => `<button class="chip ${L.qa === a ? 'on' : ''}" data-lab="qa" data-v="${esc(a)}">${a === 'sve' ? 'Sve oblasti' : esc(a)}</button>`).join('')}</div>
     <div class="qz-card"><div class="qz-q">🧪 Laboratorijski nalaz odrasle osobe:</div>
-      <div class="qz-find">${Object.keys(c.m).sort((a, b) => LAB_GORD[a] - LAB_GORD[b]).map((k) => `<div class="qz-f ${c.m[k]}"><span>${esc(LAB_BY[k].name)} <small>${esc(LAB_BY[k].ab)}</small></span><b>${ARW[c.m[k]]} ${ARW_T[c.m[k]]}</b></div>`).join('')}</div>
+      <div class="qz-find">${Object.keys(c.m).sort((a, b) => LAB_GORD[a] - LAB_GORD[b]).map((k) => `<div class="qz-f ${c.m[k]}"><span>${esc(LAB_BY[k].name)} <small>${esc(LAB_BY[k].ab)}</small></span><b>${arw(k, c.m[k])} ${arwT(k, c.m[k])}</b></div>`).join('')}</div>
       <div class="qz-q">Koje je tumačenje najverovatnije?</div>
       <div class="qz-opts">${c.opts.map((id) => {
         const cls = !done ? '' : id === c.id ? 'right' : id === c.ans ? 'wrong' : 'dim';
@@ -194,7 +202,7 @@ function labQuiz() {
     if (!ok) {
       const w = LAB_PBY[c.ans], why = Object.entries(w.n).map(([k, v]) => {
         const got = c.m[k];
-        return `<li><b>${esc(LAB_BY[k].ab)}</b> – za ovaj obrazac ključno ${wantTxt(v)}, ${got ? (okv(v, got) ? `u nalazu ${ARW[got]} ✓` : `a u nalazu je ${ARW[got]} ✗`) : 'a nije ni mereno'}</li>`;
+        return `<li><b>${esc(LAB_BY[k].ab)}</b> – za ovaj obrazac ključno ${wantTxt(v, k)}, ${got ? (okv(v, got) ? `u nalazu ${arw(k, got)} ✓` : `a u nalazu je ${arw(k, got)} ✗`) : 'a nije ni mereno'}</li>`;
       }).join('');
       html += `<div class="qz-why"><b>Zašto nije „${esc(w.name)}”?</b><ul class="lab-ul">${why}</ul></div>`;
     }
@@ -217,14 +225,14 @@ function labBookList() {
   const L = LB(), q = fold(L.pq || '').trim();
   if (L.pg === 'izv') return labMethod();
   if (L.pg === 'ana') {
-    const list = LAB_A.map((a) => LAB_BY[a[0]]).filter((a) => !q || fold(a.name + ' ' + a.ab).includes(q));
+    const list = LAB_A.map((a) => LAB_BY[a[0]]).filter((a) => !q || labHay(a).includes(q));
     let html = '', last = '';
     for (const a of list) {
       if (!q && a.grp !== last) { last = a.grp; html += `<div class="lab-gh">${esc(LAB_GROUPS.find((g) => g[0] === a.grp)[1])}</div>`; }
       const inP = LAB_P.filter((p) => p.n[a.id] || p.o[a.id]);
       html += `<details class="lab-res bk"><summary><span class="lab-rt"><b>${esc(a.name)} <span class="lab-ab">${esc(a.ab)}</span></b><small>${esc(a.ref)}</small></span></summary><div class="lab-rb">
-        <div class="lab-pf"><b><span class="lab-chip h">↑</span> Povišen</b><p>${esc(a.hi)}</p></div>
-        <div class="lab-pf"><b><span class="lab-chip l">↓</span> Snižen</b><p>${esc(a.lo)}</p></div>
+        <div class="lab-pf"><b><span class="lab-chip h">${a.q ? '+' : '↑'}</span> ${a.q ? 'Pozitivan' : 'Povišen'}</b><p>${esc(a.hi)}</p></div>
+        ${a.lo && !(a.q && /nema kliničkog/.test(a.lo)) ? `<div class="lab-pf"><b><span class="lab-chip l">${a.q ? '−' : '↓'}</span> ${a.q ? 'Negativan' : 'Snižen'}</b><p>${esc(a.lo)}</p></div>` : ''}
         ${inP.length ? `<div class="lab-pf"><b>Deo obrazaca</b><p>${inP.map((p) => `<button class="lab-link" data-lab="pat" data-id="${p.id}">${esc(p.name)}${p.n[a.id] ? ' ★' : ''}</button>`).join('')}</p></div>` : ''}
       </div></details>`;
     }
@@ -234,7 +242,7 @@ function labBookList() {
   let html = '';
   for (const area of LAB_AREAS) {
     const ps = list.filter((p) => p.area === area); if (!ps.length) continue;
-    html += `<div class="lab-gh">${esc(area)}</div>` + ps.map((p) => `<button class="bk-row" data-lab="pat" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>${Object.entries(p.n).map(([k, v]) => esc(LAB_BY[k].ab) + ' ' + wantTxt(v)).join(' · ')}</small></span>${L.qz.w[p.id] ? '<i class="bk-w" title="pogrešeno u kvizu">!</i>' : ''}<em>›</em></button>`).join('');
+    html += `<div class="lab-gh">${esc(area)}</div>` + ps.map((p) => `<button class="bk-row" data-lab="pat" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>${Object.entries(p.n).map(([k, v]) => esc(LAB_BY[k].ab) + ' ' + wantTxt(v, k)).join(' · ')}</small></span>${L.qz.w[p.id] ? '<i class="bk-w" title="pogrešeno u kvizu">!</i>' : ''}<em>›</em></button>`).join('');
   }
   return html || '<p class="meta" style="text-align:center;padding:20px">Nema rezultata</p>';
 }

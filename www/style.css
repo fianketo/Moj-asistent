@@ -933,6 +933,7 @@ body.holo header h1 { background: linear-gradient(calc(100deg + var(--ha)), var(
 .lab-tri { display: flex; gap: 4px; flex: none; }
 .lab-tri button { all: unset; box-sizing: border-box; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 16px; background: var(--card2, rgba(0,0,0,.05)); color: var(--muted); cursor: pointer; }
 .lab-tri button.on.l { background: #1a73e8; color: #fff; } .lab-tri button.on.h { background: #d93025; color: #fff; } .lab-tri button.on.n { background: #1e8e3e; color: #fff; }
+.lab-tri.q { padding-left: 42px; }
 #labBar { position: sticky; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 3; margin-top: 12px; }
 .lab-bar { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 20px; background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
 .lab-bar.empty { display: block; background: var(--card); color: var(--muted); font-size: 13px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
