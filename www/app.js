@@ -100,7 +100,7 @@ function save(resync = true) {
 
 // ---------------------------------------------------------------- UI osnova
 let tab = 'danas';
-const TITLES = { danas: 'Danas', podsetnici: 'Podsetnici', kupovina: 'Kupovina', parking: 'Parking', zdravlje: 'Zdravlje', podesavanja: 'Podešavanja' };
+const TITLES = { danas: 'Danas', podsetnici: 'Podsetnici', kupovina: 'Kupovina', parking: 'Parking', zdravlje: 'Zdravlje', podesavanja: 'Podešavanja', lab: 'Laboratorija' };
 
 function toast(msg, ms = 2600, action) {
   const t = $('#toast');
@@ -146,7 +146,7 @@ $('#fab').addEventListener('click', () => { if (tab === 'podsetnici' || tab === 
 function render() {
   const d = new Date();
   $('#today').textContent = `${DAYS[d.getDay()]} ${d.getDate()}. ${MONTHS[d.getMonth()]}`;
-  ({ danas: renderHome, podsetnici: renderReminders, kupovina: renderShopping, parking: renderParking, zdravlje: () => renderHealth(), podesavanja: renderSettings })[tab]();
+  ({ danas: renderHome, podsetnici: renderReminders, kupovina: renderShopping, parking: renderParking, zdravlje: () => renderHealth(), podesavanja: renderSettings, lab: renderLab })[tab]();
 }
 
 // ================================================================ PODSETNICI

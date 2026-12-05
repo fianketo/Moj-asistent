@@ -114,7 +114,7 @@ const LAB_P = [
   { id: 'bact', name: 'Bakterijska infekcija', area: 'Infektologija',
     n: { crp: 'h', le: 'h', neu: 'h' }, o: { pct: 'h', ly: 'l', se: 'h', fib: 'h', tr: 'h' },
     pf: 'Bakterijski produkti (lipopolisaharid, peptidoglikan) aktiviraju makrofage → oslobađaju se IL-1, IL-6 i TNF-α. IL-6 pokreće sintezu proteina akutne faze u jetri (CRP, fibrinogen, feritin), a G-CSF mobiliše neutrofile iz kostne srži (neutrofilija, skretanje ulevo). Prokalcitonin se kod bakterijskih infekcija oslobađa iz brojnih tkiva, a interferon iz virusnih infekcija ga koči – zato bolje razlikuje bakterijske od virusnih.',
-    next: 'Tražiti fokus (pluća, urin, koža, abdomen); urinokultura i hemokultura pre antibiotika; RTG pluća. Proceniti sepsu (qSOFA: TA ≤ 100, disanje ≥ 22/min, izmenjena svest).' },
+    next: 'Tražiti fokus (pluća, urin, koža, abdomen); urinokultura i hemokultura pre antibiotika; RTG pluća. Proceniti disfunkciju organa i sepsu (SOFA; za skrining NEWS – qSOFA nije dovoljan kao jedini alat).' },
   { id: 'viral', name: 'Virusna infekcija', area: 'Infektologija',
     n: { ly: 'h', le: ['n', 'l'] }, o: { neu: 'l', crp: ['n', 'h'], pct: 'n', alt: 'h', ast: 'h', tr: 'l', mo: 'h' },
     pf: 'Virusna infekcija aktivira ćelijski imunitet (T limfociti, NK ćelije) i interferone tipa I; to dovodi do limfocitoze (ili relativne limfocitoze uz neutropeniju), a interferon suprimira oslobađanje prokalcitonina. CRP je obično niži nego kod bakterijskih infekcija. EBV i CMV daju atipične limfocite, blag porast transaminaza i ponekad trombocitopeniju.',

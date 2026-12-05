@@ -129,7 +129,7 @@ function renderHome() {
     trainTile = `<button class="tile t-train" data-home="treninzi"><small>🏋️ Trening</small><b class="t-title">Izaberi program</b><div class="t-row"><span>18 programa, kod kuće i u teretani</span><span class="t-cta">Pogledaj</span></div></button>`;
   }
 
-  const T = { park: parkTile, dial: dialTileHtml(), drive: driveTileHtml(), rem: remTile, gr: grTileHtml().replace('<button', '<button id="grTile"'),
+  const T = { park: parkTile, lab: labTileHtml(), dial: dialTileHtml(), drive: driveTileHtml(), rem: remTile, gr: grTileHtml().replace('<button', '<button id="grTile"'),
     subv: subvTileHtml().replace('<button', '<button id="subvTile"'), shop: shopTile, who: whoTile,
     air: airTileHtml().replace('<button', '<button id="envAir"'), pollen: pollenTileHtml().replace('<button', '<button id="envPollen"'), meal: mealTile, train: trainTile };
   const HL = homeLayout();
@@ -145,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
   e.stopPropagation(); haptic();
   const a = b.dataset.home;
   if (a === 'parking' || a === 'podsetnici' || a === 'kupovina') return setTab(a);
+  if (a === 'lab') return setTab('lab');
   if (a === 'new-rem') return editReminder();
   if (a === 'dial-add') return dialEdit();
   if (a === 'air') return loadEnv().then(airSheet).catch(() => toast('Podaci o vazduhu trenutno nisu dostupni'));
@@ -170,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
 
 // ---------------- raspored ekrana „Danas“: redosled i skrivene pločice
 const HOME_TILES = [
-  ['park', '🅿️', 'Parking'], ['dial', '📞', 'Brzo biranje'], ['drive', '🚗', 'Vožnja – kamere'], ['rem', '⏰', 'Podsetnici'],
+  ['park', '🅿️', 'Parking'], ['lab', '🧪', 'Laboratorija'], ['dial', '📞', 'Brzo biranje'], ['drive', '🚗', 'Vožnja – kamere'], ['rem', '⏰', 'Podsetnici'],
   ['gr', '🛂', 'Granični prelazi'], ['subv', '🌾', 'Subvencije'], ['shop', '🛒', 'Kupovina'], ['who', '🏃', 'Aktivnost (SZO)'],
   ['air', '🌫️', 'Kvalitet vazduha'], ['pollen', '🌼', 'Polen'], ['meal', '🍽️', 'Predlog obroka'], ['train', '🏋️', 'Trening'],
 ];
