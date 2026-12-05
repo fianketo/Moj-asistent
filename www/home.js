@@ -4,6 +4,10 @@
 let homeTimer = null;
 function haptic(ms = 8) { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* */ } }
 function greeting(d = new Date()) { const h = d.getHours(); return h < 5 ? 'Laku noć' : h < 12 ? 'Dobro jutro' : h < 18 ? 'Dobar dan' : 'Dobro veče'; }
+// Laboratorija je posebna aplikacija „Asistent lab” – pločica vodi na preuzimanje
+const LAB_APK_URL = 'https://github.com/fianketo/Moj-asistent/releases/download/asistent-lab/asistent-lab.apk';
+const labAppTile = () => `<button class="tile t-lab" data-home="lab"><small>🧪 Asistent lab</small><b class="t-title">Posebna aplikacija</b>
+  <div class="t-row"><span>Simptomi · tumačenje · učenje</span><span class="t-cta">Preuzmi</span></div></button>`;
 const ico = (id) => `<svg viewBox="0 0 24 24" class="ti"><use href="#i-${id}"/></svg>`;
 
 function homeMealKey(d = new Date()) { const h = d.getHours(); return h < 10 ? 'dorucak' : h < 15 ? 'rucak' : h < 18 ? 'uzina' : 'vecera'; }
@@ -129,7 +133,7 @@ function renderHome() {
     trainTile = `<button class="tile t-train" data-home="treninzi"><small>🏋️ Trening</small><b class="t-title">Izaberi program</b><div class="t-row"><span>18 programa, kod kuće i u teretani</span><span class="t-cta">Pogledaj</span></div></button>`;
   }
 
-  const T = { park: parkTile, lab: labTileHtml(), dial: dialTileHtml(), drive: driveTileHtml(), rem: remTile, gr: grTileHtml().replace('<button', '<button id="grTile"'),
+  const T = { park: parkTile, lab: labAppTile(), dial: dialTileHtml(), drive: driveTileHtml(), rem: remTile, gr: grTileHtml().replace('<button', '<button id="grTile"'),
     subv: subvTileHtml().replace('<button', '<button id="subvTile"'), shop: shopTile, who: whoTile,
     air: airTileHtml().replace('<button', '<button id="envAir"'), pollen: pollenTileHtml().replace('<button', '<button id="envPollen"'), meal: mealTile, train: trainTile };
   const HL = homeLayout();
@@ -145,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
   e.stopPropagation(); haptic();
   const a = b.dataset.home;
   if (a === 'parking' || a === 'podsetnici' || a === 'kupovina') return setTab(a);
-  if (a === 'lab') return setTab('lab');
+  if (a === 'lab') return openExternal(LAB_APK_URL);
   if (a === 'new-rem') return editReminder();
   if (a === 'dial-add') return dialEdit();
   if (a === 'air') return loadEnv().then(airSheet).catch(() => toast('Podaci o vazduhu trenutno nisu dostupni'));

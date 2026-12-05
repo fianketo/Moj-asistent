@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asistent lab</title>
+<meta name="description" content="Tumačenje laboratorijskih analiza, simptomi, učenje i priručnik">
+<meta name="theme-color" content="#f6f2fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141218" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tab="lab">
+<header>
+  <div class="hd-txt"><span class="date" id="today"></span><h1 id="title">Simptomi</h1></div>
+  <button class="hd-btn" id="hdInfo" aria-label="O aplikaciji"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></g></svg></button>
+</header>
+
+<main id="view"></main>
+
+<nav id="nav">
+  <button data-sub="sim" class="active"><span class="ic"><span class="em">🩺</span></span>Simptomi</button>
+  <button data-sub="tum"><span class="ic"><span class="em">🔬</span></span>Tumačenje</button>
+  <button data-sub="uci"><span class="ic"><span class="em">🎓</span></span>Učenje</button>
+  <button data-sub="pri"><span class="ic"><span class="em">📖</span></span>Priručnik</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+<script src="lab-data.js"></script>
+<script src="lab-data2.js"></script>
+<script src="lab-sero.js"></script>
+<script src="lab-ref.js"></script>
+<script src="lab-pat2.js"></script>
+<script src="sym-data.js"></script>
+<script src="lab.js"></script>
+<script src="sym.js"></script>
+<script>render();</script>
+</body>
+</html>

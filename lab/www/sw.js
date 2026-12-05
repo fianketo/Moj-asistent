@@ -1,0 +1,8 @@
+const CACHE = 'asistent-lab-v1';
+const SHELL = ['./', './index.html', './style.css', './app.js', './lab-data.js', './lab-data2.js', './lab-sero.js', './lab-ref.js', './lab-pat2.js', './sym-data.js', './lab.js', './sym.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './fonts/roboto-flex-latin.woff2', './fonts/roboto-flex-latin-ext.woff2'];
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+});

@@ -2,7 +2,7 @@
  * i Priručnik (obrasci, analize, kriterijumi iz smernica i literatura).
  * Edukativno sredstvo za stručno usavršavanje – ne zamenjuje kliničku procenu. */
 'use strict';
-const LAB_DEF = () => ({ m: {}, g: 'sve', q: '', sub: 'tum', pg: 'obr', pq: '', qa: 'sve', qz: { ok: 0, n: 0, st: 0, best: 0, w: {}, seen: {} }, qc: null });
+const LAB_DEF = () => ({ m: {}, g: 'sve', q: '', sub: 'sim', pick: [], sy: {}, sx: '', syq: '', pg: 'obr', pq: '', qa: 'sve', qz: { ok: 0, n: 0, st: 0, best: 0, w: {}, seen: {} }, qc: null });
 // isti objekat uvek (dopunjavaju se samo nedostajuća polja), da izmene ne bi otišle na kopiju
 const LB = () => { const L = S.lab || (S.lab = {}), d = LAB_DEF(); for (const k in d) if (L[k] === undefined) L[k] = d[k]; return L; };
 if (typeof LAB_GROUP_ORDER !== 'undefined') LAB_A.sort((a, b) => LAB_GROUP_ORDER.indexOf(a[1]) - LAB_GROUP_ORDER.indexOf(b[1]));
@@ -75,7 +75,7 @@ function labRow(a) {
 }
 function labList() {
   const L = LB(), q = fold(L.q || '').trim();
-  const list = LAB_A.map((a) => LAB_BY[a[0]]).filter((a) => (L.g === 'sve' || (L.g === 'oznaceno' ? L.m[a.id] : a.grp === L.g)) && (!q || labHay(a).includes(q)));
+  const list = LAB_A.map((a) => LAB_BY[a[0]]).filter((a) => (L.g === 'sve' || (L.g === 'oznaceno' ? L.m[a.id] : L.g === 'pick' ? L.pick.includes(a.id) : a.grp === L.g)) && (!q || labHay(a).includes(q)));
   if (!list.length) return '<p class="meta" style="text-align:center;padding:20px">Nema analiza za ovaj izbor</p>';
   let html = '', last = '';
   for (const a of list) {
@@ -96,7 +96,7 @@ function labTum() {
   const L = LB(), cnt = Object.keys(L.m).length;
   return `<div class="lab-head"><div><b>Tumačenje nalaza</b><small>Odrasli · orijentacione referentne vrednosti</small></div>${cnt ? '<button class="btn small" data-lab="clear">Obriši</button>' : ''}</div>
     <input class="input" id="labQ" placeholder="🔍 Traži analizu (npr. feritin, ALT, TSH)" value="${esc(L.q || '')}" autocomplete="off">
-    <div class="chips lab-chips">${[['sve', 'Sve'], ['oznaceno', `Označeno${cnt ? ' (' + cnt + ')' : ''}`], ...LAB_GROUPS].map(([k, v]) => `<button class="chip ${L.g === k ? 'on' : ''}" data-lab="grp" data-v="${k}">${esc(v)}</button>`).join('')}</div>
+    <div class="chips lab-chips">${[['sve', 'Sve'], ['oznaceno', `Označeno${cnt ? ' (' + cnt + ')' : ''}`], ...(L.pick.length ? [['pick', `🩺 Iz simptoma (${L.pick.length})`]] : []), ...LAB_GROUPS].map(([k, v]) => `<button class="chip ${L.g === k ? 'on' : ''}" data-lab="grp" data-v="${k}">${esc(v)}</button>`).join('')}</div>
     <div id="labList">${labList()}</div>
     <div id="labBar">${labBar()}</div>`;
 }
@@ -216,25 +216,24 @@ function labQuiz() {
 // ================================================================ PRIRUČNIK
 function labBook() {
   const L = LB(), q = fold(L.pq || '').trim();
-  let html = `<div class="chips lab-chips">${[['obr', 'Bolesti i obrasci'], ['ana', 'Analize'], ['izv', 'Metodologija i izvori']].map(([k, v]) => `<button class="chip ${L.pg === k ? 'on' : ''}" data-lab="pg" data-v="${k}">${v}</button>`).join('')}</div>`;
-  if (L.pg !== 'izv') html += `<input class="input" id="labPQ" placeholder="🔍 Traži ${L.pg === 'obr' ? 'bolest ili obrazac' : 'analizu'}" value="${esc(L.pq || '')}" autocomplete="off">`;
+  let html = `<div class="chips lab-chips">${[['obr', 'Laboratorijski obrasci'], ['sta', 'Stanja po simptomima'], ['ana', 'Analize'], ['izv', 'Metodologija i izvori']].map(([k, v]) => `<button class="chip ${L.pg === k ? 'on' : ''}" data-lab="pg" data-v="${k}">${v}</button>`).join('')}</div>`;
+  if (L.pg !== 'izv') html += `<input class="input" id="labPQ" placeholder="🔍 Traži ${L.pg === 'ana' ? 'analizu' : 'bolest ili stanje'}" value="${esc(L.pq || '')}" autocomplete="off">`;
   html += `<div id="labBook">${labBookList()}</div>`;
   return html;
 }
 function labBookList() {
   const L = LB(), q = fold(L.pq || '').trim();
   if (L.pg === 'izv') return labMethod();
+  if (L.pg === 'sta' && typeof SYM_COND !== 'undefined') {
+    const list = SYM_COND.filter((c) => !q || fold(c.name + ' ' + c.area + ' ' + c.d).includes(q)), areas = [...new Set(list.map((c) => c.area))].sort();
+    return areas.map((ar) => `<div class="lab-gh">${esc(ar)}</div>` + list.filter((c) => c.area === ar).map((c) => `<button class="bk-row" data-sym="cond" data-id="${c.id}"><span><b>${esc(c.name)}${c.u === 2 ? ' ⚠️' : ''}</b><small>${c.k.map((x) => esc(SYM_BY[x].name)).join(' · ')}</small></span><em>›</em></button>`).join('')).join('') || '<p class="meta" style="text-align:center;padding:20px">Nema rezultata</p>';
+  }
   if (L.pg === 'ana') {
     const list = LAB_A.map((a) => LAB_BY[a[0]]).filter((a) => !q || labHay(a).includes(q));
     let html = '', last = '';
     for (const a of list) {
       if (!q && a.grp !== last) { last = a.grp; html += `<div class="lab-gh">${esc(LAB_GROUPS.find((g) => g[0] === a.grp)[1])}</div>`; }
-      const inP = LAB_P.filter((p) => p.n[a.id] || p.o[a.id]);
-      html += `<details class="lab-res bk"><summary><span class="lab-rt"><b>${esc(a.name)} <span class="lab-ab">${esc(a.ab)}</span></b><small>${esc(a.ref)}</small></span></summary><div class="lab-rb">
-        <div class="lab-pf"><b><span class="lab-chip h">${a.q ? '+' : '↑'}</span> ${a.q ? 'Pozitivan' : 'Povišen'}</b><p>${esc(a.hi)}</p></div>
-        ${a.lo && !(a.q && /nema kliničkog/.test(a.lo)) ? `<div class="lab-pf"><b><span class="lab-chip l">${a.q ? '−' : '↓'}</span> ${a.q ? 'Negativan' : 'Snižen'}</b><p>${esc(a.lo)}</p></div>` : ''}
-        ${inP.length ? `<div class="lab-pf"><b>Deo obrazaca</b><p>${inP.map((p) => `<button class="lab-link" data-lab="pat" data-id="${p.id}">${esc(p.name)}${p.n[a.id] ? ' ★' : ''}</button>`).join('')}</p></div>` : ''}
-      </div></details>`;
+      html += `<details class="lab-res bk"><summary><span class="lab-rt"><b>${esc(a.name)} <span class="lab-ab">${esc(a.ab)}</span></b><small>${esc(a.ref)}</small></span></summary><div class="lab-rb">${labAnaHtml(a)}</div></details>`;
     }
     return html || '<p class="meta" style="text-align:center;padding:20px">Nema rezultata</p>';
   }
@@ -256,6 +255,10 @@ function labMethod() {
     <h4>Kako alat radi</h4>
     <p>Svaki obrazac ima <b>ključne nalaze</b> (★, težina 2) i <b>prateće nalaze</b> (težina 1). Obrazac se prikazuje samo ako je prisutno najmanje dva ključna nalaza (ili jedini ključni) i nijedan ključni nije u suprotnosti. Redosled se određuje udelom prisutnih ključnih nalaza, a zatim zbirom težina (podudarni +, suprotni −).</p>
     <p>Traka uz obrazac pokazuje <b>stepen podudarnosti</b> – to je heuristika, a ne statistička verovatnoća bolesti. Ne uzima u obzir prevalenciju, kliničku sliku, stepen odstupanja, godine ni pol.</p>
+    ${typeof SYM_COND !== 'undefined' ? `<h4>Simptomi → stanja</h4>
+    <p>Svako stanje ima <b>ključne</b> (★) i <b>prateće</b> simptome. Stanje se prikazuje ako je prisutan bar jedan ključni simptom. Ocena = 60 % „uklapanje” (65 % udeo ključnih + 35 % prateći, do 3) + 40 % „objašnjenje” (koliki deo čekiranih simptoma stanje pokriva). Preporučene analize su zbir analiza za vodeća stanja (do 5, sa ocenom ≥ 60 % najboljeg), sortirane po tome koliko ih stanja traži. Hitni simptomi (⚠️) i hitna stanja uvek se ističu.</p>
+    <p>${SYMS.length} simptoma i ${SYM_COND.length} stanja; uz svako stanje navedena je smernica ili pregledni rad.</p>
+    <h4>Opšti izvori za simptome</h4><ol class="lab-ol">${SYM_SRC_GEN.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
     <h4>Sadržaj</h4>
     <p>${LAB_A.length} analiza i ${LAB_P.length} obrazaca. Dijagnostički kriterijumi i granične vrednosti preuzeti su iz važećih međunarodnih smernica (SZO, ESC, KDIGO, ADA, EASL, ACG, ATA/ETA, ISTH, IMWG, ERC i dr.) i preglednih radova; izvor je naveden uz svaki obrazac. Poslednji pregled: ${LAB_REF_DATE}.</p>
     <h4>Ograničenja</h4>
@@ -266,11 +269,21 @@ function labMethod() {
     <p class="meta">Ukupno ${new Set(Object.values(LAB_REF).flatMap((r) => r.src)).size} jedinstvenih referenci uz obrasce.</p></div>`;
 }
 
+// opis jedne analize (priručnik, simptomi)
+function labAnaHtml(a) {
+  const inP = LAB_P.filter((p) => p.n[a.id] || p.o[a.id]);
+  const inS = typeof SYM_COND !== 'undefined' ? SYM_COND.filter((c) => c.labs.includes(a.id)) : [];
+  return `<div class="lab-pf"><b><span class="lab-chip h">${a.q ? '+' : '↑'}</span> ${a.q ? 'Pozitivan' : 'Povišen'}</b><p>${esc(a.hi)}</p></div>
+    ${a.lo && !(a.q && /nema kliničkog/.test(a.lo)) ? `<div class="lab-pf"><b><span class="lab-chip l">${a.q ? '−' : '↓'}</span> ${a.q ? 'Negativan' : 'Snižen'}</b><p>${esc(a.lo)}</p></div>` : ''}
+    ${inP.length ? `<div class="lab-pf"><b>Deo obrazaca</b><p>${inP.map((p) => `<button class="lab-link" data-lab="pat" data-id="${p.id}">${esc(p.name)}${p.n[a.id] ? ' ★' : ''}</button>`).join('')}</p></div>` : ''}
+    ${inS.length ? `<div class="lab-pf"><b>Preporučuje se kod</b><p class="meta">${inS.map((c) => esc(c.name)).join(' · ')}</p></div>` : ''}`;
+}
+
 // ================================================================ ekran
+// u samostalnoj aplikaciji delove bira donja navigacija
 function renderLab() {
-  const L = LB(), tabs = { tum: '🔬 Tumačenje', uci: '🎓 Učenje', pri: '📖 Priručnik' };
-  $('#view').innerHTML = `<div class="seg">${Object.entries(tabs).map(([k, v]) => `<button class="${k === L.sub ? 'on' : ''}" data-lab="sub" data-v="${k}">${v}</button>`).join('')}</div>
-    ${({ tum: labTum, uci: labQuiz, pri: labBook })[L.sub] ? ({ tum: labTum, uci: labQuiz, pri: labBook })[L.sub]() : labTum()}`;
+  const L = LB(), f = { sim: typeof symTab !== 'undefined' ? symTab : null, tum: labTum, uci: labQuiz, pri: labBook }[L.sub];
+  $('#view').innerHTML = f ? f() : labTum();
 }
 function labTileHtml() {
   const L = LB(), Q = L.qz, cnt = Object.keys(L.m).length;

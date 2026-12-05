@@ -1,0 +1,17 @@
+{
+  "name": "asistent-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Asistent lab – tumačenje laboratorijskih analiza, simptomi, učenje",
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.3.1",
+    "@capacitor/app": "8.1.0",
+    "@capacitor/core": "8.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.1"
+  }
+}
