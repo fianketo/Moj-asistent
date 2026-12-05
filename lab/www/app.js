@@ -41,6 +41,8 @@ function render() {
   $('#today').textContent = `${DAYS[d.getDay()]} ${d.getDate()}. ${MONTHS[d.getMonth()]}`;
   $('#title').textContent = TITLES[L.sub];
   $$('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.sub === L.sub));
+  document.body.dataset.sub = L.sub;
+  document.documentElement.style.setProperty('--navh', $('#nav').offsetHeight + 'px');
   renderLab();
 }
 function setSub(s) { const L = LB(); L.sub = s; save(); render(); window.scrollTo(0, 0); }

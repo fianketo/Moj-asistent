@@ -38,12 +38,13 @@ function symList() {
   }
   return SYM_GROUPS.map(([g, name]) => `<div class="lab-gh">${esc(name)}</div><div class="sym-w">${SYMS.filter((s) => s[1] === g).map((s) => symChip(SYM_BY[s[0]], L.sy[s[0]])).join('')}</div>`).join('');
 }
+// plutajuće dugme iznad donje navigacije – vidi se dok se skroluje lista simptoma
 function symBar() {
   const L = LB(), sel = Object.keys(L.sy);
-  if (!sel.length) return '<div class="lab-bar empty">Čekiraj simptome koje pacijent ima</div>';
+  if (!sel.length) return '';
   const res = symMatch(sel, L.sx), top = res[0], red = sel.some((k) => SYM_BY[k].red) || res.slice(0, 3).some((r) => r.c.u === 2);
-  return `<button class="lab-bar ${red ? 'alarm' : ''}" data-sym="show"><span class="lab-cnt">${sel.length}</span>
-    <span class="lab-bt"><b>${top ? esc(top.c.name) : 'Nema podudaranja'}</b><small>${red ? '⚠️ ima hitnih znakova · ' : ''}${res.length} mogućih stanja</small></span><span class="lab-go">Moguća stanja ›</span></button>`;
+  return `<button class="sym-fab ${red ? 'alarm' : ''}" data-sym="show"><span class="lab-cnt">${sel.length}</span>
+    <span class="sym-ft"><b>Moguća stanja ›</b><small>${red ? '⚠️ ' : ''}${top ? esc(top.c.name) : 'nema podudaranja'}</small></span></button>`;
 }
 function symTab() {
   const L = LB(), cnt = Object.keys(L.sy).length;

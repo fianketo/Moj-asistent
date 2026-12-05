@@ -1018,3 +1018,12 @@ body.holo header h1 { background: linear-gradient(calc(100deg + var(--ha)), var(
 .sym-sh .lab-chip.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 .sym-sh .lab-chip.miss { background: transparent; border: 1px dashed var(--muted); }
 .sym-lc { font-size: 13px; padding: 5px 10px; color: var(--accent); }
+/* plutajuće dugme „Moguća stanja” */
+#symBar { position: fixed; right: 14px; bottom: calc(var(--navh, 84px) + 12px); z-index: 6; max-width: calc(100vw - 28px); }
+#symBar:empty { display: none; }
+.sym-fab { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 28px; background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 18px rgba(0,0,0,.28); cursor: pointer; animation: sheetIn .25s var(--ease); }
+.sym-fab.alarm { background: #b3261e; color: #fff; }
+.sym-fab .lab-cnt { background: rgba(255,255,255,.25); color: inherit; }
+.sym-ft { display: flex; flex-direction: column; min-width: 0; }
+.sym-ft b { font-size: 15px; } .sym-ft small { font-size: 12px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 56vw; }
+body[data-sub="sim"] #view { padding-bottom: 90px; }
