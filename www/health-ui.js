@@ -69,10 +69,10 @@ const DIET_CATS = { sve: 'Sve', zdravlje: '❤️ Zdravlje', mrsavljenje: '🪶 
 const TRAIN_CATS = { sve: 'Sve', kuca: '🏠 Kod kuće', teretana: '🏋️ Teretana', trcanje: '🏃 Trčanje', mobilnost: '🧘 Mobilnost' };
 
 function renderHealth() {
-  const tabs = { danas: 'Danas', recepti: 'Recepti', ishrana: 'Ishrana', treninzi: 'Treninzi' };
+  const tabs = { danas: 'Danas', recepti: 'Recepti', ishrana: 'Ishrana', treninzi: 'Treninzi', analize: 'Analize' };
   let html = `<div class="seg">${Object.entries(tabs).map(([k, v]) => `<button class="${k === hsub ? 'on' : ''}" data-h="sub" data-v="${k}">${v}</button>`).join('')}</div>`;
-  html += ({ danas: hToday, recepti: hRecipes, ishrana: hDiet, treninzi: hTrain })[hsub]();
-  html += `<p class="h-note">ℹ️ Opšti predlozi za zdrave odrasle osobe – nisu zamena za savet lekara ili nutricioniste. Kalorije su izračunate iz USDA baze na osnovu sastojaka (približno).</p>`;
+  html += ({ danas: hToday, recepti: hRecipes, ishrana: hDiet, treninzi: hTrain, analize: hAnalize })[hsub]();
+  if (hsub !== 'analize') html += `<p class="h-note">ℹ️ Opšti predlozi za zdrave odrasle osobe – nisu zamena za savet lekara ili nutricioniste. Kalorije su izračunate iz USDA baze na osnovu sastojaka (približno).</p>`;
   $('#view').innerHTML = html;
   if (hsub === 'recepti') {
     const q = $('#rSearch');
