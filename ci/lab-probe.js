@@ -17,7 +17,9 @@
   await ev('IZBOR', `(document.querySelector('[data-id="dij"]').click(), document.querySelector('[data-id="nadim"]').click(), document.querySelector('#symBar').innerText)`, (v) => /Celijakija/.test(v));
   await ev('TUMACENJE', `(setSub('tum'), document.querySelectorAll('#labList .lab-row').length)`, (v) => v > 400);
   await ev('KVIZ', `(setSub('uci'), !!document.querySelector('.qz-card'))`, (v) => v === true);
-  await ev('PRIRUCNIK', `(setSub('pri'), document.querySelectorAll('#labBook .bk-row').length)`, (v) => v > 50);
+  await ev('SEME', `(setSub('pri'), LB().pg='sch', render(), document.querySelectorAll('#labBook .bk-row').length)`, (v) => v >= 19);
+  await ev('SEMA', `(schOpen('hbvser'), document.querySelectorAll('#sheet svg').length)`, (v) => v > 0);
+  await ev('PRIRUCNIK', `(closeSheet(), LB().pg='obr', render(), document.querySelectorAll('#labBook .bk-row').length)`, (v) => v > 50);
   await ev('NAZAD', `(setSub('sim'), document.querySelector('#title').textContent)`, (v) => v === 'Simptomi');
   ws.close(); process.exit(fail ? 1 : 0);
 })();
