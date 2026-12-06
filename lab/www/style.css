@@ -1082,3 +1082,9 @@ body[data-sub="sim"] #view { padding-bottom: 90px; }
 .tb-r { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11.5px; white-space: nowrap; }
 .tb-r.n { background: #e6f4ea; color: #137333; } .tb-r.w { background: #fef7e0; color: #8a5a00; } .tb-r.h { background: #fce8e6; color: #b3261e; } .tb-r.x { background: #b3261e; color: #fff; }
 @media (prefers-color-scheme: dark) { .tb-r.n { background: #1e3a26; color: #9fd8a8; } .tb-r.w { background: #3d3018; color: #fdd663; } .tb-r.h { background: #4a2320; color: #ffb4ab; } .tb-r.x { background: #ffb4ab; color: #410002; } }
+/* skraćenice – dodir prikazuje puni naziv */
+abbr.ab { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 2px; text-decoration-color: var(--accent); cursor: help; -webkit-tap-highlight-color: transparent; border-radius: 4px; }
+abbr.ab:active { background: var(--accent-soft); }
+.ab-tip { position: fixed; z-index: 1000; padding: 10px 12px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 13.5px; line-height: 1.35; box-shadow: 0 6px 24px rgba(0,0,0,.25); pointer-events: none; }
+.ab-tip[hidden] { display: none; }
+.ab-tip b { font-weight: 750; }
