@@ -13,7 +13,9 @@ function schNode(n) {
 }
 // ---------------- tabela (strelice i +/− se boje)
 function schCell(v) {
-  const t = String(v), m = t.match(/^(↑↑|↑|↓|N|\+|−)(?=$|[\s/(])/);
+  const t = String(v), rk = { nizak: 'n', umeren: 'w', visok: 'h', 'vrlo visok': 'x' }[t];
+  if (rk) return `<span class="tb-r ${rk}">${esc(t)}</span>`;
+  const m = t.match(/^(↑↑|↑|↓|N|\+|−)(?=$|[\s/(])/);
   if (!m) return esc(t);
   const cls = { '↑↑': 'h', '↑': 'h', '↓': 'l', N: 'n', '+': 'h', '−': 'n' }[m[1]];
   return `<span class="tb-v ${cls}">${esc(t)}</span>`;
@@ -88,9 +90,11 @@ function schAxis(b) {
     s += `<rect class="ax-b" x="${x0}" y="${y}" width="${bw}" height="${bh}" rx="12"/><text class="ax-o" x="${x0 + 12}" y="${y + 18}">${esc(org)}</text><text class="ax-h" x="${x0 + 12}" y="${y + 35}">${esc(hor)}</text>`;
     if (i < n - 1) s += `<line class="ax-ar" x1="${x0 + bw / 2}" x2="${x0 + bw / 2}" y1="${y + bh + 2}" y2="${y + bh + gap - 4}" marker-end="url(#axA)"/><text class="ax-p" x="${x0 + bw / 2 + 8}" y="${y + bh + gap / 2 + 4}">+</text>`;
   });
-  const yb = 4 + (n - 2) * (bh + gap) + bh / 2, xr = x0 + bw;
-  s += `<path class="ax-fb" d="M${xr},${yb} H${xr + 40} V${4 + bh / 2} H${xr + 6}" marker-end="url(#axF)"/><path class="ax-fb" d="M${xr + 40},${4 + bh + gap + bh / 2} H${xr + 6}" marker-end="url(#axF)"/>
-    <text class="ax-m" x="${xr + 46}" y="${(4 + yb) / 2 + 10}">−</text>`;
+  // povratna sprega: od nivoa fbFrom (podrazumevano pretposlednji) ka nivoima fbTo (podrazumevano prva dva)
+  const yc = (i) => 4 + i * (bh + gap) + bh / 2, xr = x0 + bw, from = b.fbFrom ?? n - 2, to = b.fbTo || [0, 1], top = Math.min(...to);
+  s += `<path class="ax-fb" d="M${xr},${yc(from)} H${xr + 40} V${yc(top)} H${xr + 6}" marker-end="url(#axF)"/>`;
+  to.filter((i) => i !== top).forEach((i) => { s += `<path class="ax-fb" d="M${xr + 40},${yc(i)} H${xr + 6}" marker-end="url(#axF)"/>`; });
+  s += `<text class="ax-m" x="${xr + 46}" y="${(yc(top) + yc(from)) / 2 + 4}">−</text>`;
   return `<figure class="ch"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Osovina sa negativnom povratnom spregom">
     <defs><marker id="axA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ax-mk"/></marker>
     <marker id="axF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ax-mkf"/></marker></defs>${s}</svg>

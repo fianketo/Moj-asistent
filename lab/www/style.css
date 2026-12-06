@@ -1078,3 +1078,7 @@ body[data-sub="sim"] #view { padding-bottom: 90px; }
 .cs-zl { fill: var(--muted); font: 800 10.5px var(--f); letter-spacing: .04em; }
 .cs-b { fill: var(--card2); stroke: var(--line); } .cs-b.k { fill: var(--accent-soft); }
 .cs-t { fill: var(--text); font: 600 11.5px var(--f); }
+
+.tb-r { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11.5px; white-space: nowrap; }
+.tb-r.n { background: #e6f4ea; color: #137333; } .tb-r.w { background: #fef7e0; color: #8a5a00; } .tb-r.h { background: #fce8e6; color: #b3261e; } .tb-r.x { background: #b3261e; color: #fff; }
+@media (prefers-color-scheme: dark) { .tb-r.n { background: #1e3a26; color: #9fd8a8; } .tb-r.w { background: #3d3018; color: #fdd663; } .tb-r.h { background: #4a2320; color: #ffb4ab; } .tb-r.x { background: #ffb4ab; color: #410002; } }
