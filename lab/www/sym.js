@@ -71,6 +71,7 @@ function symSheetClick(e) {
   if (a === 'ana') return symAna(b.dataset.id);
   if (a === 'pat') { closeSheet(); return labPattern(b.dataset.id); }
   if (a === 'cond') return symCond(b.dataset.id);
+  if (a === 'sch') return schOpen(b.dataset.id);
   if (a === 'totum') {
     L.pick = symLabs(symMatch(Object.keys(L.sy), L.sx)).map((x) => x.id); L.g = 'pick'; L.q = ''; L.sub = 'tum';
     save(false); closeSheet(); render(); window.scrollTo(0, 0);

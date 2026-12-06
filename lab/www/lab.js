@@ -2,7 +2,7 @@
  * i Priručnik (obrasci, analize, kriterijumi iz smernica i literatura).
  * Edukativno sredstvo za stručno usavršavanje – ne zamenjuje kliničku procenu. */
 'use strict';
-const LAB_DEF = () => ({ m: {}, g: 'sve', q: '', sub: 'sim', pick: [], sy: {}, sx: '', syq: '', pg: 'obr', pq: '', qa: 'sve', qz: { ok: 0, n: 0, st: 0, best: 0, w: {}, seen: {} }, qc: null });
+const LAB_DEF = () => ({ m: {}, g: 'sve', q: '', sub: 'sim', pick: [], sy: {}, sx: '', syq: '', pg: 'sch', pq: '', qa: 'sve', qz: { ok: 0, n: 0, st: 0, best: 0, w: {}, seen: {} }, qc: null });
 // isti objekat uvek (dopunjavaju se samo nedostajuća polja), da izmene ne bi otišle na kopiju
 const LB = () => { const L = S.lab || (S.lab = {}), d = LAB_DEF(); for (const k in d) if (L[k] === undefined) L[k] = d[k]; return L; };
 if (typeof LAB_GROUP_ORDER !== 'undefined') LAB_A.sort((a, b) => LAB_GROUP_ORDER.indexOf(a[1]) - LAB_GROUP_ORDER.indexOf(b[1]));
@@ -63,7 +63,8 @@ function labDetailHtml(p, opt = {}) {
   return `${opt.key === false ? '' : labKeyHtml(p)}
     ${labRefHtml(p.id, opt.srcOpen)}
     <div class="lab-pf"><b>🧬 Patofiziologija</b><p>${esc(p.pf)}</p></div>
-    <div class="lab-pf"><b>➡️ Dalja dijagnostika</b><p>${esc(p.next)}</p></div>`;
+    <div class="lab-pf"><b>➡️ Dalja dijagnostika</b><p>${esc(p.next)}</p></div>
+    ${typeof SCH !== 'undefined' ? schLinks(schForPat(p.id)) : ''}`;
 }
 
 // ================================================================ TUMAČENJE
@@ -107,6 +108,7 @@ function labSheetOpen(html) {
     $('#sheet').querySelector('.lab-sh').addEventListener('click', (e) => {
       const b = e.target.closest('[data-lab]'); if (!b) return;
       if (b.dataset.lab === 'close') return closeSheet();
+      if (b.dataset.lab === 'sch') return schOpen(b.dataset.id);
       if (b.dataset.lab === 'try') { const p = LAB_PBY[b.dataset.id], L = LB(); L.m = {}; for (const [k, v] of Object.entries(p.n)) L.m[k] = Array.isArray(v) ? v.find((x) => x !== 'n') || v[0] : v; L.sub = 'tum'; L.g = 'oznaceno'; save(false); closeSheet(); render(); window.scrollTo(0, 0); }
     });
   });
@@ -216,14 +218,15 @@ function labQuiz() {
 // ================================================================ PRIRUČNIK
 function labBook() {
   const L = LB(), q = fold(L.pq || '').trim();
-  let html = `<div class="chips lab-chips">${[['obr', 'Laboratorijski obrasci'], ['sta', 'Stanja po simptomima'], ['ana', 'Analize'], ['izv', 'Metodologija i izvori']].map(([k, v]) => `<button class="chip ${L.pg === k ? 'on' : ''}" data-lab="pg" data-v="${k}">${v}</button>`).join('')}</div>`;
-  if (L.pg !== 'izv') html += `<input class="input" id="labPQ" placeholder="🔍 Traži ${L.pg === 'ana' ? 'analizu' : 'bolest ili stanje'}" value="${esc(L.pq || '')}" autocomplete="off">`;
+  let html = `<div class="chips lab-chips">${[['sch', '📊 Šeme'], ['obr', 'Laboratorijski obrasci'], ['sta', 'Stanja po simptomima'], ['ana', 'Analize'], ['izv', 'Metodologija i izvori']].map(([k, v]) => `<button class="chip ${L.pg === k ? 'on' : ''}" data-lab="pg" data-v="${k}">${v}</button>`).join('')}</div>`;
+  if (L.pg !== 'izv') html += `<input class="input" id="labPQ" placeholder="🔍 Traži ${L.pg === 'ana' ? 'analizu' : L.pg === 'sch' ? 'šemu ili analizu' : 'bolest ili stanje'}" value="${esc(L.pq || '')}" autocomplete="off">`;
   html += `<div id="labBook">${labBookList()}</div>`;
   return html;
 }
 function labBookList() {
   const L = LB(), q = fold(L.pq || '').trim();
   if (L.pg === 'izv') return labMethod();
+  if (L.pg === 'sch' && typeof SCH !== 'undefined') return schList(q);
   if (L.pg === 'sta' && typeof SYM_COND !== 'undefined') {
     const list = SYM_COND.filter((c) => !q || fold(c.name + ' ' + c.area + ' ' + c.d).includes(q)), areas = [...new Set(list.map((c) => c.area))].sort();
     return areas.map((ar) => `<div class="lab-gh">${esc(ar)}</div>` + list.filter((c) => c.area === ar).map((c) => `<button class="bk-row" data-sym="cond" data-id="${c.id}"><span><b>${esc(c.name)}${c.u === 2 ? ' ⚠️' : ''}</b><small>${c.k.map((x) => esc(SYM_BY[x].name)).join(' · ')}</small></span><em>›</em></button>`).join('')).join('') || '<p class="meta" style="text-align:center;padding:20px">Nema rezultata</p>';
@@ -276,6 +279,7 @@ function labAnaHtml(a) {
   return `<div class="lab-pf"><b><span class="lab-chip h">${a.q ? '+' : '↑'}</span> ${a.q ? 'Pozitivan' : 'Povišen'}</b><p>${esc(a.hi)}</p></div>
     ${a.lo && !(a.q && /nema kliničkog/.test(a.lo)) ? `<div class="lab-pf"><b><span class="lab-chip l">${a.q ? '−' : '↓'}</span> ${a.q ? 'Negativan' : 'Snižen'}</b><p>${esc(a.lo)}</p></div>` : ''}
     ${inP.length ? `<div class="lab-pf"><b>Deo obrazaca</b><p>${inP.map((p) => `<button class="lab-link" data-lab="pat" data-id="${p.id}">${esc(p.name)}${p.n[a.id] ? ' ★' : ''}</button>`).join('')}</p></div>` : ''}
+    ${typeof SCH !== 'undefined' ? schLinks(schFor(a.id)) : ''}
     ${inS.length ? `<div class="lab-pf"><b>Preporučuje se kod</b><p class="meta">${inS.map((c) => esc(c.name)).join(' · ')}</p></div>` : ''}`;
 }
 
@@ -322,6 +326,7 @@ document.addEventListener('click', (e) => {
   if (a === 'qreset') { if (!confirm('Poništiti statistiku kviza?')) return; L.qz = { ok: 0, n: 0, st: 0, best: 0, w: {}, seen: {} }; save(false); return render(); }
   if (a === 'pg') { L.pg = b.dataset.v; L.pq = ''; save(false); return render(); }
   if (a === 'pat') return labPattern(b.dataset.id);
+  if (a === 'sch') return schOpen(b.dataset.id);
 });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'labQ') { LB().q = e.target.value; $('#labList').innerHTML = labList(); }
