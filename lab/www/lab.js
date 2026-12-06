@@ -286,8 +286,9 @@ function labAnaHtml(a) {
 // ================================================================ ekran
 // u samostalnoj aplikaciji delove bira donja navigacija
 function renderLab() {
-  const L = LB(), f = { sim: typeof symTab !== 'undefined' ? symTab : null, tum: labTum, uci: labQuiz, pri: labBook }[L.sub];
+  const L = LB(), T = typeof tumView !== 'undefined', f = { sim: typeof symTab !== 'undefined' ? symTab : null, tum: T ? tumView : labTum, uci: T ? uciView : labQuiz, pri: labBook }[L.sub];
   $('#view').innerHTML = f ? f() : labTum();
+  if (typeof afterRender !== 'undefined') afterRender();
 }
 function labTileHtml() {
   const L = LB(), Q = L.qz, cnt = Object.keys(L.m).length;
