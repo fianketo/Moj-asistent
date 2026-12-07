@@ -1133,3 +1133,23 @@ abbr.ab:active { background: var(--accent-soft); }
 .sq-path .sq-x { background: var(--accent-soft); color: var(--on-soft); font-weight: 800; min-width: 60px; }
 .sq-ch { margin-top: 10px; overflow-x: auto; }
 .epf-g.one { grid-template-columns: 1fr; }
+
+/* ---------------- urin: mikroskopski atlas, boje, skale */
+.um-tt { font-weight: 800; font-size: 13px; margin: 14px 2px 6px; color: var(--muted); letter-spacing: .02em; }
+.um-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 6px 0 12px; }
+.um-it { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px; border-top: 4px solid var(--line); }
+.um-it.n { border-top-color: #34a853; } .um-it.w { border-top-color: #f29900; } .um-it.h { border-top-color: #d93025; }
+.um-svg { display: block; width: 100%; max-width: 150px; height: auto; margin: 0 auto 6px; }
+.um-svg.big { max-width: 230px; }
+.um-it figcaption b { display: block; font-size: 13.5px; line-height: 1.25; }
+.um-it figcaption small { display: block; font-size: 12px; color: var(--muted); line-height: 1.35; margin-top: 3px; }
+.um-ph { display: inline-block; font-size: 11px; font-weight: 700; background: var(--card2); border-radius: 999px; padding: 1px 7px; margin-top: 3px; }
+.us-g { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 12px; }
+.us-it { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; }
+.us-it b { display: block; font-size: 14px; } .us-it small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.us-tube { flex: none; display: block; width: 26px; height: 54px; border: 2px solid #9aa0a6; border-top: 0; border-radius: 0 0 13px 13px; background: linear-gradient(to bottom, rgba(255,255,255,.15) 22%, var(--uc) 22%); box-shadow: inset -5px 0 0 rgba(255,255,255,.25); }
+.us-tube.big { width: 40px; height: 90px; border-radius: 0 0 20px 20px; }
+.us-gl { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
+.us-lb { fill: var(--text); font-size: 10.5px; font-family: var(--f); }
+.us-b { opacity: .85; } .us-b.n { fill: #34a853; } .us-b.w { fill: #f29900; } .us-b.h { fill: #d93025; } .us-b.i { fill: #1a73e8; } .us-b.k { fill: #9aa0a6; }
+.sq-mx { margin: 4px 0 8px; } .sq-sw { display: flex; gap: 14px; align-items: center; margin: 4px 0 10px; } .sq-sw p { margin: 0; font-size: 14px; line-height: 1.4; }

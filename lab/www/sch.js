@@ -122,7 +122,7 @@ function schCascade() {
 // ---------------- prikaz šeme
 function schHtml(sc) {
   return `<h3>${sc.icon} ${esc(sc.name)}</h3><p class="meta" style="margin:-4px 0 8px">${esc(sc.area)}</p>
-    ${sc.blocks.map((b, i) => ({ tree: () => `<div class="tr">${schNode(b.root)}</div>`, table: () => schTable(b), chart: () => schChart(b, i), epf: () => schEpf(b), axis: () => schAxis(b), cascade: () => schCascade(), note: () => `<div class="lab-note">💡 ${esc(b.t)}</div>` })[b.type]()).join('')}
+    ${sc.blocks.map((b, i) => ({ tree: () => `<div class="tr">${schNode(b.root)}</div>`, table: () => schTable(b), chart: () => schChart(b, i), epf: () => schEpf(b), axis: () => schAxis(b), cascade: () => schCascade(), micro: () => schMicro(b), swatch: () => schSwatch(b), scale: () => schScale(b), note: () => `<div class="lab-note">💡 ${esc(b.t)}</div>` })[b.type]()).join('')}
     ${(sc.pat || []).filter((p) => LAB_PBY[p]).length ? `<div class="lab-pf"><b>📖 Povezani obrasci</b><p>${sc.pat.filter((p) => LAB_PBY[p]).map((p) => `<button class="lab-link" data-lab="pat" data-id="${p}">${esc(LAB_PBY[p].name)}</button>`).join('')}</p></div>` : ''}
     <details class="lab-src"><summary>📚 Literatura (${sc.src.length})</summary><ol>${sc.src.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></details>`;
 }
@@ -151,6 +151,6 @@ function schOpen(id, back) {
 function schList(q) {
   const list = SCH.filter((s) => !q || fold(s.name + ' ' + s.area + ' ' + s.rel.map((id) => LAB_BY[id] ? LAB_BY[id].name + ' ' + LAB_BY[id].ab : '').join(' ')).includes(q));
   const areas = [...new Set(list.map((s) => s.area))];
-  const kind = (s) => [...new Set(s.blocks.map((b) => ({ tree: 'stablo', table: 'tabela', chart: 'grafikon', epf: 'krive', axis: 'osovina', cascade: 'kaskada' })[b.type]).filter(Boolean))].join(' · ');
+  const kind = (s) => [...new Set(s.blocks.map((b) => ({ tree: 'stablo', table: 'tabela', chart: 'grafikon', epf: 'krive', axis: 'osovina', cascade: 'kaskada', micro: 'mikroskop', swatch: 'boje', scale: 'skala' })[b.type]).filter(Boolean))].join(' · ');
   return areas.map((ar) => `<div class="lab-gh">${esc(ar)}</div>` + list.filter((s) => s.area === ar).map((s) => `<button class="bk-row sch-row" data-lab="sch" data-id="${s.id}"><i class="sch-ic">${s.icon}</i><span><b>${esc(s.name)}</b><small>${kind(s)}</small></span><em>›</em></button>`).join('')).join('') || '<p class="meta" style="text-align:center;padding:20px">Nema rezultata</p>';
 }

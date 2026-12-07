@@ -273,6 +273,8 @@ function sqBank() {
       for (const dir of ['first', 'last']) { const sorted = pk.map((x, i) => [x, i]).sort((a, c) => (dir === 'first' ? a[0] - c[0] : c[0] - a[0])); if (Math.abs(sorted[0][0] - sorted[1][0]) >= b.xmax * 0.06) B.push({ key: `${sc.id}:c${bi}:${dir}`, kind: 'peak', sc, b, bi, dir, ans: sorted[0][1] }); }
     }
     if (b.type === 'epf') b.pats.forEach((p, pi) => B.push({ key: `${sc.id}:e${bi}:${pi}`, kind: 'epf', sc, b, pi }));
+    if (b.type === 'micro') b.items.forEach((it, i) => B.push({ key: `${sc.id}:m${bi}:${it.k}`, kind: 'micro', sc, it, pool: sc.blocks.filter((x) => x.type === 'micro').flatMap((x) => x.items) }));
+    if (b.type === 'swatch') b.items.forEach((it, i) => B.push({ key: `${sc.id}:s${bi}:${i}`, kind: 'swatch', sc, it, pool: b.items }));
   });
   return (sqBank.b = B);
 }
@@ -281,6 +283,7 @@ function sqMake(q) {
   if (q.kind === 'tab') { const right = String(q.b.rows[q.ri][q.ac]), cl = (r) => q.b.cols.map((c, j) => (j === q.ac ? '' : r[j])).join('|'); const others = shuffle(q.b.rows.filter((r, i) => i !== q.ri && cl(r) !== cl(q.b.rows[q.ri])).map((r) => String(r[q.ac]))).slice(0, 3); return { right, opts: shuffle([right, ...others]) }; }
   if (q.kind === 'tree') { const right = q.n.t, s = shuffle(q.sib.filter((t) => t !== right)), rest = shuffle(q.pool.filter((t) => !s.includes(t) && t !== right)); const o = [...new Set([...s, ...rest])].slice(0, 3); return { right, opts: shuffle([right, ...o]) }; }
   if (q.kind === 'peak') { const right = q.b.series[q.ans].n, o = shuffle(q.b.series.filter((_, i) => i !== q.ans).map((s) => s.n)).slice(0, 3); return { right, opts: shuffle([right, ...o]) }; }
+  if (q.kind === 'micro' || q.kind === 'swatch') { const right = q.it.n, o = shuffle(q.pool.filter((x) => x !== q.it).map((x) => x.n)).slice(0, 3); return { right, opts: shuffle([right, ...o]) }; }
   const right = q.b.pats[q.pi].n, o = shuffle(q.b.pats.filter((_, i) => i !== q.pi).map((p) => p.n)).slice(0, 3); return { right, opts: shuffle([right, ...o]) };
 }
 function sqNew() {
@@ -298,6 +301,8 @@ function sqQuestionHtml(q) {
   if (q.kind === 'tab') return `<div class="qz-q">📊 ${esc(q.sc.name)}</div><div class="qz-find">${q.b.cols.map((c, j) => (j === q.ac ? '' : `<div class="qz-f"><span>${esc(c || '•')}</span><b>${typeof schCell === 'function' ? schCell(q.b.rows[q.ri][j]) : esc(q.b.rows[q.ri][j])}</b></div>`)).join('')}</div><div class="qz-q">${esc(q.b.cols[q.ac] || 'Šta je')} – koji odgovor odgovara?</div>`;
   if (q.kind === 'tree') return `<div class="qz-q">🌳 ${esc(q.sc.name)}</div><div class="sq-path"><span>${esc(q.par.t)}</span><i>↓</i><span class="sq-e">${esc(q.n.e)}</span><i>↓</i><span class="sq-x">?</span></div><div class="qz-q">Šta sledi u šemi?</div>`;
   if (q.kind === 'peak') return `<div class="qz-q">📈 ${esc(q.sc.name)}</div><p class="meta">${esc(q.b.title || '')}</p><div class="qz-q">Koji marker ${q.dir === 'first' ? '<b>najranije</b>' : '<b>najkasnije</b>'} dostiže svoj maksimum?</div>`;
+  if (q.kind === 'micro') return `<div class="qz-q">🔬 ${esc(q.sc.name)}</div><div class="sq-mx">${umxSvg(q.it.k, true)}</div><div class="qz-q">Šta se vidi u vidnom polju?</div>`;
+  if (q.kind === 'swatch') return `<div class="qz-q">🎨 Boja urina</div><div class="sq-sw"><i class="us-tube big" style="--uc:${q.it.col}"></i><p>${esc(q.it.d)}</p></div><div class="qz-q">Kako se opisuje ovakav urin?</div>`;
   return `<div class="qz-q">🧪 Elektroforeza proteina seruma</div>${schEpf({ pats: [Object.assign({}, q.b.pats[q.pi], { n: '?', d: '' })] }).replace('epf-g', 'epf-g one')}<div class="qz-q">Koji je ovo obrazac?</div>`;
 }
 function sqTab() {
@@ -314,6 +319,7 @@ function sqTab() {
     h += `<div class="qz-res ${ok ? 'ok' : 'bad'}"><b>${ok ? '✅ Tačno!' : '❌ Netačno'}</b> ${ok ? '' : `Tačno je: <b>${esc(c.right)}</b>`}</div>`;
     if (q.kind === 'tree' && q.n.d) h += `<div class="kc-why">💡 ${esc(q.n.d)}</div>`;
     if (q.kind === 'peak') h += `<div class="sq-ch">${schChart(q.b, q.bi)}</div>`;
+    if (q.kind === 'micro') h += `<div class="kc-why">💡 ${q.it.ph ? `<b>pH ${esc(q.it.ph)}</b> · ` : ''}${esc(q.it.d)}</div>`;
     if (q.kind === 'epf' && q.b.pats[q.pi].d) h += `<div class="kc-why">💡 ${esc(q.b.pats[q.pi].d)}</div>`;
     h += schLinks([q.sc]) + `<button class="btn primary qz-next" data-x="sqnext">Sledeće pitanje ›</button>`;
   }
