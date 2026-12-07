@@ -301,7 +301,7 @@ function sqQuestionHtml(q) {
   if (q.kind === 'tab') return `<div class="qz-q">📊 ${esc(q.sc.name)}</div><div class="qz-find">${q.b.cols.map((c, j) => (j === q.ac ? '' : `<div class="qz-f"><span>${esc(c || '•')}</span><b>${typeof schCell === 'function' ? schCell(q.b.rows[q.ri][j]) : esc(q.b.rows[q.ri][j])}</b></div>`)).join('')}</div><div class="qz-q">${esc(q.b.cols[q.ac] || 'Šta je')} – koji odgovor odgovara?</div>`;
   if (q.kind === 'tree') return `<div class="qz-q">🌳 ${esc(q.sc.name)}</div><div class="sq-path"><span>${esc(q.par.t)}</span><i>↓</i><span class="sq-e">${esc(q.n.e)}</span><i>↓</i><span class="sq-x">?</span></div><div class="qz-q">Šta sledi u šemi?</div>`;
   if (q.kind === 'peak') return `<div class="qz-q">📈 ${esc(q.sc.name)}</div><p class="meta">${esc(q.b.title || '')}</p><div class="qz-q">Koji marker ${q.dir === 'first' ? '<b>najranije</b>' : '<b>najkasnije</b>'} dostiže svoj maksimum?</div>`;
-  if (q.kind === 'micro') return `<div class="qz-q">🔬 ${esc(q.sc.name)}</div><div class="sq-mx">${umxSvg(q.it.k, true)}</div><div class="qz-q">Šta se vidi u vidnom polju?</div>`;
+  if (q.kind === 'micro') return `<div class="qz-q">🔬 ${esc(q.sc.name)}</div><div class="sq-mx">${typeof UFOTO !== 'undefined' && UFOTO[q.it.k] ? `<img class="sq-img" src="${UFOTO[q.it.k].f}" alt="">` : umxSvg(q.it.k, true)}</div><div class="qz-q">Šta se vidi u vidnom polju?</div>`;
   if (q.kind === 'swatch') return `<div class="qz-q">🎨 Boja urina</div><div class="sq-sw"><i class="us-tube big" style="--uc:${q.it.col}"></i><p>${esc(q.it.d)}</p></div><div class="qz-q">Kako se opisuje ovakav urin?</div>`;
   return `<div class="qz-q">🧪 Elektroforeza proteina seruma</div>${schEpf({ pats: [Object.assign({}, q.b.pats[q.pi], { n: '?', d: '' })] }).replace('epf-g', 'epf-g one')}<div class="qz-q">Koji je ovo obrazac?</div>`;
 }
@@ -319,6 +319,7 @@ function sqTab() {
     h += `<div class="qz-res ${ok ? 'ok' : 'bad'}"><b>${ok ? '✅ Tačno!' : '❌ Netačno'}</b> ${ok ? '' : `Tačno je: <b>${esc(c.right)}</b>`}</div>`;
     if (q.kind === 'tree' && q.n.d) h += `<div class="kc-why">💡 ${esc(q.n.d)}</div>`;
     if (q.kind === 'peak') h += `<div class="sq-ch">${schChart(q.b, q.bi)}</div>`;
+    if (q.kind === 'micro' && typeof UFOTO !== 'undefined' && UFOTO[q.it.k]) h += `<div class="sq-mx">${umxSvg(q.it.k)}<small class="meta">Šema · 📷 ${esc(UFOTO[q.it.k].a)}, ${esc(UFOTO[q.it.k].l)}</small></div>`;
     if (q.kind === 'micro') h += `<div class="kc-why">💡 ${q.it.ph ? `<b>pH ${esc(q.it.ph)}</b> · ` : ''}${esc(q.it.d)}</div>`;
     if (q.kind === 'epf' && q.b.pats[q.pi].d) h += `<div class="kc-why">💡 ${esc(q.b.pats[q.pi].d)}</div>`;
     h += schLinks([q.sc]) + `<button class="btn primary qz-next" data-x="sqnext">Sledeće pitanje ›</button>`;

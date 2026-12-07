@@ -75,8 +75,29 @@ function umxSvg(k, big) {
     <circle cx="50" cy="50" r="48" fill="#eceee7" stroke="#c9ccc4" stroke-width="2"/><g clip-path="url(#${id})">${UMX[k] || ''}</g></svg>`;
 }
 // blok „micro”: galerija vidnih polja
+const UPH = () => (typeof UFOTO !== 'undefined' ? UFOTO : {});
+function umxPic(k) {
+  const f = UPH()[k];
+  if (!f) return umxSvg(k);
+  return `<button class="um-pic" data-umz="${k}" aria-label="Uvećaj fotografiju"><img src="${f.f}" alt="" loading="lazy" decoding="async"><i class="um-ins">${umxSvg(k)}</i><em>🔍</em></button>`;
+}
+function umxCredits(items) {
+  const L = items.map((it) => [it, UPH()[it.k]]).filter((x) => x[1]);
+  return L.length ? `<details class="lab-src"><summary>📷 Fotografije – autori i licence (${L.length})</summary><ol>${L.map(([it, f]) => `<li><b>${esc(it.n)}</b>: ${esc(f.a)}, ${esc(f.l)} – Wikimedia Commons (${esc(f.t)})</li>`).join('')}</ol></details>` : '';
+}
+// uvećan prikaz fotografije (preko svega, zatvara se dodirom)
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-umz]'); const z = document.getElementById('umz');
+  if (z && e.target.closest('#umz')) { e.stopPropagation(); z.remove(); return; }
+  if (!b) return; e.stopPropagation(); e.preventDefault();
+  const k = b.dataset.umz, f = UPH()[k]; if (!f) return;
+  const it = SCH.flatMap((s) => s.blocks).filter((x) => x.type === 'micro').flatMap((x) => x.items).find((x) => x.k === k) || {};
+  const d = document.createElement('div'); d.id = 'umz';
+  d.innerHTML = `<figure><img src="${f.f}" alt=""><figcaption><b>${esc(it.n || '')}</b><span class="umz-row">${umxSvg(k)}<small>Šema: tipičan izgled</small></span><small>📷 ${esc(f.a)} · ${esc(f.l)} · Wikimedia Commons</small><small class="umz-x">Dodirni bilo gde da zatvoriš</small></figcaption></figure>`;
+  document.body.appendChild(d);
+}, true);
 function schMicro(b) {
-  return `${b.title ? `<div class="um-tt">${esc(b.title)}</div>` : ''}<div class="um-g">${b.items.map((it) => `<figure class="um-it ${it.c || ''}">${umxSvg(it.k)}<figcaption><b>${esc(it.n)}</b>${it.ph ? `<span class="um-ph">pH ${esc(it.ph)}</span>` : ''}<small>${esc(it.d)}</small></figcaption></figure>`).join('')}</div>`;
+  return `${b.title ? `<div class="um-tt">${esc(b.title)}</div>` : ''}<div class="um-g">${b.items.map((it) => `<figure class="um-it ${it.c || ''}">${umxPic(it.k)}<figcaption><b>${esc(it.n)}</b>${it.ph ? `<span class="um-ph">pH ${esc(it.ph)}</span>` : ''}<small>${esc(it.d)}</small></figcaption></figure>`).join('')}</div>${umxCredits(b.items)}`;
 }
 // blok „swatch”: boje urina u epruvetama
 function schSwatch(b) {
