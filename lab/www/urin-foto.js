@@ -168,5 +168,47 @@ const UFOTO = {
   "l": "CC0",
   "t": "Cytology of normal urothelial cells, Pap stain.jpg",
   "u": "https://commons.wikimedia.org/wiki/File:Cytology_of_normal_urothelial_cells,_Pap_stain.jpg"
+ },
+ "dismorf": {
+  "f": "img/urin/dismorf.jpg",
+  "a": "Bert Grijsen (Atlas, Microscopic Urine Examination, 2026)",
+  "l": "CC BY-SA 4.0",
+  "t": "Atlas, Microscopic Urine Examination, 2026 Bert Grijsen.pdf",
+  "u": "https://commons.wikimedia.org/wiki/File:Atlas,_Microscopic_Urine_Examination,_2026_Bert_Grijsen.pdf"
+ },
+ "plocast": {
+  "f": "img/urin/plocast.jpg",
+  "a": "Bert Grijsen (Atlas, Microscopic Urine Examination, 2026)",
+  "l": "CC BY-SA 4.0",
+  "t": "Atlas, Microscopic Urine Examination, 2026 Bert Grijsen.pdf",
+  "u": "https://commons.wikimedia.org/wiki/File:Atlas,_Microscopic_Urine_Examination,_2026_Bert_Grijsen.pdf"
+ },
+ "tubul": {
+  "f": "img/urin/tubul.jpg",
+  "a": "Bert Grijsen (Atlas, Microscopic Urine Examination, 2026)",
+  "l": "CC BY-SA 4.0",
+  "t": "Atlas, Microscopic Urine Examination, 2026 Bert Grijsen.pdf",
+  "u": "https://commons.wikimedia.org/wiki/File:Atlas,_Microscopic_Urine_Examination,_2026_Bert_Grijsen.pdf"
+ },
+ "vostan": {
+  "f": "img/urin/vostan.jpg",
+  "a": "Bert Grijsen (Atlas, Microscopic Urine Examination, 2026)",
+  "l": "CC BY-SA 4.0",
+  "t": "Atlas, Microscopic Urine Examination, 2026 Bert Grijsen.pdf",
+  "u": "https://commons.wikimedia.org/wiki/File:Atlas,_Microscopic_Urine_Examination,_2026_Bert_Grijsen.pdf"
+ },
+ "sluz": {
+  "f": "img/urin/sluz.jpg",
+  "a": "Bert Grijsen (Atlas, Microscopic Urine Examination, 2026)",
+  "l": "CC BY-SA 4.0",
+  "t": "Atlas, Microscopic Urine Examination, 2026 Bert Grijsen.pdf",
+  "u": "https://commons.wikimedia.org/wiki/File:Atlas,_Microscopic_Urine_Examination,_2026_Bert_Grijsen.pdf"
+ },
+ "cafosf": {
+  "f": "img/urin/cafosf.jpg",
+  "a": "Bert Grijsen (Atlas, Microscopic Urine Examination, 2026)",
+  "l": "CC BY-SA 4.0",
+  "t": "Atlas, Microscopic Urine Examination, 2026 Bert Grijsen.pdf",
+  "u": "https://commons.wikimedia.org/wiki/File:Atlas,_Microscopic_Urine_Examination,_2026_Bert_Grijsen.pdf"
  }
 };
