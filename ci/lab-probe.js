@@ -12,6 +12,8 @@
       console.log(good ? 'OK  ' : 'FAIL', label, r.exceptionDetails ? JSON.stringify(r.exceptionDetails.exception?.description || r.exceptionDetails.text) : JSON.stringify(v)); res(); });
     ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: `(async () => { try { return await (${expr}); } catch (e) { return 'ERR: ' + e.message; } })()`, awaitPromise: true, returnByValue: true } }));
   });
+  // sačekaj da se učitaju svi skriptovi i da se ekran iscrta (do 30 s)
+  await ev('UCITANO', `new Promise((r) => { const t0 = Date.now(); const k = () => (typeof LB === 'function' && typeof uciView === 'function' && document.readyState === 'complete' && document.querySelector('#view') && document.querySelector('#view').children.length) || Date.now() - t0 > 30000 ? r(Date.now() - t0) : setTimeout(k, 250); k(); })`, (v) => v < 30000);
   await ev('ENV', `({ native: IS_NATIVE, platform: Capacitor.getPlatform(), app: !!AppP })`, (v) => v && v.native === true && v.app);
   await ev('SIMPTOMI', `document.querySelectorAll('#symList .sym-c').length`, (v) => v > 100);
   await ev('IZBOR', `(document.querySelector('[data-id="dij"]').click(), document.querySelector('[data-id="nadim"]').click(), document.querySelector('#symBar').innerText)`, (v) => /Celijakija/.test(v));
