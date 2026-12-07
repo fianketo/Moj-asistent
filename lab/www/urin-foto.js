@@ -147,5 +147,26 @@ const UFOTO = {
   "l": "CC BY-SA 3.0",
   "t": "Sperms (urine) - Spermler (idrar) - 01.png",
   "u": "https://commons.wikimedia.org/wiki/File:Sperms_(urine)_-_Spermler_(idrar)_-_01.png"
+ },
+ "bakt": {
+  "f": "img/urin/bakt.jpg",
+  "a": "Steven Fruitsmaak",
+  "l": "CC BY 3.0",
+  "t": "Bacteriuria pyuria.jpg",
+  "u": "https://commons.wikimedia.org/wiki/File:Bacteriuria_pyuria.jpg"
+ },
+ "trih": {
+  "f": "img/urin/trih.jpg",
+  "a": "CDC, Courtesy: Public Health Image Library",
+  "l": "Public domain",
+  "t": "Trichomonas vaginalis (19).tif",
+  "u": "https://commons.wikimedia.org/wiki/File:Trichomonas_vaginalis_(19).tif"
+ },
+ "prelaz": {
+  "f": "img/urin/prelaz.jpg",
+  "a": "Mikael Häggström, M.D. Author info - Reusing images- Conflicts of interest:  Non",
+  "l": "CC0",
+  "t": "Cytology of normal urothelial cells, Pap stain.jpg",
+  "u": "https://commons.wikimedia.org/wiki/File:Cytology_of_normal_urothelial_cells,_Pap_stain.jpg"
  }
 };
