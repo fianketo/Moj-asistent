@@ -83,7 +83,7 @@ function umxPic(k) {
 }
 function umxCredits(items) {
   const L = items.map((it) => [it, UPH()[it.k]]).filter((x) => x[1]);
-  return L.length ? `<details class="lab-src"><summary>📷 Fotografije – autori i licence (${L.length})</summary><ol>${L.map(([it, f]) => `<li><b>${esc(it.n)}</b>: ${esc(f.a)}, ${esc(f.l)} – Wikimedia Commons (${esc(f.t)})</li>`).join('')}</ol></details>` : '';
+  return L.length ? `<details class="lab-src"><summary>📷 Fotografije – autori i licence (${L.length})</summary><ol>${L.map(([it, f]) => `<li><b>${esc(it.n)}</b>: ${esc(f.a)}, ${esc(f.l)} – Wikimedia Commons: ${esc(f.u)}</li>`).join('')}</ol><p class="meta">Fotografije su isečene i smanjene za prikaz u aplikaciji. Licence: creativecommons.org/licenses</p></details>` : '';
 }
 // uvećan prikaz fotografije (preko svega, zatvara se dodirom)
 document.addEventListener('click', (e) => {
