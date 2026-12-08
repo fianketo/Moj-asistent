@@ -253,7 +253,7 @@ function sqBank() {
   if (sqBank.b) return sqBank.b;
   const B = [];
   for (const sc of SCH) sc.blocks.forEach((b, bi) => {
-    if (b.type === 'table' && b.rows.length >= 4 && b.cols.length >= 2) {
+    if (false && b.type === 'table' && b.rows.length >= 4 && b.cols.length >= 2) {
       const col = (j) => b.rows.map((r) => String(r[j]));
       const uniq = (a) => new Set(a).size === a.length;
       let ac = -1;
@@ -263,12 +263,12 @@ function sqBank() {
       const clues = b.rows.map(clue);
       b.rows.forEach((r, ri) => { if (clues.filter((x) => x === clues[ri]).length === 1) B.push({ key: `${sc.id}:t${bi}:${ri}`, kind: 'tab', sc, b, ri, ac }); });
     }
-    if (b.type === 'tree') {
+    if (false && b.type === 'tree') {
       const all = []; const walk = (n, par, anc) => { all.push({ n, anc }); (n.k || []).forEach((ch) => walk(ch, n, [...anc, n])); }; walk(b.root, null, []);
       all.forEach(({ n, anc }, i) => { if (!n.e || !anc.length) return; const par = anc[anc.length - 1]; const pool = all.filter((x) => x.n !== n && !anc.includes(x.n) && x.n.t !== n.t);
         if (pool.length >= 3) B.push({ key: `${sc.id}:r${bi}:${i}`, kind: 'tree', sc, n, par, pool: pool.map((x) => x.n.t), sib: (par.k || []).filter((x) => x !== n).map((x) => x.t) }); });
     }
-    if (b.type === 'chart' && b.series.length >= 3) {
+    if (false && b.type === 'chart' && b.series.length >= 3) {
       const pk = b.series.map((s) => { let m = s.p[0]; for (const p of s.p) if (p[1] > m[1]) m = p; return m[0]; });
       for (const dir of ['first', 'last']) { const sorted = pk.map((x, i) => [x, i]).sort((a, c) => (dir === 'first' ? a[0] - c[0] : c[0] - a[0])); if (Math.abs(sorted[0][0] - sorted[1][0]) >= b.xmax * 0.06) B.push({ key: `${sc.id}:c${bi}:${dir}`, kind: 'peak', sc, b, bi, dir, ans: sorted[0][1] }); }
     }
@@ -276,10 +276,12 @@ function sqBank() {
     if (b.type === 'micro') b.items.forEach((it, i) => B.push({ key: `${sc.id}:m${bi}:${it.k}`, kind: 'micro', sc, it, pool: sc.blocks.filter((x) => x.type === 'micro').flatMap((x) => x.items) }));
     if (b.type === 'swatch') b.items.forEach((it, i) => B.push({ key: `${sc.id}:s${bi}:${i}`, kind: 'swatch', sc, it, pool: b.items }));
   });
+  if (typeof MCQ !== 'undefined') for (const m of MCQ) B.push({ key: 'q:' + m.id, kind: 'mcq', sc: MCQ_SC(m), m });
   return (sqBank.b = B);
 }
 const SQ_BY = () => (sqBank.m || (sqBank.m = Object.fromEntries(sqBank().map((q) => [q.key, q]))));
 function sqMake(q) {
+  if (q.kind === 'mcq') return { right: q.m.o[0], opts: shuffle([...q.m.o]) };
   if (q.kind === 'tab') { const right = String(q.b.rows[q.ri][q.ac]), cl = (r) => q.b.cols.map((c, j) => (j === q.ac ? '' : r[j])).join('|'); const others = shuffle(q.b.rows.filter((r, i) => i !== q.ri && cl(r) !== cl(q.b.rows[q.ri])).map((r) => String(r[q.ac]))).slice(0, 3); return { right, opts: shuffle([right, ...others]) }; }
   if (q.kind === 'tree') { const right = q.n.t, s = shuffle(q.sib.filter((t) => t !== right)), rest = shuffle(q.pool.filter((t) => !s.includes(t) && t !== right)); const o = [...new Set([...s, ...rest])].slice(0, 3); return { right, opts: shuffle([right, ...o]) }; }
   if (q.kind === 'peak') { const right = q.b.series[q.ans].n, o = shuffle(q.b.series.filter((_, i) => i !== q.ans).map((s) => s.n)).slice(0, 3); return { right, opts: shuffle([right, ...o]) }; }
@@ -298,6 +300,7 @@ function sqNew() {
   }
 }
 function sqQuestionHtml(q) {
+  if (q.kind === 'mcq') return `<div class="qz-q sq-mcq">${esc(q.m.q)}</div>`;
   if (q.kind === 'tab') return `<div class="qz-q">📊 ${esc(q.sc.name)}</div><div class="qz-find">${q.b.cols.map((c, j) => (j === q.ac ? '' : `<div class="qz-f"><span>${esc(c || '•')}</span><b>${typeof schCell === 'function' ? schCell(q.b.rows[q.ri][j]) : esc(q.b.rows[q.ri][j])}</b></div>`)).join('')}</div><div class="qz-q">${esc(q.b.cols[q.ac] || 'Šta je')} – koji odgovor odgovara?</div>`;
   if (q.kind === 'tree') return `<div class="qz-q">🌳 ${esc(q.sc.name)}</div><div class="sq-path"><span>${esc(q.par.t)}</span><i>↓</i><span class="sq-e">${esc(q.n.e)}</span><i>↓</i><span class="sq-x">?</span></div><div class="qz-q">Šta sledi u šemi?</div>`;
   if (q.kind === 'peak') return `<div class="qz-q">📈 ${esc(q.sc.name)}</div><p class="meta">${esc(q.b.title || '')}</p><div class="qz-q">Koji marker ${q.dir === 'first' ? '<b>najranije</b>' : '<b>najkasnije</b>'} dostiže svoj maksimum?</div>`;
@@ -307,6 +310,7 @@ function sqQuestionHtml(q) {
 }
 function sqExplain(q) {
   let h = '';
+    if (q.kind === 'mcq') h += `<div class="kc-why">💡 ${esc(q.m.w)}</div>`;
     if (q.kind === 'tree' && q.n.d) h += `<div class="kc-why">💡 ${esc(q.n.d)}</div>`;
     if (q.kind === 'peak') h += `<div class="sq-ch">${schChart(q.b, q.bi)}</div>`;
     if (q.kind === 'micro' && typeof UFOTO !== 'undefined' && UFOTO[q.it.k]) h += `<div class="sq-mx">${umxSvg(q.it.k)}<small class="meta">Šema · 📷 ${esc(UFOTO[q.it.k].a)}, ${esc(UFOTO[q.it.k].l)}</small></div>`;

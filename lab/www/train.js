@@ -49,7 +49,7 @@ function trAnswer(i) {
 }
 function trAreas() {
   const T = TR(), A = {};
-  for (const r of Object.values(T.sr)) { if (!r.a) continue; const x = A[r.a] || (A[r.a] = { ok: 0, n: 0, m: 0, k: 0 }); x.ok += r.ok; x.n += r.n; x.k++; if (r.b >= 3) x.m++; }
+  for (const [key, r] of Object.entries(T.sr)) { if (!r.a || !SQ_BY()[key]) continue; const x = A[r.a] || (A[r.a] = { ok: 0, n: 0, m: 0, k: 0 }); x.ok += r.ok; x.n += r.n; x.k++; if (r.b >= 3) x.m++; }
   return Object.entries(A).map(([a, x]) => ({ a, ...x, p: x.n ? x.ok / x.n : 0 }));
 }
 function trTab() {
@@ -58,7 +58,7 @@ function trTab() {
   if (!D.queue.length) trBuild(T.goal);
   if (!D.cur && D.i < D.queue.length) trNext();
   const dueLeft = bank.filter((q) => T.sr[q.key] && T.sr[q.key].d <= t).length;
-  const master = Object.values(T.sr).filter((r) => r.b >= 3).length, seen = Object.keys(T.sr).length;
+  const live = Object.entries(T.sr).filter(([key]) => SQ_BY()[key]).map(([, r]) => r), master = live.filter((r) => r.b >= 3).length, seen = live.length;
   const pg = Math.min(100, Math.round((100 * D.done) / T.goal));
   const streakOn = T.streak.last === t || T.streak.last === t - 1 ? T.streak.n : 0;
   let h = `<div class="tr-top"><div class="tr-fire ${T.streak.last === t ? 'on' : ''}"><b>🔥 ${streakOn}</b><small>${streakOn === 1 ? 'dan' : 'dana'} zaredom</small></div>
