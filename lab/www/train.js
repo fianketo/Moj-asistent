@@ -58,6 +58,7 @@ function trAreas() {
 }
 function trTab() {
   if (typeof EXS === 'function') { const E = EXS(); if (E.setup || (E.on && !E.done) || (E.on && E.done)) return exTab(); }
+  if (typeof lkTab === 'function') { const lv = lkTab(); if (lv) return lv; }
   const L = LX(), T = TR(), D = T.day, t = D.d, bank = sqBank();
   if (!D.queue.length || (!D.cur && D.i >= D.queue.length && D.done < T.goal)) trBuild(T.goal - D.done);
   if (!D.cur && D.i < D.queue.length) trNext();
@@ -67,6 +68,7 @@ function trTab() {
   const streakOn = T.streak.last === t || T.streak.last === t - 1 ? T.streak.n : 0;
   let h = `<div class="tr-top"><div class="tr-fire ${T.streak.last === t ? 'on' : ''}"><b>🔥 ${streakOn}</b><small>${streakOn === 1 ? 'dan' : 'dana'} zaredom</small></div>
     <div class="tr-goal"><div class="tr-bar"><i style="width:${pg}%"></i></div><small><b>${D.done}/${T.goal}</b> danas${D.done ? ` · ${Math.round((100 * D.ok) / D.done)} % tačno` : ''}${D.done >= T.goal ? ' · ✅ cilj ispunjen' : ''}</small></div></div>`;
+  if (typeof lkCardHtml === 'function') h += lkCardHtml();
   const c = D.cur;
   if (c) {
     const q = SQ_BY()[c.key], done = c.ans != null, r = T.sr[c.key], tag = !r || (r.n === 1 && done) ? '🆕 novo' : `🔁 ponavljanje · nivo ${r.b}/${TR_INT.length}`;

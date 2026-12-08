@@ -1241,3 +1241,16 @@ abbr.ab:active { background: var(--accent-soft); }
 .ocr-t { white-space: pre-wrap; font-size: 11px; max-height: 240px; overflow: auto; }
 .ocr-r.warn { outline: 2px solid #f29900; } .ocr-r.warn small { white-space: normal; color: #b06000; }
 .sq-mcq { font-size: 16px; line-height: 1.45; font-weight: 500; } .sq-area { font-size: 12px; color: var(--muted); }
+
+/* Lekcije */
+.lk-card { background: var(--accent-soft); margin-top: 10px; } .lk-card b { color: var(--text); }
+.lk-all { all: unset; box-sizing: border-box; display: block; width: 100%; text-align: right; padding: 4px 8px 10px; font-size: 13px; font-weight: 700; color: var(--accent); cursor: pointer; }
+.lk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 6px; } .lk-top small { color: var(--muted); font-size: 12px; }
+.lk-h { font-size: 22px; line-height: 1.25; margin: 6px 2px 8px; }
+.lk-uvod { font-size: 15.5px; line-height: 1.5; margin: 0 2px 12px; padding: 12px 14px; border-radius: 16px; background: var(--card2); }
+.lk-sec { background: var(--card); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+.lk-sec h3 { font-size: 16px; margin: 0 0 6px; color: var(--accent); } .lk-sec p { margin: 0; font-size: 15px; line-height: 1.5; }
+.lk-sec ul, .lk-box ul { margin: 0; padding-left: 18px; } .lk-sec li, .lk-box li { font-size: 15px; line-height: 1.45; margin: 4px 0; }
+.lk-box { border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; } .lk-box > b { display: block; margin-bottom: 4px; }
+.lk-box.ok { background: var(--ok-soft); } .lk-box.warn { background: var(--danger-soft); }
+.lk-go { width: 100%; margin: 4px 0 12px; }
