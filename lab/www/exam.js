@@ -27,6 +27,7 @@ function exFinish() {
 }
 function exTab() {
   const E = EXS();
+  if (E.on && E.qs.some((q) => !SQ_BY()[q.key])) { E.on = false; E.done = false; E.qs = []; E.setup = true; save(false); } // ispit iz starije verzije
   if (E.on && !E.done && exLeft(E) <= 0) exFinish();
   if (E.on && !E.done) {
     const q = E.qs[E.i], sq = SQ_BY()[q.key], answered = E.qs.filter((x) => x.ans != null).length;

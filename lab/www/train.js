@@ -7,6 +7,10 @@ function TR() {
   if (!L.tr) L.tr = { sr: {}, goal: 15, day: null, streak: { n: 0, best: 0, last: -1 }, hist: {} };
   const T = L.tr, t = trToday();
   if (!T.day || T.day.d !== t) T.day = { d: t, done: 0, ok: 0, queue: [], i: 0, cur: null, re: {} };
+  // pitanja iz starijih verzija koja više ne postoje – ukloni (inače bi ekran pao)
+  const D = T.day, has = (k) => !!SQ_BY()[k];
+  if (D.cur && !has(D.cur.key)) D.cur = null;
+  if (D.queue.some((k) => !has(k))) { const rest = D.queue.slice(D.i).filter(has); D.queue = D.queue.slice(0, D.i).concat(rest); }
   return T;
 }
 // sastavi red pitanja: prvo dospela ponavljanja (najstarija prvo), pa nova – ravnomerno po oblastima
@@ -55,7 +59,7 @@ function trAreas() {
 function trTab() {
   if (typeof EXS === 'function') { const E = EXS(); if (E.setup || (E.on && !E.done) || (E.on && E.done)) return exTab(); }
   const L = LX(), T = TR(), D = T.day, t = D.d, bank = sqBank();
-  if (!D.queue.length) trBuild(T.goal);
+  if (!D.queue.length || (!D.cur && D.i >= D.queue.length && D.done < T.goal)) trBuild(T.goal - D.done);
   if (!D.cur && D.i < D.queue.length) trNext();
   const dueLeft = bank.filter((q) => T.sr[q.key] && T.sr[q.key].d <= t).length;
   const live = Object.entries(T.sr).filter(([key]) => SQ_BY()[key]).map(([, r]) => r), master = live.filter((r) => r.b >= 3).length, seen = live.length;
