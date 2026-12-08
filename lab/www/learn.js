@@ -204,7 +204,7 @@ function numTab() {
     return `<label class="nv-row"><span class="nv-l"><b>${esc(a.ab)}</b><small>${esc(a.name)}</small></span><span class="nv-r"><small>${esc(nrefTxt(r))} ${esc(r.u)}</small></span>
       <input class="input nv-in" inputmode="decimal" data-nv="${k}" value="${esc(L.nv[k] ?? '')}" autocomplete="off" placeholder="–"><span class="nv-f ${f}" id="nvf-${k}">${f ? arw(k, f) : ''}</span></label>`; };
   const filled = (ks) => ks.filter((k) => num(L.nv[k]) != null).length;
-  return `<div class="lab-head"><div><b>Unos nalaza sa brojevima</b><small>Prepiši vrednosti sa papira – ↑/↓ se računa samo</small></div>${Object.keys(L.nv).length ? '<button class="btn small" data-x="nclear">Obriši</button>' : ''}</div>
+  return `<div class="lab-head"><div><b>Unos nalaza sa brojevima</b><small>Prepiši vrednosti sa papira – ↑/↓ se računa samo</small></div>${Object.keys(L.nv).length ? '<button class="btn small" data-x="nclear">Obriši</button>' : ''}</div>${typeof ocrBtnHtml === 'function' ? ocrBtnHtml() : ''}
     <div class="nv-top"><div class="seg">${[['z', 'Žena'], ['m', 'Muškarac']].map(([k, t]) => `<button class="${sx === k ? 'on' : ''}" data-x="nsx" data-v="${k}">${t}</button>`).join('')}</div>
       <label class="nv-age"><span>Godine</span><input class="input" inputmode="numeric" data-nv="_age" value="${esc(L.nage)}" placeholder="–"></label></div>
     ${NUM_GROUPS.map(([g, ks], i) => `<details class="nv-grp" ${i === 0 || filled(ks) ? 'open' : ''}><summary><b>${esc(g)}</b><small>${filled(ks) ? filled(ks) + ' uneto' : ks.length + ' analiza'}</small></summary>${ks.map(row).join('')}</details>`).join('')}

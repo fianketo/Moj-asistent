@@ -1232,3 +1232,11 @@ abbr.ab:active { background: var(--accent-soft); }
 .hc-tb small { display: block; font-size: 10.5px; color: var(--muted); } .hc-tb b { font-size: 13px; } .hc-tb b.h { color: #d93025; } .hc-tb b.l { color: #1a73e8; }
 .bk-b { display: flex; gap: 8px; margin-top: 8px; } .bk-b .btn { flex: 1; text-align: center; }
 .bk-ta { width: 100%; box-sizing: border-box; min-height: 90px; margin-top: 8px; font-size: 11px; font-family: monospace; }
+/* OCR */
+.ocr-btn { display: block; text-align: center; width: 100%; box-sizing: border-box; margin: 0 0 10px; }
+.ocr-l { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.ocr-r { display: grid; grid-template-columns: 24px 1fr 80px 54px; gap: 6px; align-items: center; background: var(--card); border-radius: 12px; padding: 6px 8px; }
+.ocr-r b { font-size: 14px; } .ocr-r small { display: block; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ocr-r input[type=checkbox] { width: 20px; height: 20px; } .ocr-u { font-size: 11px !important; }
+.ocr-t { white-space: pre-wrap; font-size: 11px; max-height: 240px; overflow: auto; }
+.ocr-r.warn { outline: 2px solid #f29900; } .ocr-r.warn small { white-space: normal; color: #b06000; }
