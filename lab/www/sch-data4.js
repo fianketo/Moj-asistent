@@ -325,3 +325,53 @@ SCH.push(
     ],
     src: ['KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of CKD. Kidney Int. 2024;105(4S):S117–314.', 'Rose BD, Post TW. Clinical Physiology of Acid-Base and Electrolyte Disorders. 5th ed. McGraw-Hill; 2001.'] },
 );
+
+// ================================================================ potvrdne (hemijske) reakcije u urinu
+SCH.push(
+  { id: 'upotvrd', name: 'Potvrdne reakcije u urinu – kako se rade', area: 'Urin', icon: '🧫',
+    rel: ['prtu', 'ubil', 'uket', 'uglu', 'hemu', 'unit', 'ubj', 'pbg', 'cys', 'hemos', 'uphen'], pat: ['myelo', 'holest', 'hemol', 'dm', 'rhabdo'],
+    blocks: [
+      { type: 'note', t: 'Test traka je brz skrining, ali „vidi” samo ono za šta je napravljena (npr. proteini = pretežno albumin, ketoni = acetoacetat). Kada traka i klinika ne odgovaraju, rade se klasične potvrdne reakcije u epruveti. Uzorak: svež, bistar (centrifugiran) urin; bilirubin i urobilinogen čuvati od svetla.' },
+      { type: 'table', cards: true, title: 'Proteini', cols: ['Reakcija', 'Šta dokazuje', 'Kako se radi', 'Pozitivno', 'Napomena'], rows: [
+        ['Sulfosalicilna kiselina (SSA, 3 %)', 'SVE proteine – albumin, globuline i lake lance (Bens-Džons)', 'jednak volumen bistrog urina i 3 % SSA (npr. po 2 mL), promešati, posle 10 min oceniti zamućenje na tamnoj pozadini', 'belo zamućenje do talog: tragovi → 1+ (providno) → 4+ (pahuljast talog)', 'traka − a SSA + → laki lanci (mijelom) ili tubulski proteini; lažno +: jodni kontrast, velike doze penicilina i cefalosporina, sulfonamidi, tolbutamid'],
+        ['Hellerova proba', 'proteine (taloženje jakom kiselinom)', 'u epruvetu sa 2 mL koncentrovane HNO₃ pažljivo niz zid naslojiti urin', 'beo prsten na granici slojeva', 'obojen prsten (smeđ, ljubičast) nije protein – pigmenti, indikan; urati daju prsten iznad granice'],
+        ['Proba kuvanjem (+ sirćetna kiselina)', 'proteine (koagulacija toplotom)', 'zagrejati gornji deo urina u epruveti do ključanja, dodati par kapi 10 % sirćetne kiseline', 'zamućenje koje ostaje posle dodavanja kiseline', 'zamućenje koje NESTANE sa kiselinom = fosfati'],
+        ['Bens-Džonsova toplotna proba', 'slobodne lake lance imunoglobulina', 'zakiseliti urin do pH ~5, postepeno zagrevati u vodenom kupatilu', 'talog na 40–60 °C, rastvara se na ~100 °C i vraća pri hlađenju', 'danas se ne koristi za dijagnozu – zamenile su je imunofiksacija urina i slobodni laki lanci u serumu'],
+      ] },
+      { type: 'table', cards: true, title: 'Bilirubin, urobilinogen i porfobilinogen', cols: ['Reakcija', 'Šta dokazuje', 'Kako se radi', 'Pozitivno', 'Napomena'], rows: [
+        ['Jodna proba (Rosin)', 'bilirubin (oksidacija u biliverdin)', 'u epruvetu sa urinom niz zid naslojiti 1 % alkoholni rastvor joda (jodnu tinkturu)', 'ZELEN prsten na granici slojeva', 'brza orijentaciona proba; svež urin zaštićen od svetla'],
+        ['Gmelinova proba', 'bilirubin', 'urin pažljivo naslojiti na koncentrovanu HNO₃', 'niz obojenih prstenova: zelen, plav, ljubičast, crven, žut', 'presudan je zeleni prsten (biliverdin)'],
+        ['Fušeova proba (Harrison)', 'bilirubin – osetljivija od joda', 'urin + 10 % BaCl₂ → profiltrirati; na talog na filter-papiru kanuti Fušeov reagens (trihlorsirćetna kiselina + FeCl₃)', 'zeleno-plava boja taloga', 'bilirubin se vezuje za talog barijum-sulfata, pa se koncentriše'],
+        ['Ictotest (tableta)', 'bilirubin (diazo reakcija)', '5 kapi urina na podlogu, tableta, 2 kapi vode na tabletu', 'plavo-ljubičasta boja za 60 s', '4–5 puta osetljivija od trake – potvrda kada je traka sumnjiva'],
+        ['Ehrlichova proba', 'urobilinogen i porfobilinogen (PBG)', 'svež urin + Ehrlichov reagens (p-dimetilaminobenzaldehid u HCl) 10 : 1; posle 3–5 min posmatrati; za ↑ uporediti razblaženja', 'trešnjacrvena boja (pri razblaženju > 1 : 20 = povišen urobilinogen)', 'crvena boja ne razlikuje urobilinogen od PBG → Watson-Schwartz ili Hoesch'],
+        ['Watson-Schwartzova proba', 'razlikuje urobilinogen od porfobilinogena', 'Ehrlich-pozitivan uzorak + natrijum-acetat, pa mućkati sa hloroformom (i posebno sa n-butanolom)', 'PBG: crvena boja OSTAJE u gornjem (vodenom) sloju i sa hloroformom i sa butanolom', 'urobilinogen prelazi u hloroform (donji sloj crven); druge Ehrlich-supstance prelaze u butanol'],
+        ['Hoeschova proba', 'porfobilinogen – brz skrining akutne porfirije', '2 kapi svežeg urina u 2 mL Hoeschovog reagensa (Ehrlich u 6 M HCl)', 'trenutna crvena boja na vrhu, pa u celoj epruveti', 'pri toj kiselosti urobilinogen skoro ne reaguje; kod napada bola u stomaku + taman urin – hitno, pa kvantitativni PBG'],
+      ] },
+      { type: 'table', cards: true, title: 'Šećeri i ketoni', cols: ['Reakcija', 'Šta dokazuje', 'Kako se radi', 'Pozitivno', 'Napomena'], rows: [
+        ['Benediktova proba', 'redukujuće šećere (glukoza, galaktoza, fruktoza, laktoza, pentoze)', '5 mL Benediktovog reagensa (CuSO₄ u alkalnom citratu) + 8 kapi urina, 5 min u ključalom vodenom kupatilu', 'boja: plava (−) → zelena → žuta → narandžasta → ciglastocrvena (≥ 2 %)', 'traka (glukoza-oksidaza) − a Benedikt + → drugi šećer: galaktozemija kod novorođenčeta; lažno +: vitamin C, salicilati, cefalosporini, homogentizinska kiselina'],
+        ['Clinitest (tableta)', 'redukujuće supstance – Benediktov princip', '5 kapi urina + 10 kapi vode + tableta (reakcija se sama zagreva); paziti na „pass-through” – boja ode do narandžaste pa se vrati u zeleno-smeđu', 'zelena do narandžasta', 'skrining novorođenčadi na galaktozemiju; metoda sa 2 kapi urina za visoke koncentracije'],
+        ['Fehlingova proba', 'redukujuće šećere', 'Fehling A (CuSO₄) + Fehling B (alkalni tartarat) jednako, dodati urin, kuvati', 'crveni talog bakar(I)-oksida', 'istorijska; isti princip kao Benedikt, manje stabilna'],
+        ['Legalova proba', 'aceton i acetoacetat', 'urin + nekoliko kapi sveže 5 % natrijum-nitroprusida + 10 % NaOH; zatim zakiseliti sirćetnom kiselinom', 'crvena boja koja posle sirćetne kiseline postaje ljubičasto-crvena', 'kreatinin daje crvenu boju koja nestaje sa sirćetnom kiselinom; β-hidroksibutirat ne reaguje'],
+        ['Rotherina proba', 'acetoacetat (i aceton)', '5 mL urina zasititi amonijum-sulfatom, dodati par kapi nitroprusida i naslojiti koncentrovani amonijak', 'ljubičasti (permanganatni) prsten', 'osetljivija od Legalove; princip trake i Acetest tablete'],
+        ['Gerhardtova proba (FeCl₃)', 'acetoacetat', 'u urin dodavati 10 % FeCl₃ kap po kap', 'crveno-smeđa (bordo) boja', 'salicilati daju istu boju – posle kuvanja acetoacetat nestaje, a salicilat ostaje'],
+      ] },
+      { type: 'table', cards: true, title: 'Pigmenti i metaboličke bolesti', cols: ['Reakcija', 'Šta dokazuje', 'Kako se radi', 'Pozitivno', 'Napomena'], rows: [
+        ['Blondheimova proba', 'razlikuje mioglobin od hemoglobina', 'urin (+ krv na traci) zasititi amonijum-sulfatom (80 %), profiltrirati, traku ponovo potopiti u filtrat', 'filtrat i dalje + na krv = MIOGLOBIN (hemoglobin se istaloži)', 'danas mioglobin u serumu/urinu imunohemijski i CK'],
+        ['Perlsova reakcija (berlinsko plavo)', 'hemosiderin u ćelijama sedimenta', 'sediment osušiti na pločici, fiksirati, bojiti kalijum-ferocijanidom u HCl', 'plave granule u tubulskim ćelijama', 'hronična intravaskularna hemoliza (PNH, mehanički zalisci) – pozitivan 3–5 dana posle početka'],
+        ['Woodova lampa (UV)', 'porfirine', 'urin (zakiseljen) posmatrati pod UV svetlom u mraku', 'crvena (ružičasta) fluorescencija', 'porfirija cutanea tarda, kongenitalna eritropoetska porfirija; PBG je bezbojan i ne fluorescira'],
+        ['Cijanid-nitroprusidna proba (Brand)', 'cistin (i homocistin)', 'urin + amonijak + 5 % natrijum-cijanid, 10 min, zatim 5 % nitroprusid', 'trajna ljubičasto-crvena (magenta) boja', 'cistinurija – potvrda kvantitativno; ketoni i acetilcistein mogu da smetaju'],
+        ['FeCl₃ proba (Phenistix)', 'fenilpiruvat (fenilketonurija), ali i druge supstance', 'u urin dodati par kapi 10 % FeCl₃', 'zelena (PKU); prolazno plava – homogentizinska kiselina; ljubičasta – salicilati', 'skrining novorođenčadi danas iz krvi (tandem MS)'],
+        ['Alkalizacija (NaOH)', 'homogentizinsku kiselinu (alkaptonurija)', 'u urin dodati NaOH ili ostaviti na vazduhu', 'urin brzo potamni do crne boje', 'tamne pelene u detinjstvu; kasnije artropatija i ohronoza'],
+        ['Obermajerova proba', 'indikan (indoksil-sulfat)', 'urin + Obermajerov reagens (FeCl₃ u HCl), mućkati sa hloroformom', 'plav hloroformski sloj (indigo)', 'truljenje u crevima, opstrukcija, „purple urine bag”'],
+        ['Etarska proba (Sudan III)', 'hiluriju i lipiduriju', 'mućkati urin sa etrom; mutnoća od masti NESTAJE; sediment bojiti Sudanom III', 'bistrenje urina / narandžasto-crvene kapljice masti', 'hilurija: filarijaza, trauma ili tumor limfnih puteva'],
+        ['Griessova reakcija', 'nitrit', 'sulfanilna kiselina + α-naftilamin (ili naftiletilendiamin) u kiseloj sredini', 'ružičasto-crvena boja', 'hemijski princip polja za nitrite na traci'],
+      ] },
+      { type: 'tree', root: { t: 'Ehrlichova proba pozitivna (crvena boja)', d: 'Svež urin! Urobilinogen se na svetlu i stajanjem oksiduje u urobilin (ne reaguje), a PBG se polimerizuje u porfobilin.', c: 'i', labs: ['pbg'], k: [
+        { e: 'crvena boja prelazi u hloroform (donji sloj)', t: 'Urobilinogen', d: 'Hemoliza, hepatocelularno oštećenje, zatvor; ODSUSTVO urobilinogena – potpuna opstrukcija žučnih puteva.', c: 'w' },
+        { e: 'crvena ostaje u vodenom sloju i sa hloroformom i sa butanolom', t: 'Porfobilinogen – akutna porfirija', d: 'Akutna intermitentna, hereditarna koproporfirija, varijegatna porfirija; napadi bolova u stomaku, tahikardija, hiponatremija, neuropatija; lekovi (barbiturati, sulfonamidi), alkohol, gladovanje. Kvantitativno PBG i ALA u urinu; hemin.', c: 'h', labs: ['pbg', 'alau'] },
+        { e: 'crvena prelazi u butanol, ne u hloroform', t: 'Druge Ehrlich-reaktivne supstance', d: 'Indol, lekovi (metildopa, sulfonamidi, fenazopiridin) – nije PBG.', c: 'n' },
+      ] } },
+      { type: 'note', t: 'Rad sa koncentrovanim kiselinama, amonijakom, cijanidom i hloroformom samo u laboratoriji, uz zaštitu (rukavice, naočare, digestor). Većinu ovih proba danas zamenjuju trake, tablete i kvantitativne metode – ali objašnjavaju princip trake i javljaju se na ispitima.' },
+    ],
+    src: ['Brunzel NA. Fundamentals of Urine and Body Fluid Analysis. 4th ed. Elsevier; 2018.', 'Strasinger SK, Di Lorenzo MS. Urinalysis and Body Fluids. 7th ed. F.A. Davis; 2021.', 'Simerville JA, Maxted WC, Pahira JJ. Urinalysis: a comprehensive review. Am Fam Physician. 2005;71:1153–62.'] },
+);

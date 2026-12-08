@@ -305,6 +305,15 @@ function sqQuestionHtml(q) {
   if (q.kind === 'swatch') return `<div class="qz-q">🎨 Boja urina</div><div class="sq-sw"><i class="us-tube big" style="--uc:${q.it.col}"></i><p>${esc(q.it.d)}</p></div><div class="qz-q">Kako se opisuje ovakav urin?</div>`;
   return `<div class="qz-q">🧪 Elektroforeza proteina seruma</div>${schEpf({ pats: [Object.assign({}, q.b.pats[q.pi], { n: '?', d: '' })] }).replace('epf-g', 'epf-g one')}<div class="qz-q">Koji je ovo obrazac?</div>`;
 }
+function sqExplain(q) {
+  let h = '';
+    if (q.kind === 'tree' && q.n.d) h += `<div class="kc-why">💡 ${esc(q.n.d)}</div>`;
+    if (q.kind === 'peak') h += `<div class="sq-ch">${schChart(q.b, q.bi)}</div>`;
+    if (q.kind === 'micro' && typeof UFOTO !== 'undefined' && UFOTO[q.it.k]) h += `<div class="sq-mx">${umxSvg(q.it.k)}<small class="meta">Šema · 📷 ${esc(UFOTO[q.it.k].a)}, ${esc(UFOTO[q.it.k].l)}</small></div>`;
+    if (q.kind === 'micro') h += `<div class="kc-why">💡 ${q.it.ph ? `<b>pH ${esc(q.it.ph)}</b> · ` : ''}${esc(q.it.d)}</div>`;
+    if (q.kind === 'epf' && q.b.pats[q.pi].d) h += `<div class="kc-why">💡 ${esc(q.b.pats[q.pi].d)}</div>`;
+  return h;
+}
 function sqTab() {
   const L = LX(), Q = L.sq, areas = ['sve', ...new Set(sqBank().map((q) => q.sc.area))];
   if (!L.sqc || !SQ_BY()[L.sqc.key]) sqNew();
@@ -317,11 +326,7 @@ function sqTab() {
   if (done) {
     const ok = c.opts[c.ans] === c.right;
     h += `<div class="qz-res ${ok ? 'ok' : 'bad'}"><b>${ok ? '✅ Tačno!' : '❌ Netačno'}</b> ${ok ? '' : `Tačno je: <b>${esc(c.right)}</b>`}</div>`;
-    if (q.kind === 'tree' && q.n.d) h += `<div class="kc-why">💡 ${esc(q.n.d)}</div>`;
-    if (q.kind === 'peak') h += `<div class="sq-ch">${schChart(q.b, q.bi)}</div>`;
-    if (q.kind === 'micro' && typeof UFOTO !== 'undefined' && UFOTO[q.it.k]) h += `<div class="sq-mx">${umxSvg(q.it.k)}<small class="meta">Šema · 📷 ${esc(UFOTO[q.it.k].a)}, ${esc(UFOTO[q.it.k].l)}</small></div>`;
-    if (q.kind === 'micro') h += `<div class="kc-why">💡 ${q.it.ph ? `<b>pH ${esc(q.it.ph)}</b> · ` : ''}${esc(q.it.d)}</div>`;
-    if (q.kind === 'epf' && q.b.pats[q.pi].d) h += `<div class="kc-why">💡 ${esc(q.b.pats[q.pi].d)}</div>`;
+    h += sqExplain(q);
     h += schLinks([q.sc]) + `<button class="btn primary qz-next" data-x="sqnext">Sledeće pitanje ›</button>`;
   }
   h += `<div class="qz-foot">${Q.n ? '<button class="btn small" data-x="sqreset">Poništi statistiku</button>' : ''}<small>Pitanja se prave iz svih ${SCH.length} šema; ona na koja pogrešiš vraćaju se češće dok ih ne savladaš.</small></div>`;
@@ -330,11 +335,11 @@ function sqTab() {
 
 // ================================================================ NAVIGACIJA UNUTAR TABOVA
 const TM = [['mark', '↓N↑ Označi'], ['num', '🔢 Unos nalaza'], ['calc', '🧮 Kalkulatori']];
-const UM = [['qz', '🧪 Obrasci'], ['case', '🩺 Slučajevi'], ['sq', '📊 Kviz iz šema']];
+const UM = [['dan', '📅 Danas'], ['qz', '🧪 Obrasci'], ['case', '🩺 Slučaj'], ['sq', '📊 Šeme']];
 const modeNav = (list, cur, x) => `<div class="seg md-seg">${list.map(([k, t]) => `<button class="${cur === k ? 'on' : ''}" data-x="${x}" data-v="${k}">${t}</button>`).join('')}</div>`;
 function tumView() { const L = LX(); return modeNav(TM, L.tm, 'tm') + (L.tm === 'num' ? numTab() : L.tm === 'calc' ? calcTab() : labTum()); }
-function uciView() { const L = LX(); return modeNav(UM, L.um, 'um') + (L.um === 'case' ? (L.cs.cur ? caseView() : caseList()) : L.um === 'sq' ? sqTab() : labQuiz()); }
-function afterRender() { const L = LX(); if (L.sub === 'uci' && L.um === 'sq' && L.sqc && L.sqc.ans != null) { const q = SQ_BY()[L.sqc.key]; if (q && q.kind === 'peak') schChartBind($('#view'), q.sc); } }
+function uciView() { const L = LX(); return modeNav(UM, L.um, 'um') + (L.um === 'dan' && typeof trTab === 'function' ? trTab() : L.um === 'case' ? (L.cs.cur ? caseView() : caseList()) : L.um === 'sq' ? sqTab() : labQuiz()); }
+function afterRender() { const L = LX(); const c = L.sub === 'uci' ? (L.um === 'sq' ? L.sqc : L.um === 'dan' && L.tr && L.tr.day ? L.tr.day.cur : null) : null; if (c && c.ans != null) { const q = SQ_BY()[c.key]; if (q && q.kind === 'peak') schChartBind($('#view'), q.sc); } if (L.sub === 'tum' && L.tm === 'abg' && typeof abgAfter === 'function') abgAfter(); }
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-x]'); if (!b || b.closest('#sheet')) return;

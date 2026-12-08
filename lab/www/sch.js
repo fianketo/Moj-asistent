@@ -20,8 +20,8 @@ function schCell(v) {
   const cls = { '↑↑': 'h', '↑': 'h', '↓': 'l', N: 'n', '+': 'h', '−': 'n' }[m[1]];
   return `<span class="tb-v ${cls}">${esc(t)}</span>`;
 }
-const schTable = (b) => `<div class="tb-w"><table class="tb"><thead><tr>${b.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-  <tbody>${b.rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th>${esc(c)}</th>` : `<td>${schCell(c)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
+const schTable = (b) => (b.title ? `<div class="um-tt">${esc(b.title)}</div>` : '') + (b.cards ? `<div class="tc-g">${b.rows.map((r) => `<div class="tc"><b>${esc(r[0])}</b>${r.slice(1).map((v, j) => `<p><small>${esc(b.cols[j + 1])}</small>${schCell(v)}</p>`).join('')}</div>`).join('')}</div>` : `<div class="tb-w"><table class="tb"><thead><tr>${b.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+  <tbody>${b.rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th>${esc(c)}</th>` : `<td>${schCell(c)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`);
 
 // ---------------- vremenska kriva (šematski nivo 0–1)
 const CH = { W: 340, H: 180, l: 10, r: 10, t: 12, b: 30 };
