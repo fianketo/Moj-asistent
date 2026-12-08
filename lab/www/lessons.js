@@ -1,6 +1,7 @@
 /* Lekcije – kratko, strukturisano gradivo za laboratorijsku dijagnostiku, sa proverom znanja (pitanja iz MCQ).
  * Sadržaj je statičan i pisan ručno; b = blokovi: [naslov, pasus ili niz stavki]. */
 'use strict';
+const LES_CH = {}; // poglavlja: les1–4.js
 const LESSONS = [
   { id: 'l_kks', t: 'Krvna slika – kako je čitati', a: 'Hematologija', min: 6, s: ['leuko', 'neutrop', 'pancito'], q: ['h7', 'h8', 'h12', 'h13'],
     uvod: 'Krvna slika nije spisak brojeva, već tri loze (eritrociti, leukociti, trombociti) koje se čitaju zajedno. Prvo pitanje uvek glasi: da li je pogođena jedna loza ili više njih?',
@@ -194,18 +195,39 @@ const lkToday = () => { const K = LKS(), nd = LESSONS.find((l) => !K.done[l.id])
 const lkQs = (l) => l.q.map((id) => (typeof SQ_BY === 'function' ? SQ_BY()['q:' + id] : null)).filter(Boolean);
 function lkCardHtml() {
   const K = LKS(), l = lkToday(), n = Object.keys(K.done).filter((id) => LES_BY[id]).length;
-  return `<button class="bk-row lk-card" data-x="lkopen" data-id="${l.id}"><span><b>📖 Lekcija dana: ${esc(l.t)}</b><small>${esc(l.a)} · ~${l.min} min · ${l.q.length} pitanja na kraju${K.done[l.id] ? ' · ✅ pročitano' : ''}</small></span><em>›</em></button>
+  return `<button class="bk-row lk-card" data-x="lkopen" data-id="${l.id}"><span><b>📖 Lekcija dana: ${esc(l.t)}</b><small>${esc(l.a)} · ~${lkMin(l)} min · ${LES_CH[l.id] ? LES_CH[l.id].length + ' poglavlja · ' : ''}${l.q.length} pitanja na kraju${K.done[l.id] ? ' · ✅ pročitano' : ''}</small></span><em>›</em></button>
     <button class="lk-all" data-x="lklist">Sve lekcije (${n}/${LESSONS.length} završeno) ›</button>`;
 }
 function lkListHtml() {
   const K = LKS(), areas = [...new Set(LESSONS.map((l) => l.a))];
   return `<div class="lab-head"><div><b>📖 Lekcije</b><small>${Object.keys(K.done).length}/${LESSONS.length} završeno · redom ili po izboru</small></div><button class="btn small" data-x="lkclose">✕</button></div>` +
-    areas.map((a) => `<div class="lab-sec">${esc(a)}</div>` + LESSONS.filter((l) => l.a === a).map((l) => { const d = K.done[l.id]; return `<button class="bk-row" data-x="lkopen" data-id="${l.id}"><span><b>${d ? '✅ ' : ''}${esc(l.t)}</b><small>~${l.min} min · ${l.q.length} pitanja${d && d.n ? ` · provera ${d.ok}/${d.n}` : ''}</small></span><em>›</em></button>`; }).join('')).join('');
+    areas.map((a) => `<div class="lab-sec">${esc(a)}</div>` + LESSONS.filter((l) => l.a === a).map((l) => { const d = K.done[l.id]; return `<button class="bk-row" data-x="lkopen" data-id="${l.id}"><span><b>${d ? '✅ ' : ''}${esc(l.t)}</b><small>~${lkMin(l)} min · ${l.q.length} pitanja${d && d.n ? ` · provera ${d.ok}/${d.n}` : ''}</small></span><em>›</em></button>`; }).join('')).join('');
+}
+const lkWords = (l) => JSON.stringify(LES_CH[l.id] || l.b).replace(/<[^>]+>/g, ' ').split(/\s+/).length;
+const lkMin = (l) => (LES_CH[l.id] ? Math.max(5, Math.round(lkWords(l) / 120)) : l.min);
+function lkBlock(x) {
+  if (typeof x === 'string') return `<p>${x}</p>`;
+  if (Array.isArray(x)) return `<ul>${x.map((y) => `<li>${y}</li>`).join('')}</ul>`;
+  if (x.tip) return `<div class="lk-tip">💡 ${x.tip}</div>`;
+  if (x.ex) { const e = x.ex; return `<div class="lk-ex"><div class="lk-ex-h">🧪 Primer iz prakse</div><div class="lk-ex-n">${e.n.map((y) => `<div>${y}</div>`).join('')}</div><div class="lk-ex-l">Razmišljanje</div><ol>${e.r.map((y) => `<li>${y}</li>`).join('')}</ol><div class="lk-ex-z">➜ ${e.z}</div></div>`; }
+  return '';
 }
 function lkViewHtml(l) {
-  const K = LKS(), qs = lkQs(l), Q = K.q && K.q.id === l.id ? K.q : null;
-  let h = `<div class="lk-top"><button class="btn small" data-x="lkclose">‹ Nazad</button><small>${esc(l.a)} · ~${l.min} min</small></div><h2 class="lk-h">${esc(l.t)}</h2><p class="lk-uvod">${l.uvod}</p>`;
-  h += l.b.map(([t, c]) => `<div class="lk-sec"><h3>${t}</h3>${Array.isArray(c) ? `<ul>${c.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p>${c}</p>`}</div>`).join('');
+  const K = LKS(), qs = lkQs(l), Q = K.q && K.q.id === l.id ? K.q : null, CH = LES_CH[l.id];
+  let h = `<div class="lk-top"><button class="btn small" data-x="lkclose">‹ Nazad</button><small>${esc(l.a)} · ~${lkMin(l)} min</small></div><h2 class="lk-h">${esc(l.t)}</h2>`;
+  if (CH) {
+    const n = CH.length, pg = Math.min(K.pg || 0, n);
+    h += `<div class="lk-toc">${CH.map((c, i) => `<button class="lk-ti ${i === pg ? 'on' : ''} ${i < pg ? 'past' : ''}" data-x="lkpg" data-i="${i}"><b>${i + 1}</b>${esc(c.t)}</button>`).join('')}<button class="lk-ti ${pg === n ? 'on' : ''}" data-x="lkpg" data-i="${n}"><b>✓</b>Rezime i provera</button></div>`;
+    if (pg < n) {
+      if (pg === 0) h += `<p class="lk-uvod">${l.uvod}</p>`;
+      h += `<div class="lk-sec lk-ch" id="lkCh"><div class="lk-chn">Poglavlje ${pg + 1} od ${n}</div><h3>${CH[pg].t}</h3>${CH[pg].p.map(lkBlock).join('')}</div>`;
+      h += `<div class="ex-nav lk-nav">${pg > 0 ? `<button class="btn" data-x="lkpg" data-i="${pg - 1}">‹ Prethodno</button>` : '<span></span>'}<button class="btn primary" data-x="lkpg" data-i="${pg + 1}">${pg < n - 1 ? 'Dalje ›' : 'Rezime ›'}</button></div>`;
+      return h;
+    }
+  } else {
+    h += `<p class="lk-uvod">${l.uvod}</p>`;
+    h += l.b.map(([t, c]) => `<div class="lk-sec"><h3>${t}</h3>${Array.isArray(c) ? `<ul>${c.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p>${c}</p>`}</div>`).join('');
+  }
   h += `<div class="lk-box ok"><b>💡 Zapamti</b><ul>${l.zap.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
   h += `<div class="lk-box warn"><b>⚠️ Zamke</b><ul>${l.zam.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
   const sc = (l.s || []).map((id) => SCH_BY[id]).filter(Boolean); if (sc.length) h += schLinks(sc);
@@ -228,7 +250,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-x]'); if (!b || b.closest('#sheet')) return;
   const x = b.dataset.x; if (!x.startsWith('lk')) return;
   const K = LKS(), L = LX();
-  if (x === 'lkopen') { K.cur = b.dataset.id; K.q = null; L.um = 'dan'; }
+  if (x === 'lkopen') { K.cur = b.dataset.id; K.q = null; K.pg = 0; L.um = 'dan'; }
   else if (x === 'lklist') { K.list = true; K.cur = null; }
   else if (x === 'lkclose') { if (K.cur) K.cur = null; else K.list = false; }
   else if (x === 'lkq') { const l = LES_BY[b.dataset.id]; K.q = { id: l.id, i: 0, items: lkQs(l).map((q) => { const mk = sqMake(q); return { key: q.key, right: mk.right, opts: mk.opts, ans: null }; }) }; save(false); render(); const t = $('#lkQ'); if (t) t.scrollIntoView({ block: 'start' }); return; }
@@ -238,7 +260,8 @@ document.addEventListener('click', (e) => {
     save(false); render(); const r = $('.qz-res'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
   }
   else if (x === 'lknext') { K.q.i++; if (K.q.i >= K.q.items.length) { const ok = K.q.items.filter((y) => y.opts[y.ans] === y.right).length; K.done[K.q.id] = { d: Date.now(), ok, n: K.q.items.length }; } save(false); render(); const t = $('#lkQ') || $('.kc-score'); if (t) t.scrollIntoView({ block: 'center' }); return; }
-  else if (x === 'lknextl') { const i = LESSONS.findIndex((l) => l.id === K.cur), nx = LESSONS.slice(i + 1).find((l) => !K.done[l.id]) || LESSONS[(i + 1) % LESSONS.length]; K.cur = nx.id; K.q = null; }
+  else if (x === 'lknextl') { const i = LESSONS.findIndex((l) => l.id === K.cur), nx = LESSONS.slice(i + 1).find((l) => !K.done[l.id]) || LESSONS[(i + 1) % LESSONS.length]; K.cur = nx.id; K.q = null; K.pg = 0; }
+  else if (x === 'lkpg') { K.pg = +b.dataset.i; }
   else return;
-  save(false); render(); window.scrollTo(0, 0);
+  save(false); render(); const on = $('.lk-ti.on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 16; window.scrollTo(0, 0);
 });
