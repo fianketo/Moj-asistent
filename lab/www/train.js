@@ -53,6 +53,7 @@ function trAreas() {
   return Object.entries(A).map(([a, x]) => ({ a, ...x, p: x.n ? x.ok / x.n : 0 }));
 }
 function trTab() {
+  if (typeof EXS === 'function') { const E = EXS(); if (E.setup || (E.on && !E.done) || (E.on && E.done)) return exTab(); }
   const L = LX(), T = TR(), D = T.day, t = D.d, bank = sqBank();
   if (!D.queue.length) trBuild(T.goal);
   if (!D.cur && D.i < D.queue.length) trNext();
@@ -76,6 +77,7 @@ function trTab() {
       <p class="meta">${dueLeft ? `Još ${dueLeft} ponavljanja čeka.` : 'Sva ponavljanja za danas su urađena.'} Pitanja koja znaš vraćaju se tek kad počneš da ih zaboravljaš.</p>
       <button class="btn primary" data-x="trmore">➕ Još 10 pitanja</button></div>`;
   }
+  if (typeof exOpenHtml === 'function') h += exOpenHtml();
   // slučaj dana
   const C = L.cs, un = CASES.filter((x) => !C.res[x.id]), cd = un.length ? un[t % un.length] : CASES[t % CASES.length];
   h += `<button class="bk-row tr-case" data-x="trcase" data-id="${cd.id}"><span><b>🩺 Slučaj dana: ${esc(cd.pt)}</b><small>${esc(cd.area)} · ${esc(cd.st.slice(0, 80))}…</small></span>${C.res[cd.id] ? `<i class="kc-mark ok">${C.res[cd.id].ok}/${C.res[cd.id].n}</i>` : ''}<em>›</em></button>`;
