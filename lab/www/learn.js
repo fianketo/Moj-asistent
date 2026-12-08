@@ -208,7 +208,7 @@ function numTab() {
     <div class="nv-top"><div class="seg">${[['z', 'Žena'], ['m', 'Muškarac']].map(([k, t]) => `<button class="${sx === k ? 'on' : ''}" data-x="nsx" data-v="${k}">${t}</button>`).join('')}</div>
       <label class="nv-age"><span>Godine</span><input class="input" inputmode="numeric" data-nv="_age" value="${esc(L.nage)}" placeholder="–"></label></div>
     ${NUM_GROUPS.map(([g, ks], i) => `<details class="nv-grp" ${i === 0 || filled(ks) ? 'open' : ''}><summary><b>${esc(g)}</b><small>${filled(ks) ? filled(ks) + ' uneto' : ks.length + ' analiza'}</small></summary>${ks.map(row).join('')}</details>`).join('')}
-    <div id="nvRes">${numResHtml()}</div>
+    <div id="nvRes">${numResHtml()}</div>${typeof histHtml === 'function' ? histHtml() : ''}
     <p class="h-note">⚕️ Referentni opsezi su orijentacioni za odrasle (zavise od laboratorije i metode) – ako se razlikuju, važi opseg sa tvog nalaza. Hematokrit može da se unese kao 0,42 ili 42.</p>`;
 }
 

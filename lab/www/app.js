@@ -53,8 +53,10 @@ $('#hdInfo').addEventListener('click', () => {
     <div class="lab-pf"><b>Šta radi</b><p>🩺 Simptomi → moguća stanja i koje analize uraditi · 🔬 tumačenje nalaza (↓ N ↑ / − +) · 🎓 kviz slučajeva · 📖 priručnik analiza, obrazaca i stanja sa smernicama i literaturom.</p></div>
     <div class="lab-pf"><b>Namena</b><p>Edukativni alat za stručno usavršavanje laboratorijskih i zdravstvenih radnika. Ne postavlja dijagnozu i ne zamenjuje lekara, kliničku procenu ni referentne vrednosti laboratorije koja je uradila analizu.</p></div>
     <div class="lab-pf"><b>Privatnost</b><p>Sve što označiš ostaje samo na ovom uređaju; aplikacija ne šalje podatke nikuda i radi bez interneta.</p></div>
+    ${typeof bkHtml === 'function' ? bkHtml() : ''}
     <div class="foot"><button class="btn" id="infoMeth">Metodologija i izvori</button><button class="btn primary" id="infoClose">Zatvori</button></div>`, (sh) => {
     sh.querySelector('#infoClose').onclick = closeSheet;
+    if (typeof bkMount === 'function') bkMount(sh);
     sh.querySelector('#infoMeth').onclick = () => { closeSheet(); const L = LB(); L.sub = 'pri'; L.pg = 'izv'; save(); render(); };
   });
 });
