@@ -1188,3 +1188,20 @@ abbr.ab:active { background: var(--accent-soft); }
 .tr-pb i { display: block; height: 100%; } .tr-pb i.h { background: #d93025; } .tr-pb i.w { background: #f9ab00; } .tr-pb i.n { background: #1e8e3e; }
 .tr-ar em { font-style: normal; font-weight: 700; font-size: 13px; width: 40px; text-align: right; }
 @media (prefers-color-scheme: dark) { .tr-fire.on { background: #4a2a00; color: #ffd8a8; } }
+/* gasne analize */
+.abg-u { position: static; margin: 0 0 8px; max-width: 200px; }
+.abg-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+.abg-f { display: flex; flex-direction: column; gap: 3px; background: var(--card); border-radius: 12px; padding: 7px 8px; min-width: 0; }
+.abg-f b { font-size: 14px; display: block; } .abg-f small { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.abg-more .abg-g { padding-bottom: 8px; } .abg-more .abg-f { background: var(--bg); }
+.abg-nv { margin: 2px 0 8px; }
+.abg-sum { border-radius: 16px; padding: 10px 14px; margin: 10px 0 8px; background: var(--card); border-left: 5px solid #1e8e3e; }
+.abg-sum.h { border-left-color: #d93025; } .abg-sum small { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; } .abg-sum b { font-size: 16px; }
+.abg-st { background: var(--card); border-radius: 14px; padding: 9px 12px; margin-bottom: 6px; border-left: 4px solid #1e8e3e; font-size: 14px; line-height: 1.45; }
+.abg-st.h { border-left-color: #d93025; } .abg-st.w { border-left-color: #f29900; }
+.abg-st > b { display: block; font-size: 13px; margin-bottom: 3px; } .abg-st small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+.abg-c { margin-top: 4px; } .abg-c ul { margin: 3px 0 6px; padding-left: 18px; } .abg-c li { margin: 2px 0; }
+.abg-ex { background: var(--card); border-radius: 16px; padding: 10px 14px; margin-bottom: 8px; border: 2px dashed var(--line); }
+.abg-ex small { display: block; font-size: 11px; color: var(--muted); } .abg-ex b { font-size: 15px; } .abg-ex p { margin: 3px 0 0; font-size: 14px; }
+.abg-exl { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.abg-fm p { margin: 6px 0; font-size: 13.5px; line-height: 1.4; } .abg-fm { padding-bottom: 6px; }

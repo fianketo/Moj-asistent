@@ -334,10 +334,10 @@ function sqTab() {
 }
 
 // ================================================================ NAVIGACIJA UNUTAR TABOVA
-const TM = [['mark', '↓N↑ Označi'], ['num', '🔢 Unos nalaza'], ['calc', '🧮 Kalkulatori']];
+const TM = [['mark', '↓N↑ Označi'], ['num', '🔢 Unos nalaza'], ['calc', '🧮 Kalkulatori'], ['abg', '🫁 Gasne']];
 const UM = [['dan', '📅 Danas'], ['qz', '🧪 Obrasci'], ['case', '🩺 Slučaj'], ['sq', '📊 Šeme']];
 const modeNav = (list, cur, x) => `<div class="seg md-seg">${list.map(([k, t]) => `<button class="${cur === k ? 'on' : ''}" data-x="${x}" data-v="${k}">${t}</button>`).join('')}</div>`;
-function tumView() { const L = LX(); return modeNav(TM, L.tm, 'tm') + (L.tm === 'num' ? numTab() : L.tm === 'calc' ? calcTab() : labTum()); }
+function tumView() { const L = LX(); return modeNav(TM, L.tm, 'tm') + (L.tm === 'num' ? numTab() : L.tm === 'calc' ? calcTab() : L.tm === 'abg' && typeof abgTab === 'function' ? abgTab() : labTum()); }
 function uciView() { const L = LX(); return modeNav(UM, L.um, 'um') + (L.um === 'dan' && typeof trTab === 'function' ? trTab() : L.um === 'case' ? (L.cs.cur ? caseView() : caseList()) : L.um === 'sq' ? sqTab() : labQuiz()); }
 function afterRender() { const L = LX(); const c = L.sub === 'uci' ? (L.um === 'sq' ? L.sqc : L.um === 'dan' && L.tr && L.tr.day ? L.tr.day.cur : null) : null; if (c && c.ans != null) { const q = SQ_BY()[c.key]; if (q && q.kind === 'peak') schChartBind($('#view'), q.sc); } if (L.sub === 'tum' && L.tm === 'abg' && typeof abgAfter === 'function') abgAfter(); }
 
