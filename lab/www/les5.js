@@ -1,4 +1,4 @@
-/* Nove lekcije (krug 2): tumorski markeri, plodnost i trudnoća, likvor, punktati, digestivni trakt, lekovi i trovanja. */
+/* Nove lekcije (krug 2): tumorski markeri, plodnost i trudnoća, digestivni trakt, lekovi i trovanja. */
 'use strict';
 const LESSONS2 = [
   { id: 'l_tum', t: 'Tumorski markeri – čemu služe, a kada lažu', a: 'Onkologija', s: ['tumark', 'mijelom'], q: ['p3', 'p4', 'o1', 'o2', 'o3', 'o4'],
@@ -9,14 +9,6 @@ const LESSONS2 = [
     uvod: 'Reproduktivni hormoni se menjaju iz dana u dan, pa jedan nalaz ima smisla samo ako se zna dan ciklusa ili nedelja trudnoće. Ova lekcija objašnjava ciklus, amenoreju, plodnost i praćenje rane trudnoće preko β-hCG.',
     zap: ['Kod svake amenoreje prvo test na trudnoću.', 'FSH visok = problem u jajniku; FSH nizak = problem iznad jajnika.', 'Kod rane trudnoće odlučuje DINAMIKA β-hCG, a ne jedna vrednost.'],
     zam: ['Hormonska kontracepcija menja sve nalaze osovine – tumačiti tek posle prekida.', 'Progesteron „21. dana” važi samo za ciklus od 28 dana.', 'Biotin i heterofilna antitela mogu dati lažan hCG.'] },
-  { id: 'l_likv', t: 'Likvor – meningitis i krvarenje', a: 'Telesne tečnosti', s: ['likvor'], q: ['c1', 'c2', 'c3'],
-    uvod: 'Likvor je bistra tečnost koja okružuje mozak i kičmenu moždinu. Lumbalna punkcija je jedna od najvažnijih hitnih pretraga: za nekoliko minuta razlikuje bakterijski od virusnog meningitisa i otkriva krvarenje koje CT nije pokazao.',
-    zap: ['Kod sumnje na bakterijski meningitis antibiotik se ne odlaže zbog CT-a ili punkcije.', 'Glukoza u likvoru se uvek poredi sa glukozom u krvi uzetoj istovremeno.', 'Ksantohromija razlikuje subarahnoidno krvarenje od traumatske punkcije.'],
-    zam: ['Antibiotik dat pre punkcije menja nalaz – kultura je često negativna.', 'Uzorak koji stoji gubi ćelije (raspadaju se za 1–2 h).', 'Traumatska punkcija lažno podiže ćelije i proteine.'] },
-  { id: 'l_punkt', t: 'Punktati – pleuralni izliv, ascites, zglob', a: 'Telesne tečnosti', s: ['izliv', 'artritis'], q: ['c4', 'c5', 'c6'],
-    uvod: 'Kada se tečnost nakupi u telesnoj šupljini, njena analiza odgovara na dva pitanja: da li je nastala zbog poremećaja pritiska (transudat) ili zbog bolesti same membrane (eksudat), i da li postoji infekcija ili tumor.',
-    zap: ['Pleura: Lightovi kriterijumi; ascites: SAAG.', 'Neutrofili u ascitesu ≥ 250/µL = spontani bakterijski peritonitis.', 'Kristali u zglobu ne isključuju infekciju.'],
-    zam: ['Diuretici mogu „pretvoriti” transudat u lažni eksudat po Lightu.', 'Mokraćna kiselina u serumu tokom napada gihta može biti normalna.', 'Uzorak za ćelije mora biti u EDTA epruveti, a za kulturu u bočicama za hemokulturu.'] },
   { id: 'l_gi', t: 'Digestivni trakt – pankreas, celijakija, kalprotektin', a: 'Gastroenterologija', s: ['pankreas', 'celijak', 'hpylori', 'proliv'], q: ['g1', 'g2', 'g3', 'g4'],
     uvod: 'Laboratorija u gastroenterologiji ima jasne, konkretne zadatke: da potvrdi akutni pankreatitis, otkrije celijakiju, razlikuje zapaljenje creva od funkcionalnih tegoba i dokaže ili isključi Helicobacter pylori.',
     zap: ['Lipaza je bolja od amilaze za pankreatitis.', 'Uz anti-tTG IgA uvek meriti ukupni IgA.', 'Normalan kalprotektin skoro isključuje zapaljensku bolest creva.'],
@@ -81,58 +73,6 @@ Object.assign(LES_CH, {
       '<b>Diskriminatorna zona</b>: iznad određenog nivoa (najčešće 1500–3500 IU/L, prema ustanovi) gestacijska vreća bi trebalo da se vidi transvaginalnim ultrazvukom. Prazna materica iznad tog nivoa je jako sumnjiva na vanmateričnu trudnoću.',
       { ex: { n: ['Žena, 31 god, 6 nedelja od poslednje menstruacije, bol dole levo i oskudno krvarenje', 'β-hCG: 1800 → posle 48 h 2050 IU/L', 'Transvaginalni ultrazvuk: materica prazna, mala količina tečnosti u Duglasovom prostoru'], r: ['Porast od samo 14 % za 48 h – nedovoljan za normalnu trudnoću.', 'Prazna materica uz β-hCG blizu diskriminatorne zone.', 'Bol i tečnost u maloj karlici.'], z: '<b>Visoka sumnja na vanmateričnu trudnoću</b> – hitna ginekološka procena. Kod nestabilne pacijentkinje (ruptura) odmah hirurgija; kod stabilne i niskog hCG moguć metotreksat.' } },
       'Vrlo visok β-hCG za nedelju trudnoće (često > 100 000) uz vaginalno krvarenje, hiperemezu i ranu preeklampsiju sugeriše <b>molu hidatidozu</b>. Posle evakuacije β-hCG se prati do normalizacije, jer perzistentni porast znači gestacijsku trofoblastnu neoplaziju.'
-    ] },
-  ],
-  l_likv: [
-    { t: 'Fiziologija likvora i lumbalna punkcija', p: [
-      'Likvor stvara uglavnom horoidni pleksus u moždanim komorama, oko 500 mL dnevno, a u svakom trenutku ga ima oko 150 mL. Teče kroz komore i subarahnoidni prostor i upija se u venske sinuse. Krvno-moždana barijera određuje njegov sastav: proteina je oko 200 puta manje nego u plazmi, a glukoza je oko <b>60–70 % glukoze u krvi</b>.',
-      'Normalan likvor:',
-      ['bistar i bezbojan, pritisak otvaranja 10–20 cm H₂O (pacijent na boku);', 'ćelije: 0–5 /µL, samo limfociti i monociti, bez neutrofila;', 'proteini: 0,15–0,45 g/L;', 'glukoza: > 2,5 mmol/L, odnos likvor/serum > 0,6.'],
-      'Pre punkcije se uzima <b>krv za glukozu</b>, jer glukoza u likvoru nema smisla bez istovremene glukoze u krvi. CT pre punkcije potreban je kod znakova povišenog intrakranijalnog pritiska ili mase: poremećaj svesti, žarišni neurološki ispadi, edem papile, napadi, imunosupresija.',
-      { tip: 'Uzorak se nosi u laboratoriju ODMAH. Ćelije u likvoru se raspadaju za 1–2 h (malo proteina koji ih štite), a neke bakterije (meningokok) brzo propadaju na hladnom – likvor za kulturu se ne stavlja u frižider.' }
-    ] },
-    { t: 'Meningitis – bakterijski, virusni, TBC', p: [
-      'Tumačenje se zasniva na četiri parametra: broj i vrsta ćelija, proteini i glukoza.',
-      ['<b>Bakterijski</b>: mutan likvor, stotine do desetine hiljada ćelija, <b>neutrofili</b>, proteini > 1 g/L, <b>glukoza niska</b> (odnos < 0,4). Bakterije i neutrofili troše glukozu, a oštećena barijera smanjuje njen transport. Laktat u likvoru > 3,5–4 mmol/L snažno govori za bakterijski uzrok. Bojenje po Gramu, kultura, PCR, antigeni.', '<b>Virusni (aseptički)</b>: bistar, desetine do stotine ćelija, <b>limfociti</b> (u prvih 24–48 h mogu dominirati neutrofili), proteini blago povišeni, <b>glukoza normalna</b>. Najčešće enterovirusi; PCR za HSV, VZV, enteroviruse.', '<b>Tuberkulozni i gljivični</b>: subakutni tok (dani do nedelje), limfociti, proteini jako visoki (često > 2 g/L), glukoza niska. Kod HIV-a misliti na kriptokok (antigen u likvoru, visok pritisak otvaranja).'],
-      '<b>Herpesni encefalitis</b> (HSV-1) daje limfocitni likvor, često sa eritrocitima, uz poremećaj svesti, napade i promene na MR temporalnih režnjeva. PCR može biti negativan u prva 72 h – <b>aciklovir se daje na sumnju</b>.',
-      { ex: { n: ['Student, 19 god, groznica, glavobolja, ukočen vrat, petehije po nogama', 'Glukoza u krvi 6,0 mmol/L', 'Likvor: mutan, 3100 ćelija/µL (92 % neutrofili)', 'Proteini 3,1 g/L, glukoza 0,9 mmol/L, laktat 9'], r: ['Odnos glukoze 0,9 / 6,0 = 0,15 – izrazito nizak.', 'Neutrofilni likvor, visoki proteini i laktat → bakterijski meningitis.', 'Petehije i mlad čovek → meningokok.'], z: '<b>Meningokokni meningitis</b>. Ceftriakson i deksametazon odmah (idealno posle hemokulture, ali bez odlaganja). Hemoprofilaksa bliskih kontakata i prijava.' } }
-    ] },
-    { t: 'Krv u likvoru', p: [
-      'Krv u likvoru ima dva moguća izvora: <b>subarahnoidno krvarenje (SAH)</b>, najčešće iz rupturirane aneurizme, ili <b>traumatsku punkciju</b> (igla je oštetila mali krvni sud). Razlikovanje je od životnog značaja.',
-      ['<b>Pad broja eritrocita</b> od 1. do 4. epruvete govori u prilog traumatske punkcije, ali nije potpuno pouzdan.', '<b>Ksantohromija</b> – žuta boja supernatanta posle centrifugiranja. Nastaje kada se eritrociti u likvoru razgrađuju, a hemoglobin pretvara u oksihemoglobin, pa u <b>bilirubin</b>. To traje oko <b>12 sati</b>, pa se punkcija radi najmanje 12 h od početka glavobolje. Ksantohromija ostaje do 2 nedelje. Najpouzdanije se dokazuje spektrofotometrijom.', 'Traumatska punkcija nema ksantohromiju ako se likvor odmah centrifugira (krv nije imala vremena da se razgradi).'],
-      'Savremeni CT u prvih 6 sati otkriva skoro svaki SAH, pa se punkcija koristi kada je CT urađen kasnije ili je nejasan. Kod traumatske punkcije broj leukocita se koriguje: oko 1 leukocit na svakih 500–1000 eritrocita potiče iz krvi.',
-      { tip: 'Ksantohromiju mogu dati i jako visoki proteini u likvoru (> 1,5 g/L), teška žutica (bilirubin u serumu) i karotenemija. Zato se uvek gleda i klinička slika.' }
-    ] },
-    { t: 'Proteini, oligoklonske trake i ostalo', p: [
-      ['<b>Visoki proteini bez ćelija (albuminocitološka disocijacija)</b> – tipično za <b>Gijen-Bareov sindrom</b> (posle 1. nedelje bolesti), ali i za blok spinalnog kanala (tumor) i dijabetesnu radikulopatiju.', '<b>Oligoklonske trake</b> – IgG koji se stvara unutar centralnog nervnog sistema vidi se kao trake u likvoru koje ne postoje u serumu (izoelektrično fokusiranje likvora i seruma istovremeno). Prisutne su kod > 95 % bolesnika sa <b>multiplom sklerozom</b> i ulaze u dijagnostičke kriterijume. Javljaju se i kod infekcija CNS-a i neurosifilisa.', '<b>IgG indeks</b> = (IgG likvor / IgG serum) / (albumin likvor / albumin serum) – > 0,7 znači stvaranje IgG u CNS-u.', '<b>Odnos albumina likvor/serum</b> – mera oštećenja barijere.', '<b>Citologija likvora</b> – maligne ćelije kod karcinomatoznog meningitisa (potrebno je više punkcija i veća količina likvora).'],
-      '<b>Curenje likvora</b> (iz nosa ili uha posle traume ili operacije) dokazuje se <b>β2-transferinom</b> (beta-trace proteinom), koji postoji u likvoru, a ne u sluzi. Merenje glukoze trakom je nepouzdano.'
-    ] },
-  ],
-  l_punkt: [
-    { t: 'Kako nastaje izliv', p: [
-      'Tečnost stalno prolazi iz kapilara u serozne šupljine i vraća se limfom. Ravnotežu određuju <b>hidrostatski pritisak</b> (gura tečnost napolje), <b>onkotski pritisak</b> proteina plazme (vuče je unutra) i <b>propustljivost membrane</b>.',
-      ['<b>Transudat</b> – membrana je zdrava, ali je poremećen pritisak: srčana insuficijencija (hidrostatski ↑), ciroza i nefrotski sindrom (onkotski ↓), hipoalbuminemija. Tečnost je siromašna proteinima i ćelijama. Lečenje je lečenje osnovne bolesti.', '<b>Eksudat</b> – oštećena je sama membrana ili je blokirana limfna drenaža: infekcija (parapneumonični izliv, empijem, TBC), tumor, plućna embolija, autoimunske bolesti, pankreatitis. Tečnost je bogata proteinima i ćelijama; potrebna je dalja obrada.'],
-      'Prvo pitanje kod svakog izliva je zato: <b>transudat ili eksudat?</b> Za pleuru se koriste Lightovi kriterijumi, a za ascites SAAG.'
-    ] },
-    { t: 'Pleuralni izliv', p: [
-      '<b>Lightovi kriterijumi</b> – izliv je EKSUDAT ako je ispunjen bar jedan:',
-      ['proteini izliv / proteini serum > 0,5;', 'LDH izliv / LDH serum > 0,6;', 'LDH u izlivu > 2/3 gornje referentne granice LDH u serumu.'],
-      'Osetljivost je skoro 100 % za eksudat, ali oko 25 % transudata kod srčane insuficijencije lečene diureticima pogrešno ispadne „eksudat” (diuretici koncentrišu izliv). Tada pomaže <b>gradijent albumina serum − izliv > 12 g/L</b> (ili NT-proBNP u serumu), koji potvrđuje transudat.',
-      'Dalja analiza eksudata:',
-      ['<b>pH < 7,2 i glukoza < 3,3 mmol/L</b> u parapneumoničnom izlivu → komplikovani izliv ili empijem → <b>drenaža</b>. pH se meri u gasnom analizatoru, u heparinskom špricu bez vazduha.', '<b>Niska glukoza</b> takođe kod reumatoidnog artritisa (vrlo niska), TBC, tumora, rupture jednjaka.', '<b>Limfociti > 50 %</b> → TBC (adenozin-deaminaza > 40 U/L), tumor, limfom, posle operacije srca.', '<b>Citologija</b> → maligne ćelije (osetljivost ~60 %, raste sa ponavljanjem).', '<b>Trigliceridi > 1,24 mmol/L</b> → hilotoraks (oštećenje torakalnog kanala – limfom, trauma); mlečna tečnost.', '<b>Hematokrit izliva > 50 % hematokrita krvi</b> → hemotoraks.', '<b>Amilaza</b> visoka → pankreatitis ili ruptura jednjaka.']
-    ] },
-    { t: 'Ascites i SAAG', p: [
-      'Za ascites Lightovi kriterijumi nisu dobri. Koristi se <b>SAAG</b> (serum-ascites albumin gradijent) = albumin u serumu − albumin u ascitesu (uzorci istog dana). SAAG direktno odražava pritisak u portnom krvotoku:',
-      ['<b>SAAG ≥ 11 g/L → portna hipertenzija</b>: ciroza (proteini u ascitesu < 25 g/L), srčani ascites i Budd-Chiari (proteini > 25 g/L – zdrava jetra propušta proteine u limfu).', '<b>SAAG < 11 g/L → bez portne hipertenzije</b>: peritonealna karcinomatoza, TBC peritonitis, pankreasni ascites, nefrotski sindrom.'],
-      'Kod svakog bolesnika sa cirozom i ascitesom koji je primljen u bolnicu ili mu se stanje pogoršalo (groznica, bol, encefalopatija, pogoršanje funkcije bubrega) radi se dijagnostička punkcija. <b>Spontani bakterijski peritonitis (SBP)</b>: <b>neutrofili ≥ 250/µL</b> u ascitesu, bez hirurškog uzroka. Kultura se uzima u bočice za hemokulturu pored kreveta (povećava osetljivost), ali je često negativna. Lečenje počinje odmah: cefalosporin 3. generacije i albumin (smanjuje rizik od hepatorenalnog sindroma).',
-      { tip: 'Ako u ascitesu ima više vrsta bakterija, glukoza < 2,8 mmol/L, LDH viši od serumskog ili proteini > 10 g/L – misliti na SEKUNDARNI peritonitis (perforacija creva) koji zahteva hirurga, a ne samo antibiotik.' }
-    ] },
-    { t: 'Zglobna tečnost', p: [
-      'Punkcija otečenog zgloba je najvažnija pretraga kod akutnog monoartritisa, jer je najopasniji uzrok – <b>septički artritis</b> – razara zglob za nekoliko dana.',
-      ['<b>Normalna / neinflamatorna</b> (artroza, trauma): bistra, viskozna, < 2000 leukocita/µL, < 25 % neutrofila.', '<b>Inflamatorna</b> (giht, pseudogiht, reumatoidni artritis, spondiloartritisi): mutna, 2000–50 000 leukocita, pretežno neutrofili.', '<b>Septička</b>: gnojna, obično > 50 000 (često > 100 000) leukocita, > 90 % neutrofila. Ali i manji broj ne isključuje infekciju (veštački zglob, imunosupresija, gonokok). Obavezno bojenje po Gramu i kultura.', '<b>Hemartroza</b>: trauma (prelom, ligament), hemofilija, antikoagulansi.'],
-      '<b>Kristali</b> se gledaju polarizacionim mikroskopom:',
-      ['<b>Mononatrijum-urat (giht)</b>: igličasti, <b>jako negativno dvolomni</b> (žuti kada su paralelni sa osom kompenzatora).', '<b>Kalcijum-pirofosfat (pseudogiht, CPPD)</b>: kratki romboidni, <b>slabo pozitivno dvolomni</b> (plavi kada su paralelni). Česti kod starijih, u kolenu i ručnom zglobu; hondrokalcinoza na snimku. Kod mlađih tražiti hemohromatozu, hiperparatireoidizam, hipomagnezijemiju.'],
-      { ex: { n: ['Muškarac, 58 god, posle večere sa alkoholom: bolan, crven, otečen palac stopala', 'Mokraćna kiselina u serumu 380 µmol/L (normalna)', 'Punktat: 18 000 leukocita/µL, igličasti negativno dvolomni kristali, Gram negativan'], r: ['Tipična lokalizacija i okidač (alkohol, obilan obrok).', 'Kristali urata u punktatu = dijagnoza gihta.', 'Normalna mokraćna kiselina u napadu ne isključuje giht – tokom napada se urat taloži, pa njegov nivo u serumu pada.'], z: '<b>Akutni napad gihta</b>. Kolhicin, NSAIL ili kortikosteroid. Mokraćnu kiselinu izmeriti ponovo 2–4 nedelje posle napada; terapija za snižavanje (alopurinol) ima cilj < 360 µmol/L.' } }
     ] },
   ],
   l_gi: [
