@@ -134,17 +134,27 @@ Object.assign(LAB_INFO, {
 // ---------------- prikaz
 const liNum = (x) => (typeof fx === 'function' ? fx(x, x < 10 ? (x < 1 ? 2 : 1) : 0) : String(x));
 const liRange = (g, u) => (g[0] == null ? `< ${liNum(g[1])}` : g[1] == null ? `≥ ${liNum(g[0])}` : `${liNum(g[0])}–${liNum(g[1])}`) + (u ? ' ' + u : '');
-function liBand(id, v) { const I = LAB_INFO[id]; if (!I || v == null) return null; if (id === 'hct' && v > 1.5) v /= 100; return I.g.find((g) => (g[0] == null || v >= g[0]) && (g[1] == null || v < g[1])) || null; }
+const liH = (s) => esc(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
+const liUnit = (id) => (typeof NUMREF !== 'undefined' && NUMREF[id] ? (Array.isArray(NUMREF[id]) ? NUMREF[id][2] : NUMREF[id].u) : (LAB_INFO[id] && LAB_INFO[id].u) || '');
+const LI_OK = /^(Terapijski|Niži terapijski|Dovoljan|Iznad cilja za)/;
+function liCls(id, g) {
+  if (LI_OK.test(g[2])) return 'n';
+  const r = typeof NUMREF !== 'undefined' && NUMREF[id] && typeof nref === 'function' ? nref(id, 'z') : null;
+  if (r) return g[0] != null && g[0] >= r.hi ? 'h' : 'l';
+  return g[0] == null ? 'l' : 'h';
+}
+function liBand(id, v) { const I = LAB_INFO[id]; if (!I || !I.g || v == null) return null; if (id === 'hct' && v > 1.5) v /= 100; return I.g.find((g) => (g[0] == null || v >= g[0]) && (g[1] == null || v < g[1])) || null; }
 function labInfoHtml(a, v, f) {
   const I = LAB_INFO[a.id]; if (!I) return '';
-  const u = typeof NUMREF !== 'undefined' && NUMREF[a.id] ? (Array.isArray(NUMREF[a.id]) ? NUMREF[a.id][2] : NUMREF[a.id].u) : '';
+  const u = liUnit(a.id);
   const cur = v != null ? liBand(a.id, v) : null;
-  let h = `<div class="lab-pf"><b>🔬 Šta je i šta meri</b><p>${esc(I.s)}</p></div>`;
-  if (I.k) h += `<div class="lab-pf"><b>🎯 Kada se traži</b><p>${esc(I.k)}</p></div>`;
-  h += `<div class="lab-pf"><b>📏 Tumačenje po visini</b><div class="li-tab">${I.g.map((g) => `<div class="li-row ${g === cur ? 'on' : ''} ${g[0] != null && typeof nref === 'function' && nref(a.id, 'z') && g[0] >= nref(a.id, 'z').hi ? 'h' : 'l'}"><span class="li-r">${esc(liRange(g, u))}</span><span><b>${esc(g[2])}</b><br>${esc(g[3])}</span></div>`).join('')}</div></div>`;
+  let h = `<div class="lab-pf"><b>🔬 Šta je i šta meri</b><p>${liH(I.s)}</p></div>`;
+  if (I.k) h += `<div class="lab-pf"><b>🎯 Kada se traži</b><p>${liH(I.k)}</p></div>`;
+  if (I.g && I.g.length) h += `<div class="lab-pf"><b>📏 Tumačenje po visini</b><div class="li-tab">${I.g.map((g) => `<div class="li-row ${g === cur ? 'on' : ''} ${liCls(a.id, g)}"><span class="li-r">${esc(liRange(g, u))}</span><span><b>${esc(g[2])}</b>${g[3] ? '<br>' + liH(g[3]) : ''}</span></div>`).join('')}</div></div>`;
+  if (I.t && I.t.length) h += `<div class="lab-pf"><b>🧭 Tumačenje</b>${I.t.map((x) => `<p>${liH(x)}</p>`).join('')}</div>`;
   const nx = [I.dh && (!f || f === 'h') ? ['↑', I.dh] : null, I.dl && (!f || f === 'l') ? ['↓', I.dl] : null].filter(Boolean);
-  if (nx.length) h += `<div class="lab-pf"><b>➡️ Šta dalje</b>${nx.map(([s, t]) => `<p>${nx.length > 1 ? `<b>${s}</b> ` : ''}${esc(t)}</p>`).join('')}</div>`;
-  if (I.p) h += `<div class="lab-pf li-warn"><b>⚠️ Uzorak i zamke</b><p>${esc(I.p)}</p></div>`;
+  if (nx.length) h += `<div class="lab-pf"><b>➡️ Šta dalje</b>${nx.map(([s, t]) => `<p>${nx.length > 1 ? `<b>${s}</b> ` : ''}${liH(t)}</p>`).join('')}</div>`;
+  if (I.p) h += `<div class="lab-pf li-warn"><b>⚠️ Uzorak i zamke</b><p>${liH(I.p)}</p></div>`;
   return h;
 }
 function numInfoHtml(dev, L) {
@@ -152,7 +162,7 @@ function numInfoHtml(dev, L) {
     const a = LAB_BY[k], v = num(L.nv[k]), f = nflag(k, v, L.nsx), g = liBand(k, v), I = LAB_INFO[k], r = nref(k, L.nsx);
     const nx = f === 'h' ? I.dh : I.dl;
     return `<details class="li-card ${f}" ${i < 4 ? 'open' : ''}><summary><span class="lab-chip ${f}">${esc(a.ab)} ${esc(L.nv[k])} ${f === 'h' ? '↑' : '↓'}</span><b>${esc(g ? g[2] : f === 'h' ? 'Povišeno' : 'Sniženo')}</b></summary>
-      <p>${esc(g ? g[3] : (f === 'h' ? a.hi : a.lo))}</p>${nx ? `<p class="li-next">➡️ ${esc(nx)}</p>` : ''}${I.p ? `<p class="li-p">⚠️ ${esc(I.p)}</p>` : ''}
+      <p>${g && g[3] ? liH(g[3]) : esc(f === 'h' ? a.hi : a.lo)}</p>${nx ? `<p class="li-next">➡️ ${liH(nx)}</p>` : ''}${I.p ? `<p class="li-p">⚠️ ${liH(I.p)}</p>` : ''}
       <button class="lab-link" data-x="ana" data-id="${k}" data-v="${esc(L.nv[k])}">Sve o analizi (${esc(nrefTxt(r))} ${esc(r.u)}) ›</button></details>`;
   });
   return cards.length ? `<div class="lab-sec">Šta znače tvoje vrednosti</div>${cards.join('')}` : '';
