@@ -273,11 +273,11 @@ function labMethod() {
 }
 
 // opis jedne analize (priručnik, simptomi)
-function labAnaHtml(a) {
+function labAnaHtml(a, v) {
   const inP = LAB_P.filter((p) => p.n[a.id] || p.o[a.id]);
   const inS = typeof SYM_COND !== 'undefined' ? SYM_COND.filter((c) => c.labs.includes(a.id)) : [];
-  return `<div class="lab-pf"><b><span class="lab-chip h">${a.q ? '+' : '↑'}</span> ${a.q ? 'Pozitivan' : 'Povišen'}</b><p>${esc(a.hi)}</p></div>
-    ${a.lo && !(a.q && /nema kliničkog/.test(a.lo)) ? `<div class="lab-pf"><b><span class="lab-chip l">${a.q ? '−' : '↓'}</span> ${a.q ? 'Negativan' : 'Snižen'}</b><p>${esc(a.lo)}</p></div>` : ''}
+  return `${typeof labInfoHtml === 'function' ? labInfoHtml(a, v) : ''}<div class="lab-pf"><b><span class="lab-chip h">${a.q ? '+' : '↑'}</span> ${a.q ? 'Svi uzroci – pozitivan' : 'Svi uzroci – povišen'}</b><p>${esc(a.hi)}</p></div>
+    ${a.lo && !(a.q && /nema kliničkog/.test(a.lo)) ? `<div class="lab-pf"><b><span class="lab-chip l">${a.q ? '−' : '↓'}</span> ${a.q ? 'Negativan' : 'Svi uzroci – snižen'}</b><p>${esc(a.lo)}</p></div>` : ''}
     ${inP.length ? `<div class="lab-pf"><b>Deo obrazaca</b><p>${inP.map((p) => `<button class="lab-link" data-lab="pat" data-id="${p.id}">${esc(p.name)}${p.n[a.id] ? ' ★' : ''}</button>`).join('')}</p></div>` : ''}
     ${typeof SCH !== 'undefined' ? schLinks(schFor(a.id)) : ''}
     ${inS.length ? `<div class="lab-pf"><b>Preporučuje se kod</b><p class="meta">${inS.map((c) => esc(c.name)).join(' · ')}</p></div>` : ''}`;

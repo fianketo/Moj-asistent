@@ -189,6 +189,7 @@ function numResHtml() {
   let h = crit.length ? `<div class="nv-crit">🚨 <b>Kritična vrednost:</b> ${esc(crit.join(' · '))} – zahteva hitnu reakciju</div>` : '';
   h += `<div class="lab-sec">Van referentnog opsega (${dev.length} od ${ids.length})</div>`;
   h += dev.length ? `<div class="lab-sel">${dev.map((k) => { const r = nref(k, sx), n = num(L.nv[k]), pct = m[k] === 'h' ? (r.hi > 0 && r.hi !== INF ? Math.round((n / r.hi - 1) * 100) : 0) : Math.round((1 - n / r.lo) * 100); return `<button class="lab-chip ${m[k]}" data-x="ana" data-id="${k}">${esc(LAB_BY[k].ab)} ${arw(k, m[k])} <small>${pct > 0 ? (m[k] === 'h' ? '+' : '−') + pct + ' %' : ''}</small></button>`; }).join('')}</div>` : '<div class="lab-ok">✅ Sve unete vrednosti su u referentnim granicama.</div>';
+  if (dev.length && typeof numInfoHtml === 'function') h += numInfoHtml(dev, L);
   const der = numDerived(L);
   if (der.length) h += '<div class="lab-sec">Izračunato iz tvojih brojeva</div>' + der.map(({ c, r }) => `<${c.id ? `button data-x="calc" data-id="${c.id}"` : 'div'} class="nv-der ${r.cls}"><b>${esc(c.name)}</b><span><i>${esc(r.val)}</i> ${esc(r.txt)}</span></${c.id ? 'button' : 'div'}>`).join('');
   const res = labMatch(m).slice(0, 3);
@@ -351,7 +352,7 @@ document.addEventListener('click', (e) => {
   if (x === 'tm') { L.tm = b.dataset.v; save(false); render(); return window.scrollTo(0, 0); }
   if (x === 'um') { L.um = b.dataset.v; save(false); render(); return window.scrollTo(0, 0); }
   if (x === 'calc') return calcOpen(b.dataset.id);
-  if (x === 'ana') { const a = LAB_BY[b.dataset.id]; return labSheetOpen(`<h3>${esc(a.name)} <span class="lab-ab">${esc(a.ab)}</span></h3><p class="meta" style="margin:-4px 0 8px">Ref. ${esc(a.ref)}</p>${labAnaHtml(a)}`); }
+  if (x === 'ana') { const a = LAB_BY[b.dataset.id], v = b.dataset.v != null ? num(b.dataset.v) : null; return labSheetOpen(`<h3>${esc(a.name)} <span class="lab-ab">${esc(a.ab)}</span></h3><p class="meta" style="margin:-4px 0 8px">Ref. ${esc(a.ref)}</p>${labAnaHtml(a, v)}`); }
   if (x === 'nsx') { L.nsx = b.dataset.v; save(false); return render(); }
   if (x === 'nclear') { if (!confirm('Obrisati sve unete vrednosti?')) return; L.nv = {}; save(false); return render(); }
   if (x === 'tomark') { L.m = {}; for (const [k, v] of Object.entries(L.nv)) { const n = num(v); if (n != null && NUMREF[k]) L.m[k] = nflag(k, n, L.nsx); } L.tm = 'mark'; L.g = 'oznaceno'; save(false); render(); return window.scrollTo(0, 0); }
