@@ -155,6 +155,7 @@ function labInfoHtml(a, v, f) {
   const nx = [I.dh && (!f || f === 'h') ? ['↑', I.dh] : null, I.dl && (!f || f === 'l') ? ['↓', I.dl] : null].filter(Boolean);
   if (nx.length) h += `<div class="lab-pf"><b>➡️ Šta dalje</b>${nx.map(([s, t]) => `<p>${nx.length > 1 ? `<b>${s}</b> ` : ''}${liH(t)}</p>`).join('')}</div>`;
   if (I.p) h += `<div class="lab-pf li-warn"><b>⚠️ Uzorak i zamke</b><p>${liH(I.p)}</p></div>`;
+  if (typeof lesAnHtml === 'function') h += lesAnHtml(a.id);
   return h;
 }
 function numInfoHtml(dev, L) {

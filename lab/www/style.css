@@ -1280,3 +1280,20 @@ abbr.ab:active { background: var(--accent-soft); }
 .li-card summary b { font-size: 15px; } .li-card p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.45; }
 .li-next { background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; } .li-p { color: var(--muted); font-size: 13.5px !important; }
 .li-card .lab-link { margin-top: 8px; }
+
+/* Lekcije – mehanizmi */
+.lk-key { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--accent); border-radius: 14px; padding: 10px 12px; margin: 8px 0 12px; font-size: 15px; line-height: 1.45; font-weight: 600; }
+.lk-key > span { font-size: 18px; line-height: 1.2; }
+.lk-flow { border-radius: 14px; background: var(--card2); padding: 10px 12px 12px; margin: 6px 0 12px; }
+.lk-flow-h { font-weight: 800; font-size: 14px; margin-bottom: 8px; }
+.lk-fs { background: var(--card); border: 1.5px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 7px 10px; font-size: 14.5px; line-height: 1.4; }
+.lk-fa { text-align: center; color: var(--accent); font-weight: 800; line-height: 1; margin: 3px 0; }
+.lk-fz { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 14.5px; line-height: 1.45; }
+.lk-cmp { margin: 6px 0 12px; }
+.lk-cmp-w { overflow-x: auto; border: 1.5px solid var(--line); border-radius: 12px; }
+.lk-cmp table { border-collapse: collapse; width: 100%; font-size: 13.5px; line-height: 1.35; }
+.lk-cmp th, .lk-cmp td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.lk-cmp thead th { background: var(--card2); font-size: 12.5px; }
+.lk-cmp tbody th { font-weight: 800; background: var(--card2); width: 96px; min-width: 78px; hyphens: auto; }
+.lk-cmp tr:last-child th, .lk-cmp tr:last-child td { border-bottom: 0; }
+.lk-go-an { display: block; text-align: left; margin-top: 6px; border-radius: 10px; padding: 7px 10px; line-height: 1.35; }

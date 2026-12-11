@@ -209,6 +209,9 @@ function lkBlock(x) {
   if (typeof x === 'string') return `<p>${x}</p>`;
   if (Array.isArray(x)) return `<ul>${x.map((y) => `<li>${y}</li>`).join('')}</ul>`;
   if (x.tip) return `<div class="lk-tip">💡 ${x.tip}</div>`;
+  if (x.key) return `<div class="lk-key"><span>🔑</span><div>${x.key}</div></div>`;
+  if (x.flow) { const f = x.flow; return `<div class="lk-flow">${f.t ? `<div class="lk-flow-h">⚙️ ${f.t}</div>` : ''}${f.s.map((y, i) => `${i ? '<div class="lk-fa">↓</div>' : ''}<div class="lk-fs">${y}</div>`).join('')}${f.z ? `<div class="lk-fz">${f.z}</div>` : ''}</div>`; }
+  if (x.cmp) { const c = x.cmp; return `<div class="lk-cmp">${c.t ? `<div class="lk-flow-h">📊 ${c.t}</div>` : ''}<div class="lk-cmp-w"><table style="min-width:${c.h.length >= 4 ? c.h.length * 118 : 0}px"><thead><tr>${c.h.map((y) => `<th>${y}</th>`).join('')}</tr></thead><tbody>${c.r.map((r) => `<tr>${r.map((y, i) => (i ? `<td>${y}</td>` : `<th>${y}</th>`)).join('')}</tr>`).join('')}</tbody></table></div></div>`; }
   if (x.ex) { const e = x.ex; return `<div class="lk-ex"><div class="lk-ex-h">🧪 Primer iz prakse</div><div class="lk-ex-n">${e.n.map((y) => `<div>${y}</div>`).join('')}</div><div class="lk-ex-l">Razmišljanje</div><ol>${e.r.map((y) => `<li>${y}</li>`).join('')}</ol><div class="lk-ex-z">➜ ${e.z}</div></div>`; }
   return '';
 }
@@ -264,4 +267,30 @@ document.addEventListener('click', (e) => {
   else if (x === 'lkpg') { K.pg = +b.dataset.i; }
   else return;
   save(false); render(); const on = $('.lk-ti.on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 16; window.scrollTo(0, 0);
+});
+
+/* Veza analiza → lekcije o mehanizmu (dugme u priručniku analize). */
+const LES_AN = {
+  l_eritro: 'hb er hct ret epo methb mcv', l_b12: 'b12 fol mma hcy ifat apca mcv', l_talas: 'hbelfo er mcv sickle', l_hemost: 'tr vwfa vwfag ddim fib f13 f12 at3 protc prots aptt',
+  l_ca: 'ca caion p mg pth vitd calc uca balp', l_lipo: 'chol ldl hdl tg apob apoa1 lpa', l_enz: 'ast alt ck ldh amil lip ckmb myo aldol ggt alp trop', l_bilm: 'bil dbil ibil ubil',
+  l_osov: 'tsh ft4 kort acth lh fsh prl testo shbg', l_ins: 'glu ins cpep homa hba1c ogtt uket fruk', l_steroid: 'kort acth aldo renin ohp17 dheas andro testo', l_tirmeh: 'tsh ft4 ft3 t3 t4 rt3 atpo tgb tgat trab',
+  l_kks: 'hb er hct mcv mch rdw le neu ly mo eo tr', l_anem: 'hb mcv ret', l_fe: 'fe tibc tsat ferit trf stfr uibc', l_hemol: 'ldh hapt ret bil', l_koag: 'inr aptt tt f5 f7 f8 f9 f10 f11 la',
+  l_tromb: 'ddim at3 protc prots apcr la acl b2gp', l_jetra: 'ast alt ggt alp bil dbil alb', l_bub: 'krea urea egfr cysc', l_na: 'na osm uosm', l_k: 'k ca mg', l_ab: 'hco3 lakt cl',
+  l_glu: 'glu hba1c ogtt', l_stit: 'tsh ft4 ft3 atpo trab', l_nadb: 'kort acth aldo renin metn nmetn', l_srce: 'trop bnp chol ldl ck', l_upal: 'crp pct se fib',
+  l_hipof: 'prl gh igf1 adh mprl', l_plod: 'fsh lh e2 prog amh bhcg', l_tum: 'cea ca199 ca125 psa afp ca153',
+};
+let LES_AN_BY = null;
+function lesForAn(id) {
+  if (!LES_AN_BY) { LES_AN_BY = {}; for (const [l, ids] of Object.entries(LES_AN)) if (LES_BY[l]) for (const a of ids.split(' ')) (LES_AN_BY[a] = LES_AN_BY[a] || []).push(l); }
+  return (LES_AN_BY[id] || []).slice(0, 3).map((l) => LES_BY[l]);
+}
+function lesAnHtml(id) {
+  const ls = lesForAn(id); if (!ls.length) return '';
+  return `<div class="lab-pf"><b>📖 Nauči mehanizam</b>${ls.map((l) => `<button class="lab-link lk-go-an" data-x="lkgo" data-id="${l.id}">${esc(l.t)} ›</button>`).join('')}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-x="lkgo"]'); if (!b) return;
+  const K = LKS(), L = LX();
+  if (typeof closeSheet === 'function') closeSheet();
+  K.cur = b.dataset.id; K.q = null; K.pg = 0; K.list = false; L.um = 'dan'; L.sub = 'uci'; save(false); render(); window.scrollTo(0, 0);
 });
