@@ -271,6 +271,8 @@ document.addEventListener('click', (e) => {
 
 /* Veza analiza → lekcije o mehanizmu (dugme u priručniku analize). */
 const LES_AN = {
+  l_hashi: 'tsh ft4 atpo tgat', l_graves: 'trab ft3 t3 ft4', l_stittrud: 'tsh ft4 trab', l_cvor: 'tgb tgat calc', l_ir: 'homa tyg ins tg hdl', l_pcos: 'fai amh ohp17 testo shbg',
+  l_dmtip: 'cpep gad ia2 iaa znt8', l_gdm: 'ogtt glu hba1c fruk', l_adins: 'synk kort acth', l_kusing: 'skort ufc dst1 kort', l_aldo: 'arr aldo renin', l_incid: 'dst1 metn nmetn dheas',
   l_trc: 'tr', l_leuk: 'le neu ly mo eo', l_transf: 'dat iat', l_hemokr: 'ferit tsat fe', l_tubul: 'k na cl hco3 uk una ucl umg', l_amon: 'amon', l_laktat: 'lakt',
   l_urat: 'uric uua', l_ishr: 'alb prealb p mg', l_andro: 'testo ftesto shbg dheas lh fsh andro', l_kost: 'alp balp ctx p1np vitd ostc', l_kateh: 'metn nmetn kat24 vma hiaa cga gastrin katp',
   l_vodaend: 'na osm uosm adh',
