@@ -271,6 +271,9 @@ document.addEventListener('click', (e) => {
 
 /* Veza analiza → lekcije o mehanizmu (dugme u priručniku analize). */
 const LES_AN = {
+  l_trc: 'tr', l_leuk: 'le neu ly mo eo', l_transf: 'dat iat', l_hemokr: 'ferit tsat fe', l_tubul: 'k na cl hco3 uk una ucl umg', l_amon: 'amon', l_laktat: 'lakt',
+  l_urat: 'uric uua', l_ishr: 'alb prealb p mg', l_andro: 'testo ftesto shbg dheas lh fsh andro', l_kost: 'alp balp ctx p1np vitd ostc', l_kateh: 'metn nmetn kat24 vma hiaa cga gastrin katp',
+  l_vodaend: 'na osm uosm adh',
   l_eritro: 'hb er hct ret epo methb mcv', l_b12: 'b12 fol mma hcy ifat apca mcv', l_talas: 'hbelfo er mcv sickle', l_hemost: 'tr vwfa vwfag ddim fib f13 f12 at3 protc prots aptt',
   l_ca: 'ca caion p mg pth vitd calc uca balp', l_lipo: 'chol ldl hdl tg apob apoa1 lpa', l_enz: 'ast alt ck ldh amil lip ckmb myo aldol ggt alp trop', l_bilm: 'bil dbil ibil ubil',
   l_osov: 'tsh ft4 kort acth lh fsh prl testo shbg', l_ins: 'glu ins cpep homa hba1c ogtt uket fruk', l_steroid: 'kort acth aldo renin ohp17 dheas andro testo', l_tirmeh: 'tsh ft4 ft3 t3 t4 rt3 atpo tgb tgat trab',
