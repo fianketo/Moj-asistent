@@ -205,9 +205,18 @@ function lkListHtml() {
 }
 const lkWords = (l) => JSON.stringify(LES_CH[l.id] || l.b).replace(/<[^>]+>/g, ' ').split(/\s+/).length;
 const lkMin = (l) => (LES_CH[l.id] ? Math.max(5, Math.round(lkWords(l) / 120)) : l.min);
+// vizuelni blok u lekciji – koristi crtače šema (stablo, osovina, kriva, skala, tabela)
+let LK_VIS = [];
+function lkVis(b) {
+  const f = { tree: () => `<div class="tr">${schNode(b.root)}</div>`, axis: () => schAxis(b), chart: () => { LK_VIS.push(b); return schChart(b, LK_VIS.length - 1); }, scale: () => schScale(b), table: () => schTable(b), cascade: () => schCascade() }[b.type];
+  return f ? `<div class="lk-vis">${b.h ? `<div class="lk-flow-h">🗺️ ${b.h}</div>` : ''}${f()}</div>` : '';
+}
+// podebljaj „naslov:” na početku stavke ako stavka nema bold
+const lkB = (s) => { if (typeof s !== 'string' || s.includes('<b>')) return s; const m = s.match(/^([^:<]{3,55}):\s/); return m ? `<b>${m[1]}</b>:${s.slice(m[1].length + 1)}` : s; };
 function lkBlock(x) {
   if (typeof x === 'string') return `<p>${x}</p>`;
-  if (Array.isArray(x)) return `<ul>${x.map((y) => `<li>${y}</li>`).join('')}</ul>`;
+  if (Array.isArray(x)) return `<ul>${x.map((y) => `<li>${lkB(y)}</li>`).join('')}</ul>`;
+  if (x.v) return lkVis(x.v);
   if (x.tip) return `<div class="lk-tip">💡 ${x.tip}</div>`;
   if (x.key) return `<div class="lk-key"><span>🔑</span><div>${x.key}</div></div>`;
   if (x.flow) { const f = x.flow; return `<div class="lk-flow">${f.t ? `<div class="lk-flow-h">⚙️ ${f.t}</div>` : ''}${f.s.map((y, i) => `${i ? '<div class="lk-fa">↓</div>' : ''}<div class="lk-fs">${y}</div>`).join('')}${f.z ? `<div class="lk-fz">${f.z}</div>` : ''}</div>`; }
@@ -217,6 +226,7 @@ function lkBlock(x) {
 }
 function lkViewHtml(l) {
   const K = LKS(), qs = lkQs(l), Q = K.q && K.q.id === l.id ? K.q : null, CH = LES_CH[l.id];
+  LK_VIS = [];
   let h = `<div class="lk-top"><button class="btn small" data-x="lkclose">‹ Nazad</button><small>${esc(l.a)} · ~${lkMin(l)} min</small></div><h2 class="lk-h">${esc(l.t)}</h2>`;
   if (CH) {
     const n = CH.length, pg = Math.min(K.pg || 0, n);
@@ -231,8 +241,8 @@ function lkViewHtml(l) {
     h += `<p class="lk-uvod">${l.uvod}</p>`;
     h += l.b.map(([t, c]) => `<div class="lk-sec"><h3>${t}</h3>${Array.isArray(c) ? `<ul>${c.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p>${c}</p>`}</div>`).join('');
   }
-  h += `<div class="lk-box ok"><b>💡 Zapamti</b><ul>${l.zap.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
-  h += `<div class="lk-box warn"><b>⚠️ Zamke</b><ul>${l.zam.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
+  h += `<div class="lk-box ok"><b>💡 Zapamti</b><ul>${l.zap.map((x) => `<li>${lkB(x)}</li>`).join('')}</ul></div>`;
+  h += `<div class="lk-box warn"><b>⚠️ Zamke</b><ul>${l.zam.map((x) => `<li>${lkB(x)}</li>`).join('')}</ul></div>`;
   const sc = (l.s || []).map((id) => SCH_BY[id]).filter(Boolean); if (sc.length) h += schLinks(sc);
   // provera znanja
   h += `<div class="lab-sec">✍️ Proveri znanje (${qs.length} pitanja)</div>`;

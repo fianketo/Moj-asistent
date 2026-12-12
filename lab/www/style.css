@@ -1297,3 +1297,7 @@ abbr.ab:active { background: var(--accent-soft); }
 .lk-cmp tbody th { font-weight: 800; background: var(--card2); width: 96px; min-width: 78px; hyphens: auto; }
 .lk-cmp tr:last-child th, .lk-cmp tr:last-child td { border-bottom: 0; }
 .lk-go-an { display: block; text-align: left; margin-top: 6px; border-radius: 10px; padding: 7px 10px; line-height: 1.35; }
+/* vizuelni blokovi u lekcijama */
+.lk-vis { border-radius: 14px; background: var(--card2); padding: 10px 10px 8px; margin: 6px 0 12px; }
+.lk-vis .tr { margin: 4px 0 2px; }
+.lk-vis .ch { margin: 4px 0 0; }
