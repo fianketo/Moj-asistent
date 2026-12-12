@@ -82,8 +82,8 @@ const LES_VIS = [
   // ---------------------------------------------------------------- JETRA, BUBREG, URIN
   ['l_jetra', 1, null, LV('scale', 'R odnos = (ALT / gornja granica) ÷ (ALP / gornja granica)', { title: 'R odnos', label: 'R', min: 0, max: 10, ticks: [1, 2, 5, 8], grad: ['#2e6f99', '#a8c84b', '#f08b2e'],
     bands: [['Holestatski', 0, 2, 'w'], ['Mešoviti', 2, 5, 'i'], ['Hepatocelularni', 5, 10, 'h']], hint: 'Holestatski → ultrazvuk (opstrukcija?). Hepatocelularni → virusi, lekovi, ishemija, autoimunski, Vilson.' })],
-  ['l_jetra', 2, null, LV('scale', 'Visina ALT govori o uzroku (× gornje granice)', { title: 'ALT × gornja granica', label: '× GG', min: 0, max: 60, ticks: [1, 5, 10, 25, 50], grad: ['#f6e7a0', '#e9bd4f', '#f08b2e', '#d9534f'],
-    bands: [['MASLD, alkohol', 1, 5, 'n'], ['Hronični hepatitis, lekovi', 1, 10, 'w'], ['Akutni virusni', 10, 40, 'h'], ['Autoimunski (akutni)', 5, 30, 'w'], ['Ishemijski, paracetamol', 25, 60, 'h'], ['Kamen u holedohusu', 5, 20, 'i']],
+  ['l_jetra', 2, null, LV('scale', 'Visina ALT govori o uzroku (× gornje granice)', { title: 'ALT × gornja granica', label: '× GG', min: 0, max: 60, ticks: [1, 10, 25, 50], grad: ['#f6e7a0', '#e9bd4f', '#f08b2e', '#d9534f'],
+    bands: [['MASLD, alkohol', 1, 5, 'n'], ['Hronični hepatitis, lek', 1, 10, 'w'], ['Akutni virusni', 10, 40, 'h'], ['Autoimunski (akutni)', 5, 30, 'w'], ['Ishemijski, paracetamol', 25, 60, 'h'], ['Kamen u holedohusu', 5, 20, 'i']],
     hint: 'Ishemijski hepatitis: nagli skok (> 25×) i brz pad za 2–3 dana, LDH vrlo visok. Kamen može dati kratkotrajno vrlo visok ALT.' })],
   ['l_bub', 0, null, LV('scale', 'Stadijumi hronične bolesti bubrega (KDIGO) prema eGFR', { title: 'eGFR (mL/min/1,73 m²)', label: 'eGFR', min: 0, max: 120, ticks: [15, 30, 45, 60, 90], grad: ['#d9534f', '#f08b2e', '#e6cf3c', '#a8c84b', '#3f9e6b'],
     bands: [['G1 normalan', 90, 120, 'n'], ['G2 blago ↓', 60, 90, 'n'], ['G3a', 45, 60, 'w'], ['G3b', 30, 45, 'w'], ['G4 teško ↓', 15, 30, 'h'], ['G5 insuficijencija', 0, 15, 'h']], hint: 'G1–G2 su HBB samo uz drugi znak oštećenja (albuminurija, sediment, snimak) koji traje > 3 meseca.' })],
@@ -116,7 +116,7 @@ const LES_VIS = [
     ] },
   ] } })],
   ['l_na', 3, 0, LV('scale', 'Bezbedna brzina korekcije hronične hiponatremije', { title: 'Porast Na za 24 h', label: 'mmol/L/24 h', min: 0, max: 14, ticks: [4, 6, 8, 10, 12], grad: ['#3f9e6b', '#a8c84b', '#e6cf3c', '#f08b2e', '#d9534f'],
-    bands: [['Cilj', 4, 6, 'n'], ['Gornja granica (visok rizik)', 6, 8, 'w'], ['Gornja granica (ostali)', 8, 10, 'w'], ['Rizik osmotske demijelinizacije', 10, 14, 'h']], hint: 'Visok rizik: Na < 105, alkoholizam, pothranjenost, hipokalijemija, ciroza. Simptomatska teška hiponatremija: 3 % NaCl bolus, cilj +4–6 u prvim satima.' })],
+    bands: [['Cilj', 4, 6, 'n'], ['Maksimum (visok rizik)', 6, 8, 'w'], ['Maksimum (ostali)', 8, 10, 'w'], ['Rizik demijelinizacije', 10, 14, 'h']], hint: 'Visok rizik: Na < 105, alkoholizam, pothranjenost, hipokalijemija, ciroza. Simptomatska teška hiponatremija: 3 % NaCl bolus, cilj +4–6 u prvim satima.' })],
   ['l_k', 2, null, LV('tree', 'Šema: hipokalijemija', { root: { t: 'K < 3,5 mmol/L', d: 'Isključiti premeštanje u ćelije (insulin, β-agonisti, alkaloza) i proveriti Mg.', c: 'i', k: [
     { e: 'K u urinu < 20 mmol/dan (K/kreat < 1,5)', t: 'Gubitak van bubrega', d: 'Proliv, laksativi, slab unos.', c: 'l' },
     { e: 'K u urinu ↑', t: 'Bubrežni gubitak → pritisak', c: 'w', k: [
@@ -140,7 +140,7 @@ const LES_VIS = [
     ] },
   ] } })],
   ['l_ab', 2, null, LV('scale', 'Anjonski procep (bez K)', { title: 'Anjonski procep', label: 'mmol/L', min: 0, max: 35, ticks: [4, 8, 12, 20, 30], grad: ['#2e6f99', '#3f9e6b', '#e6cf3c', '#d9534f'],
-    bands: [['Nizak (hipoalbuminemija, paraproteini)', 0, 6, 'i'], ['Normalan', 8, 12, 'n'], ['Blago ↑', 12, 20, 'w'], ['Jasno ↑ – tražiti kiselinu', 20, 35, 'h']], hint: 'Korigovati za albumin: AG + 2,5 × (40 − albumin g/L)/10. Delta odnos (ΔAG/ΔHCO₃) otkriva pridruženi poremećaj.' })],
+    bands: [['Nizak (↓ albumin)', 0, 6, 'i'], ['Normalan', 8, 12, 'n'], ['Blago ↑', 12, 20, 'w'], ['Jasno ↑ – koja kiselina?', 20, 35, 'h']], hint: 'Korigovati za albumin: AG + 2,5 × (40 − albumin g/L)/10. Delta odnos (ΔAG/ΔHCO₃) otkriva pridruženi poremećaj.' })],
   // ---------------------------------------------------------------- ENDOKRINOLOGIJA (osnove)
   ['l_stit', 0, null, LVR('stitna', 'axis', 'Šema: osovina hipotalamus – hipofiza – štitasta žlezda')],
   ['l_stit', 1, null, LVR('stitna', 'table', 'Šema: par TSH i fT4')],
@@ -178,7 +178,7 @@ const LES_VIS = [
   ['l_trud', 0, null, LV('table', 'Šema: šta je normalno u trudnoći', { title: 'Fiziološke promene', cols: ['Analiza', 'Smer', 'Zašto'], rows: [
     ['Hemoglobin', '↓ (dilucija)', 'plazma raste više od eritrocita'], ['Leukociti', '↑ (do ~15)', 'neutrofilija; i do 25 u porođaju'], ['Trombociti', '↓/N', 'gestacijska trombocitopenija (> 70)'], ['Kreatinin, urea', '↓', 'GFR ↑ ~50 % – kreatinin 80 je već sumnjiv'], ['ALP', '↑↑', 'placentna ALP – ne znači jetru'], ['Fibrinogen, D-dimer', '↑', 'protrombotsko stanje'], ['TSH (1. trimestar)', '↓', 'hCG stimuliše štitastu'], ['Albumin', '↓', 'dilucija'], ['Holesterol, TG', '↑', 'normalno, ne leči se']] })],
   ['l_trud', 1, null, LV('scale', 'Odnos sFlt-1/PlGF kod sumnje na preeklampsiju (24–37. nedelja)', { title: 'sFlt-1/PlGF', label: 'odnos', min: 0, max: 150, ticks: [38, 85, 110], grad: ['#3f9e6b', '#e6cf3c', '#d9534f'],
-    bands: [['Isključuje preeklampsiju 1 ned.', 0, 38, 'n'], ['Povećan rizik – kontrola', 38, 85, 'w'], ['Preeklampsija vrlo verovatna (< 34. ned.)', 85, 150, 'h']], hint: 'Posle 34. nedelje granica za „verovatno” je viša (~110). Nalaz se tumači uz pritisak, proteinuriju, Tr, ALT, kreatinin.' })],
+    bands: [['Isključuje PE (1 ned.)', 0, 38, 'n'], ['Povećan rizik – kontrola', 38, 85, 'w'], ['PE vrlo verovatna', 85, 150, 'h']], hint: 'PE = preeklampsija. > 85 vrlo verovatna pre 34. nedelje; posle 34. nedelje granica za „verovatno” je viša (~110). Nalaz se tumači uz pritisak, proteinuriju, Tr, ALT, kreatinin.' })],
   // ---------------------------------------------------------------- SRCE, ZAPALJENJE, OSTALO
   ['l_srce', 0, null, LV('chart', 'Kinetika biomarkera posle infarkta (šematski)', { title: 'Posle početka bola', x: 'sati od početka bola', xmax: 240, xs: 'sqrt', ticks: [0, 3, 6, 12, 24, 72, 144, 240],
     series: [
@@ -191,11 +191,11 @@ const LES_VIS = [
     { e: '0 h visok ili velika promena za 1 h', t: 'Infarkt verovatan', d: 'Koronarografija prema riziku.', c: 'h' },
     { e: 'između', t: 'Opservacija', d: 'Treće merenje na 3 h, ehokardiografija; misliti na miokarditis, PE, disekciju, sepsu, HBB.', c: 'w' },
   ] } })],
-  ['l_srce', 2, null, LV('scale', 'NT-proBNP kod akutne dispneje', { title: 'NT-proBNP (ng/L)', label: 'ng/L', min: 0, max: 2500, ticks: [300, 450, 900, 1800], grad: ['#3f9e6b', '#e6cf3c', '#f08b2e', '#d9534f'],
+  ['l_srce', 2, null, LV('scale', 'NT-proBNP kod akutne dispneje', { title: 'NT-proBNP (ng/L)', label: 'ng/L', min: 0, max: 2500, ticks: [300, 900, 1800], grad: ['#3f9e6b', '#e6cf3c', '#f08b2e', '#d9534f'],
     bands: [['Isključuje akutnu SI', 0, 300, 'n'], ['Siva zona', 300, 900, 'w'], ['Verovatna SI < 50 god', 450, 2500, 'h'], ['Verovatna SI 50–75 god', 900, 2500, 'h'], ['Verovatna SI > 75 god', 1800, 2500, 'h']], hint: 'Gojaznost snižava, a bubrežna slabost, AF, starost i sepsa podižu NT-proBNP.' })],
   ['l_upal', 1, null, LVR('upala', 'chart', 'CRP, PCT i SE posle jednog zapaljenja – različita brzina')],
-  ['l_upal', 2, null, LV('scale', 'Prokalcitonin i odluka o antibiotiku (donji respiratorni trakt)', { title: 'PCT (µg/L)', label: 'µg/L', min: 0, max: 3, ticks: [0.1, 0.25, 0.5, 2], grad: ['#3f9e6b', '#a8c84b', '#e6cf3c', '#d9534f'],
-    bands: [['Antibiotik se ne preporučuje', 0, 0.25, 'n'], ['Antibiotik se savetuje', 0.25, 0.5, 'w'], ['Bakterijska infekcija verovatna', 0.5, 2, 'h'], ['Sepsa verovatna', 2, 3, 'h']], hint: 'Kod sumnje na sepsu antibiotik se ne odlaže zbog PCT. Pad > 80 % od vrha ili < 0,5 – razmotriti prekid antibiotika.' })],
+  ['l_upal', 2, null, LV('scale', 'Prokalcitonin i odluka o antibiotiku (donji respiratorni trakt)', { title: 'PCT (µg/L)', label: 'µg/L', min: 0, max: 3, ticks: [0.25, 0.5, 2], grad: ['#3f9e6b', '#a8c84b', '#e6cf3c', '#d9534f'],
+    bands: [['Bez antibiotika', 0, 0.25, 'n'], ['Antibiotik se savetuje', 0.25, 0.5, 'w'], ['Bakterijska verovatna', 0.5, 2, 'h'], ['Sepsa verovatna', 2, 3, 'h']], hint: '< 0,25 – antibiotik se ne preporučuje; > 0,5 – bakterijska infekcija verovatna. Kod sumnje na sepsu antibiotik se ne odlaže zbog PCT. Pad > 80 % od vrha ili < 0,5 – razmotriti prekid antibiotika.' })],
   ['l_prea', 1, null, LV('table', 'Šema: koja greška menja koju analizu', { title: 'Preanalitičke greške', cols: ['Greška', 'K', 'Ca', 'Glukoza', 'Ostalo'], rows: [
     ['Hemoliza', '↑', 'N', 'N', 'LDH ↑, AST ↑, fosfat ↑'], ['EDTA kontaminacija', '↑↑', '↓↓', 'N', 'ALP ↓, Mg ↓'], ['Uzorak stoji (nije centrifugiran)', '↑', 'N', '↓', 'fosfat ↑, LDH ↑'], ['Uzorak iz ruke sa infuzijom', '↓/↑', '↓', '↑↑', 'Na, Cl prema rastvoru'], ['Stezanje povesca, pesnica', '↑', '↑', 'N', 'proteini ↑'], ['Lipemija', 'N', 'N', 'N', 'Na ↓ (indirektna ISE), Hb ↑']] })],
   ['l_imun', 1, null, LV('tree', 'Šema: monoklonski protein', { root: { t: 'M-protein na elektroforezi', d: 'Imunofiksacija (tip), slobodni laki lanci (odnos κ/λ), KKS, Ca, kreatinin, snimak kostiju.', c: 'i', k: [
@@ -267,14 +267,17 @@ const LES_VIS = [
   ] } })],
 ];
 
-(function lesVisApply() {
+function lesVisApply(list) {
   const by = {};
-  for (const [id, ci, pos, blk] of LES_VIS) { if (!blk || !LES_CH[id] || !LES_CH[id][ci]) continue; (by[id + '|' + ci] = by[id + '|' + ci] || []).push([pos, blk]); }
+  for (const [id, ci, pos, blk] of list) { if (!blk || !LES_CH[id] || !LES_CH[id][ci]) continue; (by[id + '|' + ci] = by[id + '|' + ci] || []).push([pos, blk]); }
   for (const k of Object.keys(by)) {
     const [id, ci] = k.split('|'), p = LES_CH[id][+ci].p, list = by[k];
     list.filter((x) => x[0] != null).sort((a, b) => b[0] - a[0]).forEach(([pos, blk]) => p.splice(Math.min(pos, p.length), 0, blk));
     list.filter((x) => x[0] == null).forEach(([, blk]) => p.push(blk));
   }
+}
+lesVisApply(LES_VIS);
+(function lesVisSch() {
   // nove šeme u listi „Šeme” na kraju lekcija
   const addS = { l_stit: ['hipotir', 'grejvs'], l_hashi: ['hipotir'], l_graves: ['grejvs'], l_ins: ['insrez'], l_ir: ['insrez'], l_andro: ['pcos'], l_pcos: ['pcos'], l_dmtip: ['tipdm'], l_glu: ['ogttsch', 'tipdm'], l_gdm: ['ogttsch'], l_trud: ['ogttsch'], l_nadb: ['adins', 'praldo'], l_adins: ['adins'], l_aldo: ['praldo'], l_steroid: ['adins'] };
   for (const [id, ss] of Object.entries(addS)) if (LES_BY[id]) { LES_BY[id].s = LES_BY[id].s || []; for (const s of ss) if (!LES_BY[id].s.includes(s)) LES_BY[id].s.push(s); }

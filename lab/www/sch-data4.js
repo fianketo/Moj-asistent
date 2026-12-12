@@ -105,7 +105,7 @@ function schSwatch(b) {
 }
 // blok „scale”: vodoravna skala sa opsezima (pH, specifična težina)
 function schScale(b) {
-  const W = 340, X0 = 118, X1 = 332, xs = (v) => X0 + ((v - b.min) / (b.max - b.min)) * (X1 - X0), RH = 17, top = 40, H = top + b.bands.length * RH + 8;
+  const W = 340, X0 = Math.min(178, Math.max(118, 10 + Math.max(0, ...b.bands.map((x) => x[0].length)) * 5.3)), X1 = 332, xs = (v) => X0 + ((v - b.min) / (b.max - b.min)) * (X1 - X0), RH = 17, top = 40, H = top + b.bands.length * RH + 8;
   const gid = 'usg' + ++UMX_N;
   const stops = b.grad.map((col, i) => `<stop offset="${(i / (b.grad.length - 1)) * 100}%" stop-color="${col}"/>`).join('');
   let s = `<defs><linearGradient id="${gid}">${stops}</linearGradient></defs><rect x="${X0}" y="10" width="${X1 - X0}" height="12" rx="6" fill="url(#${gid})"/>`;
