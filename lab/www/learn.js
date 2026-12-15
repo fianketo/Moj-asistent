@@ -340,17 +340,17 @@ function sqTab() {
 
 // ================================================================ NAVIGACIJA UNUTAR TABOVA
 const TM = [['mark', '↓N↑ Označi'], ['num', '🔢 Unos nalaza'], ['calc', '🧮 Kalkulatori'], ['abg', '🫁 Gasne']];
-const UM = [['dan', '📅 Danas'], ['qz', '🧪 Obrasci'], ['case', '🩺 Slučaj'], ['sq', '📊 Šeme']];
+const UM = [['dan', '📅 Danas'], ['lek', '📚 Lekcije'], ['qz', '🧪 Obrasci'], ['case', '🩺 Slučaj'], ['sq', '📊 Šeme']];
 const modeNav = (list, cur, x) => `<div class="seg md-seg">${list.map(([k, t]) => `<button class="${cur === k ? 'on' : ''}" data-x="${x}" data-v="${k}">${t}</button>`).join('')}</div>`;
 function tumView() { const L = LX(); return modeNav(TM, L.tm, 'tm') + (L.tm === 'num' ? numTab() : L.tm === 'calc' ? calcTab() : L.tm === 'abg' && typeof abgTab === 'function' ? abgTab() : labTum()); }
-function uciView() { const L = LX(); return modeNav(UM, L.um, 'um') + (L.um === 'dan' && typeof trTab === 'function' ? trTab() : L.um === 'case' ? (L.cs.cur ? caseView() : caseList()) : L.um === 'sq' ? sqTab() : labQuiz()); }
-function afterRender() { const L = LX(); const c = L.sub === 'uci' ? (L.um === 'sq' ? L.sqc : L.um === 'dan' && L.tr && L.tr.day ? L.tr.day.cur : null) : null; if (c && c.ans != null) { const q = SQ_BY()[c.key]; if (q && q.kind === 'peak') schChartBind($('#view'), q.sc); } if (L.sub === 'uci' && typeof LK_VIS !== 'undefined' && LK_VIS.length && $('#view .lk-vis .ch[data-ch]')) schChartBind($('#view'), { blocks: LK_VIS }); if (L.sub === 'tum' && L.tm === 'abg' && typeof abgAfter === 'function') abgAfter(); }
+function uciView() { const L = LX(); return modeNav(UM, L.um, 'um') + (L.um === 'dan' && typeof trTab === 'function' ? trTab() : L.um === 'case' ? (L.cs.cur ? caseView() : caseList()) : L.um === 'sq' ? sqTab() : L.um === 'lek' && typeof lkLibTab === 'function' ? lkLibTab() : labQuiz()); }
+function afterRender() { const L = LX(); const c = L.sub === 'uci' ? (L.um === 'sq' ? L.sqc : L.um === 'dan' && L.tr && L.tr.day ? L.tr.day.cur : null) : null; if (c && c.ans != null) { const q = SQ_BY()[c.key]; if (q && q.kind === 'peak') schChartBind($('#view'), q.sc); } if (L.sub === 'uci' && typeof LK_VIS !== 'undefined' && LK_VIS.length && $('#view .lk-vis .ch[data-ch]')) schChartBind($('#view'), { blocks: LK_VIS }); if (L.sub === 'uci' && L.um === 'lek') document.querySelectorAll('.lk-chips').forEach((c) => { const o = c.querySelector('.chip.on'); if (o) c.scrollLeft = Math.max(0, o.offsetLeft - c.offsetLeft - 16); }); if (L.sub === 'tum' && L.tm === 'abg' && typeof abgAfter === 'function') abgAfter(); }
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-x]'); if (!b || b.closest('#sheet')) return;
   const L = LX(), x = b.dataset.x; haptic();
   if (x === 'tm') { L.tm = b.dataset.v; save(false); render(); return window.scrollTo(0, 0); }
-  if (x === 'um') { L.um = b.dataset.v; save(false); render(); return window.scrollTo(0, 0); }
+  if (x === 'um') { if (b.dataset.v === 'lek' && L.um !== 'lek' && typeof LKS === 'function') { const K = LKS(); K.cur = null; K.q = null; K.list = false; } L.um = b.dataset.v; save(false); render(); return window.scrollTo(0, 0); }
   if (x === 'calc') return calcOpen(b.dataset.id);
   if (x === 'ana') { const a = LAB_BY[b.dataset.id], v = b.dataset.v != null ? num(b.dataset.v) : null; return labSheetOpen(`<h3>${esc(a.name)} <span class="lab-ab">${esc(a.ab)}</span></h3><p class="meta" style="margin:-4px 0 8px">Ref. ${esc(a.ref)}</p>${labAnaHtml(a, v)}`); }
   if (x === 'nsx') { L.nsx = b.dataset.v; save(false); return render(); }

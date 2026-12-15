@@ -1314,3 +1314,8 @@ abbr.ab:active { background: var(--accent-soft); }
 .lk-svg svg { display: block; width: 100%; height: auto; max-width: 520px; margin: 0 auto; }
 .lk-svg text { font-family: var(--f); }
 .lk-cap { font-size: 13px; color: var(--muted); margin: 6px 2px 0; line-height: 1.35; }
+.lk-srch { width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 15px; margin: 2px 0 10px; }
+.lk-chips { padding-bottom: 6px; }
+.lk-grp small { font-weight: 500; color: var(--muted); }
+.md-seg button { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 440px) { .md-seg button { font-size: 12.5px; padding-left: 2px; padding-right: 2px; } }

@@ -198,6 +198,32 @@ function lkCardHtml() {
   return `<button class="bk-row lk-card" data-x="lkopen" data-id="${l.id}"><span><b>📖 Lekcija dana: ${esc(l.t)}</b><small>${esc(l.a)} · ~${lkMin(l)} min · ${LES_CH[l.id] ? LES_CH[l.id].length + ' poglavlja · ' : ''}${l.q.length} pitanja na kraju${K.done[l.id] ? ' · ✅ pročitano' : ''}</small></span><em>›</em></button>
     <button class="lk-all" data-x="lklist">Sve lekcije (${n}/${LESSONS.length} završeno) ›</button>`;
 }
+function lkRecent(id) { const K = LKS(); K.rec = [id, ...(K.rec || []).filter((x) => x !== id)].slice(0, 5); }
+const lkNorm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'dj');
+// biblioteka svih lekcija – uvek dostupna (kartica „Lekcije”)
+function lkLibTab() {
+  const K = LKS(); if (K.cur && LES_BY[K.cur]) return lkViewHtml(LES_BY[K.cur]);
+  const areas = [...new Set(LESSONS.map((l) => l.a))], fa = areas.includes(K.fa) ? K.fa : 'sve', fs = K.fs || 'sve';
+  const nd = Object.keys(K.done).filter((id) => LES_BY[id]).length;
+  const row = (l) => { const d = K.done[l.id], nc = LES_CH[l.id] ? LES_CH[l.id].length : 0; return `<button class="bk-row lk-lr" data-x="lkopen" data-id="${l.id}" data-s="${esc(lkNorm(l.t + ' ' + l.a + ' ' + (l.uvod || '').replace(/<[^>]+>/g, '')))}"><span><b>${d ? '✅ ' : ''}${esc(l.t)}</b><small>~${lkMin(l)} min${nc ? ` · ${nc} poglavlja` : ''} · ${l.q.length} pitanja${d && d.n ? ` · provera ${d.ok}/${d.n}` : ''}</small></span><em>›</em></button>`; };
+  let h = `<div class="lab-head"><div><b>📚 Sve lekcije</b><small>${nd}/${LESSONS.length} pročitano · otvori bilo koju i ponovi kad hoćeš</small></div></div>`;
+  h += `<input id="lkSrch" class="lk-srch" type="search" placeholder="🔎 Traži lekciju (npr. štitasta, kalijum)" autocomplete="off">`;
+  h += `<div class="chips lk-chips">${['sve', ...areas].map((a) => `<button class="chip ${fa === a ? 'on' : ''}" data-x="lkfa" data-v="${esc(a)}">${a === 'sve' ? 'Sve oblasti' : esc(a)}</button>`).join('')}</div>`;
+  h += `<div class="chips lk-chips">${[['sve', 'Sve'], ['nove', 'Nepročitane'], ['proc', 'Pročitane']].map(([k, t]) => `<button class="chip ${fs === k ? 'on' : ''}" data-x="lkfs" data-v="${k}">${t}</button>`).join('')}</div>`;
+  const rec = (K.rec || []).filter((id) => LES_BY[id]);
+  if (rec.length && fa === 'sve' && fs === 'sve') h += `<div class="lab-sec lk-grp">🕘 Nedavno otvorene</div>` + rec.map((id) => row(LES_BY[id])).join('');
+  const ok = (l) => (fa === 'sve' || l.a === fa) && (fs === 'sve' || (fs === 'proc' ? !!K.done[l.id] : !K.done[l.id]));
+  const sh = areas.filter((a) => fa === 'sve' || a === fa).map((a) => { const ls = LESSONS.filter((l) => l.a === a && ok(l)); return ls.length ? `<div class="lab-sec lk-grp">${esc(a)} <small>(${ls.length})</small></div>` + ls.map(row).join('') : ''; }).join('');
+  h += `<div id="lkLib">${sh || '<p class="meta">Nema lekcija za ovaj filter.</p>'}</div><p class="meta lk-none" id="lkNone" hidden>Nijedna lekcija ne odgovara pretrazi.</p>`;
+  return h;
+}
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'lkSrch') return;
+  const q = lkNorm(e.target.value.trim()), box = $('#lkLib'); if (!box) return; let n = 0;
+  box.querySelectorAll('.lk-lr').forEach((r) => { const v = !q || q.split(/\s+/).every((w) => r.dataset.s.includes(w)); r.hidden = !v; if (v) n++; });
+  box.querySelectorAll('.lk-grp').forEach((g) => { let el = g.nextElementSibling, any = false; while (el && !el.classList.contains('lk-grp')) { if (!el.hidden) any = true; el = el.nextElementSibling; } g.hidden = !any; });
+  $('#lkNone').hidden = n > 0;
+});
 function lkListHtml() {
   const K = LKS(), areas = [...new Set(LESSONS.map((l) => l.a))];
   return `<div class="lab-head"><div><b>📖 Lekcije</b><small>${Object.keys(K.done).length}/${LESSONS.length} završeno · redom ili po izboru</small></div><button class="btn small" data-x="lkclose">✕</button></div>` +
@@ -265,8 +291,10 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-x]'); if (!b || b.closest('#sheet')) return;
   const x = b.dataset.x; if (!x.startsWith('lk')) return;
   const K = LKS(), L = LX();
-  if (x === 'lkopen') { K.cur = b.dataset.id; K.q = null; K.pg = 0; L.um = 'dan'; }
-  else if (x === 'lklist') { K.list = true; K.cur = null; }
+  if (x === 'lkopen') { K.cur = b.dataset.id; K.q = null; K.pg = 0; if (L.um !== 'lek') L.um = 'dan'; lkRecent(K.cur); }
+  else if (x === 'lkfa') { K.fa = b.dataset.v; save(false); render(); return; }
+  else if (x === 'lkfs') { K.fs = b.dataset.v; save(false); render(); return; }
+  else if (x === 'lklist') { K.list = false; K.cur = null; L.um = 'lek'; }
   else if (x === 'lkclose') { if (K.cur) K.cur = null; else K.list = false; }
   else if (x === 'lkq') { const l = LES_BY[b.dataset.id]; K.q = { id: l.id, i: 0, items: lkQs(l).map((q) => { const mk = sqMake(q); return { key: q.key, right: mk.right, opts: mk.opts, ans: null }; }) }; save(false); render(); const t = $('#lkQ'); if (t) t.scrollIntoView({ block: 'start' }); return; }
   else if (x === 'lkans') {
@@ -309,7 +337,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-x="lkgo"]'); if (!b) return;
   const K = LKS(), L = LX();
   if (typeof closeSheet === 'function') closeSheet();
-  K.cur = b.dataset.id; K.q = null; K.pg = 0; K.list = false; L.um = 'dan'; L.sub = 'uci'; save(false); render(); window.scrollTo(0, 0);
+  K.cur = b.dataset.id; K.q = null; K.pg = 0; K.list = false; L.um = 'lek'; L.sub = 'uci'; lkRecent(K.cur); save(false); render(); window.scrollTo(0, 0);
 });
 
 // dodatna poglavlja „Patofiziologija u dubinu” – ubacuju se pre poglavlja sa primerima (ako postoji)
