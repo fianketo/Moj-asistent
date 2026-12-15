@@ -245,6 +245,10 @@ function lkBlock(x) {
   if (x.v) return lkVis(x.v);
   if (x.qa) return `<div class="lk-qa"><div class="lk-flow-h">🤔 Pitaj se – zašto?</div>${x.qa.map(([q, o]) => `<details><summary>${q}</summary><div>${o}</div></details>`).join('')}</div>`;
   if (x.h4) return `<h4 class="lk-h4">${x.h4}</h4>`;
+  if (x.uk) return `<div class="lk-uk"><div class="lk-flow-h">📌 Ukratko</div><ul>${x.uk.map((y) => `<li>${lkB(y)}</li>`).join('')}</ul></div>`;
+  if (x.def) return `<div class="lk-def"><div class="lk-flow-h">📘 Pojmovi</div>${x.def.map(([t, d]) => `<div class="lk-dt"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  if (x.step) { const f = x.step; return `<div class="lk-step">${f.t ? `<div class="lk-flow-h">🧭 ${f.t}</div>` : ''}<ol>${f.s.map((y) => `<li>${y}</li>`).join('')}</ol>${f.z ? `<div class="lk-fz">${f.z}</div>` : ''}</div>`; }
+  if (x.warn) return `<div class="lk-warn"><b>⚠️ Zamka:</b> ${x.warn}</div>`;
   if (x.tip) return `<div class="lk-tip">💡 ${x.tip}</div>`;
   if (x.key) return `<div class="lk-key"><span>🔑</span><div>${x.key}</div></div>`;
   if (x.flow) { const f = x.flow; return `<div class="lk-flow">${f.t ? `<div class="lk-flow-h">⚙️ ${f.t}</div>` : ''}${f.s.map((y, i) => `${i ? '<div class="lk-fa">↓</div>' : ''}<div class="lk-fs">${y}</div>`).join('')}${f.z ? `<div class="lk-fz">${f.z}</div>` : ''}</div>`; }
@@ -260,7 +264,7 @@ function lkViewHtml(l) {
     const n = CH.length, pg = Math.min(K.pg || 0, n);
     h += `<div class="lk-toc">${CH.map((c, i) => `<button class="lk-ti ${i === pg ? 'on' : ''} ${i < pg ? 'past' : ''}" data-x="lkpg" data-i="${i}"><b>${i + 1}</b>${esc(c.t)}</button>`).join('')}<button class="lk-ti ${pg === n ? 'on' : ''}" data-x="lkpg" data-i="${n}"><b>✓</b>Rezime i provera</button></div>`;
     if (pg < n) {
-      if (pg === 0) h += `<p class="lk-uvod">${l.uvod}</p>`;
+      if (pg === 0) { h += `<p class="lk-uvod">${l.uvod}</p>`; if (l.cilj) h += `<div class="lk-goal"><div class="lk-flow-h">🎯 Posle ove lekcije znaćeš</div><ul>${l.cilj.map((y) => `<li>${y}</li>`).join('')}</ul></div>`; if (CH.some((c) => c.d)) h += `<div class="lk-plan"><div class="lk-flow-h">🧭 Plan lekcije</div>${CH.map((c, i) => `<button class="lk-pl" data-x="lkpg" data-i="${i}"><b>${i + 1}</b><span>${esc(c.t)}${c.d ? `<small>${esc(c.d)}</small>` : ''}</span></button>`).join('')}</div>`; }
       h += `<div class="lk-sec lk-ch" id="lkCh"><div class="lk-chn">Poglavlje ${pg + 1} od ${n}</div><h3>${CH[pg].t}</h3>${CH[pg].p.map(lkBlock).join('')}</div>`;
       h += `<div class="ex-nav lk-nav">${pg > 0 ? `<button class="btn" data-x="lkpg" data-i="${pg - 1}">‹ Prethodno</button>` : '<span></span>'}<button class="btn primary" data-x="lkpg" data-i="${pg + 1}">${pg < n - 1 ? 'Dalje ›' : 'Rezime ›'}</button></div>`;
       return h;
