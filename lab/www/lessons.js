@@ -208,7 +208,7 @@ const lkMin = (l) => (LES_CH[l.id] ? Math.max(5, Math.round(lkWords(l) / 120)) :
 // vizuelni blok u lekciji – koristi crtače šema (stablo, osovina, kriva, skala, tabela)
 let LK_VIS = [];
 function lkVis(b) {
-  const f = { tree: () => `<div class="tr">${schNode(b.root)}</div>`, axis: () => schAxis(b), chart: () => { LK_VIS.push(b); return schChart(b, LK_VIS.length - 1); }, scale: () => schScale(b), table: () => schTable(b), cascade: () => schCascade() }[b.type];
+  const f = { tree: () => `<div class="tr">${schNode(b.root)}</div>`, axis: () => schAxis(b), chart: () => { LK_VIS.push(b); return schChart(b, LK_VIS.length - 1); }, scale: () => schScale(b), table: () => schTable(b), cascade: () => schCascade(), svg: () => `<div class="lk-svg">${b.svg}</div>${b.cap ? `<div class="lk-cap">${b.cap}</div>` : ''}` }[b.type];
   return f ? `<div class="lk-vis">${b.h ? `<div class="lk-flow-h">🗺️ ${b.h}</div>` : ''}${f()}</div>` : '';
 }
 // podebljaj „naslov:” na početku stavke ako stavka nema bold
