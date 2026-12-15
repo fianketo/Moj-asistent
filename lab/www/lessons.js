@@ -217,6 +217,8 @@ function lkBlock(x) {
   if (typeof x === 'string') return `<p>${x}</p>`;
   if (Array.isArray(x)) return `<ul>${x.map((y) => `<li>${lkB(y)}</li>`).join('')}</ul>`;
   if (x.v) return lkVis(x.v);
+  if (x.qa) return `<div class="lk-qa"><div class="lk-flow-h">🤔 Pitaj se – zašto?</div>${x.qa.map(([q, o]) => `<details><summary>${q}</summary><div>${o}</div></details>`).join('')}</div>`;
+  if (x.h4) return `<h4 class="lk-h4">${x.h4}</h4>`;
   if (x.tip) return `<div class="lk-tip">💡 ${x.tip}</div>`;
   if (x.key) return `<div class="lk-key"><span>🔑</span><div>${x.key}</div></div>`;
   if (x.flow) { const f = x.flow; return `<div class="lk-flow">${f.t ? `<div class="lk-flow-h">⚙️ ${f.t}</div>` : ''}${f.s.map((y, i) => `${i ? '<div class="lk-fa">↓</div>' : ''}<div class="lk-fs">${y}</div>`).join('')}${f.z ? `<div class="lk-fz">${f.z}</div>` : ''}</div>`; }
@@ -309,3 +311,12 @@ document.addEventListener('click', (e) => {
   if (typeof closeSheet === 'function') closeSheet();
   K.cur = b.dataset.id; K.q = null; K.pg = 0; K.list = false; L.um = 'dan'; L.sub = 'uci'; save(false); render(); window.scrollTo(0, 0);
 });
+
+// dodatna poglavlja „Patofiziologija u dubinu” – ubacuju se pre poglavlja sa primerima (ako postoji)
+function lesDeepAdd(map) {
+  for (const [id, chs] of Object.entries(map)) {
+    const CH = LES_CH[id]; if (!CH) continue;
+    let i = CH.length; if (/primer/i.test(CH[CH.length - 1].t)) i = CH.length - 1;
+    CH.splice(i, 0, ...(Array.isArray(chs) ? chs : [chs]));
+  }
+}

@@ -1301,3 +1301,13 @@ abbr.ab:active { background: var(--accent-soft); }
 .lk-vis { border-radius: 14px; background: var(--card2); padding: 10px 10px 8px; margin: 6px 0 12px; }
 .lk-vis .tr { margin: 4px 0 2px; }
 .lk-vis .ch { margin: 4px 0 0; }
+/* pitanja „zašto” i podnaslovi u lekcijama */
+.lk-qa { border-radius: 14px; background: var(--card2); padding: 10px 12px; margin: 8px 0 12px; }
+.lk-qa details { border-top: 1px solid var(--line, rgba(0,0,0,.08)); padding: 8px 0 6px; }
+.lk-qa details:first-of-type { border-top: 0; }
+.lk-qa summary { cursor: pointer; font-weight: 600; line-height: 1.4; list-style: none; padding-left: 22px; position: relative; }
+.lk-qa summary::-webkit-details-marker { display: none; }
+.lk-qa summary::before { content: '❓'; position: absolute; left: 0; top: 0; font-size: 14px; }
+.lk-qa details[open] summary::before { content: '💡'; }
+.lk-qa details > div { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: var(--card); line-height: 1.5; }
+.lk-h4 { margin: 14px 0 6px; font-size: 15.5px; color: var(--accent); }
