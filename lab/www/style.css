@@ -1337,3 +1337,16 @@ abbr.ab:active { background: var(--accent-soft); }
 .lk-pl > b { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--on-soft); font-size: 12px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
 .lk-pl span { font-size: 14.5px; font-weight: 600; line-height: 1.35; } .lk-pl small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
 .lk-cmp tbody th { min-width: 104px; }
+/* mapa tela */
+.bd-seg { display: flex; margin: 2px 0 8px; }
+.bd-seg button { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-hint { margin: 6px 2px 0; }
+.bd-wrap { display: flex; justify-content: center; margin: 4px 0 6px; }
+.bd-svg { width: min(100%, 300px); height: auto; touch-action: manipulation; }
+.bd-sil { fill: var(--card2); }
+.bd-r { fill: var(--pc); stroke: var(--card); stroke-width: 2; cursor: pointer; transition: fill .15s; }
+.bd-r:hover { fill: var(--accent-soft); }
+.bd-r.on { fill: var(--accent); }
+.bd-lr { font: 800 15px var(--f); fill: var(--muted); }
+.bd-list .sym-c { font-size: 13px; padding: 7px 11px; }
+.lab-rank.bd-u2 { background: var(--danger); color: #fff; } .lab-rank.bd-u1 { background: var(--amber); color: var(--on-amber); }

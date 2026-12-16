@@ -48,7 +48,9 @@ function symBar() {
 }
 function symTab() {
   const L = LB(), cnt = Object.keys(L.sy).length;
-  return `<div class="lab-head"><div><small>Čekiraj simptome → moguća stanja i koje analize uraditi</small></div>${cnt ? '<button class="btn small" data-sym="clear">Obriši</button>' : ''}</div>
+  const seg = `<div class="seg bd-seg">${[['lista', '☑️ Lista simptoma'], ['telo', '🧍 Mapa tela – bol']].map(([k, v]) => `<button class="${(L.symv || 'lista') === k ? 'on' : ''}" data-sym="v" data-v="${k}">${v}</button>`).join('')}</div>`;
+  if (L.symv === 'telo' && typeof bodyView === 'function') return seg + bodyView() + `<div id="symBar">${symBar()}</div>`;
+  return seg + `<div class="lab-head"><div><small>Čekiraj simptome → moguća stanja i koje analize uraditi</small></div>${cnt ? '<button class="btn small" data-sym="clear">Obriši</button>' : ''}</div>
     <div class="chips lab-chips">${[['', 'Pol: svi'], ['z', 'Žena'], ['m', 'Muškarac']].map(([k, v]) => `<button class="chip ${L.sx === k ? 'on' : ''}" data-sym="sx" data-v="${k}">${v}</button>`).join('')}</div>
     <input class="input" id="symQ" placeholder="🔍 Traži simptom (npr. proliv, noge, žutica)" value="${esc(L.syq || '')}" autocomplete="off">
     ${cnt ? `<div class="sym-sel">${Object.keys(L.sy).map((k) => `<button class="sym-c on" data-sym="t" data-id="${k}">${esc(SYM_BY[k].name)} ✕</button>`).join('')}</div>` : ''}
@@ -126,6 +128,7 @@ document.addEventListener('click', (e) => {
     save(false); haptic(8);
     const y = window.scrollY; render(); window.scrollTo(0, y); return;
   }
+  if (a === 'v') { L.symv = b.dataset.v; save(false); render(); return window.scrollTo(0, 0); }
   if (a === 'sx') { L.sx = b.dataset.v; save(false); return render(); }
   if (a === 'clear') { L.sy = {}; save(false); return render(); }
   if (a === 'show') return symSheet();
