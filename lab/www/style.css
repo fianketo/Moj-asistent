@@ -1343,10 +1343,15 @@ abbr.ab:active { background: var(--accent-soft); }
 .bd-hint { margin: 6px 2px 0; }
 .bd-wrap { display: flex; justify-content: center; margin: 4px 0 6px; }
 .bd-svg { width: min(100%, 300px); height: auto; touch-action: manipulation; }
-.bd-sil { fill: var(--card2); }
-.bd-r { fill: var(--pc); stroke: var(--card); stroke-width: 2; cursor: pointer; transition: fill .15s; }
-.bd-r:hover { fill: var(--accent-soft); }
-.bd-r.on { fill: var(--accent); }
+.bd-body { fill: url(#bdSkin); }
+.bd-s1 { stop-color: #e9bfa2; } .bd-s2 { stop-color: #f6dccb; }
+.bd-out { fill: none; stroke: #b98466; stroke-width: 1.6; pointer-events: none; }
+.bd-det { fill: none; stroke: #b98466; stroke-width: 1.2; stroke-linecap: round; pointer-events: none; }
+.bd-det circle { fill: #b98466; }
+.bd-r { fill: var(--accent); fill-opacity: 0; stroke: #fff; stroke-opacity: .85; stroke-width: 1.2; stroke-dasharray: 3 3; cursor: pointer; transition: fill-opacity .15s; }
+.bd-r:hover { fill-opacity: .25; }
+.bd-r.on { fill-opacity: .55; }
+@media (prefers-color-scheme: dark) { .bd-s1 { stop-color: #b98b6f; } .bd-s2 { stop-color: #d8b39b; } .bd-out, .bd-det { stroke: #7a5440; } .bd-det circle { fill: #7a5440; } .bd-r { stroke: #000; } }
 .bd-lr { font: 800 15px var(--f); fill: var(--muted); }
 .bd-list .sym-c { font-size: 13px; padding: 7px 11px; }
 .lab-rank.bd-u2 { background: var(--danger); color: #fff; } .lab-rank.bd-u1 { background: var(--amber); color: var(--on-amber); }

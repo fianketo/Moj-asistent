@@ -1,58 +1,75 @@
 /* Mapa tela: dodir na deo tela → mogući uzroci bola i analize. */
 'use strict';
-// [regija, oblik] – koordinate u viewBox 0 0 240 478; pogled spreda: desna strana osobe je levo na slici
-const BODY_SIL_F = [
-  '<rect x="73" y="86" width="94" height="218" rx="26"/>', '<rect x="78" y="296" width="84" height="20" rx="8"/>',
-  '<rect x="52" y="112" width="18" height="72" rx="9"/>', '<rect x="170" y="112" width="18" height="72" rx="9"/>',
-  '<rect x="45" y="186" width="17" height="66" rx="8"/>', '<rect x="178" y="186" width="17" height="66" rx="8"/>',
-  '<rect x="80" y="302" width="36" height="78" rx="15"/>', '<rect x="124" y="302" width="36" height="78" rx="15"/>',
-];
-const BODY_SIL_B = BODY_SIL_F.slice(0, 6);
+// Silueta: leva polovina slike (od temena do međice), druga polovina je ogledalo; glatka kriva (Catmull-Rom)
+const BODY_HALF = [[120, 6], [107, 9], [98, 19], [94, 34], [95, 50], [99, 63], [105, 72], [109, 79], [109, 88], [98, 94], [82, 98], [69, 104], [61, 114], [57, 128],
+  [55, 148], [53, 168], [50, 188], [47, 204], [44, 224], [41, 244], [39, 256], [34, 264], [31, 278], [33, 292], [38, 299], [44, 297], [47, 286], [49, 272], [51, 260],
+  [55, 240], [60, 218], [63, 202], [66, 184], [69, 160], [72, 140], [76, 130], [77, 150], [79, 175], [82, 198], [80, 222], [76, 248], [75, 272],
+  [77, 300], [80, 330], [84, 360], [86, 382], [86, 400], [84, 422], [86, 446], [90, 468], [91, 476], [82, 485], [80, 494], [108, 496], [109, 485], [106, 474],
+  [108, 448], [110, 420], [112, 398], [113, 376], [114, 342], [116, 312], [120, 302]];
+function bodyPath() {
+  if (bodyPath.d) return bodyPath.d;
+  const h = BODY_HALF, p = [...h, ...h.slice(1, -1).reverse().map(([x, y]) => [240 - x, y])], n = p.length;
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0]},${p2[1]}`;
+  }
+  return (bodyPath.d = d + 'Z');
+}
+// anatomski detalji (samo crtež)
+const BODY_DET_F = `<path d="M103 96 Q112 100 118 98 M137 96 Q128 100 122 98"/><path d="M82 120 Q96 146 118 140 M158 120 Q144 146 122 140"/>
+  <path d="M120 150 V222" opacity=".45"/><path d="M90 168 Q104 182 120 176 Q136 182 150 168" opacity=".6"/>
+  <circle cx="120" cy="232" r="2.2"/>
+  <path d="M86 258 Q104 284 118 300 M154 258 Q136 284 122 300" opacity=".6"/>
+  <path d="M90 382 Q99 376 108 382 Q99 400 90 382 M132 382 Q141 376 150 382 Q141 400 132 382" opacity=".7"/>
+  <path d="M66 150 Q62 166 58 180 M174 150 Q178 166 182 180" opacity=".45"/>`;
+const BODY_DET_B = `<path d="M120 84 V292" stroke-dasharray="3 4"/><path d="M90 110 Q100 140 112 132 M150 110 Q140 140 128 132"/>
+  <path d="M90 202 Q105 212 120 206 Q135 212 150 202" opacity=".5"/><path d="M120 256 V300 M84 296 Q100 306 118 300 M156 296 Q140 306 122 300"/>
+  <path d="M92 402 Q99 396 106 402 M134 402 Q141 396 148 402" opacity=".6"/><path d="M100 82 Q110 76 120 78 Q130 76 140 82" opacity=".5"/>`;
 const BODY_SH_F = [
-  ['glava', '<ellipse cx="120" cy="40" rx="27" ry="33"/>'],
-  ['vrat', '<rect x="106" y="72" width="28" height="20" rx="6"/>'],
-  ['rame', '<circle cx="70" cy="104" r="15"/>'], ['rame', '<circle cx="170" cy="104" r="15"/>'],
-  ['grudi_d', '<rect x="78" y="94" width="30" height="79" rx="10"/>'],
-  ['grudi', '<rect x="110" y="94" width="20" height="79" rx="6"/>'],
-  ['grudi_l', '<rect x="132" y="94" width="30" height="79" rx="10"/>'],
-  ['rgk', '<rect x="78" y="175" width="26" height="33" rx="7"/>'],
-  ['epig', '<rect x="106" y="175" width="28" height="33" rx="7"/>'],
-  ['lgk', '<rect x="136" y="175" width="26" height="33" rx="7"/>'],
-  ['pupak', '<rect x="78" y="210" width="84" height="28" rx="7"/>'],
-  ['rdk', '<rect x="78" y="240" width="26" height="31" rx="7"/>'],
-  ['suprap', '<rect x="106" y="240" width="28" height="31" rx="7"/>'],
-  ['ldk', '<rect x="136" y="240" width="26" height="31" rx="7"/>'],
-  ['kuk', '<rect x="76" y="273" width="27" height="27" rx="10"/>'], ['kuk', '<rect x="137" y="273" width="27" height="27" rx="10"/>'],
-  ['prepone', '<rect x="105" y="273" width="30" height="20" rx="7"/>'],
-  ['sake', '<ellipse cx="53" cy="267" rx="11" ry="15"/>'], ['sake', '<ellipse cx="187" cy="267" rx="11" ry="15"/>'],
-  ['koleno', '<ellipse cx="98" cy="392" rx="17" ry="13"/>'], ['koleno', '<ellipse cx="142" cy="392" rx="17" ry="13"/>'],
-  ['list', '<rect x="85" y="407" width="26" height="46" rx="11"/>'], ['list', '<rect x="129" y="407" width="26" height="46" rx="11"/>'],
-  ['stopalo', '<ellipse cx="94" cy="464" rx="17" ry="9"/>'], ['stopalo', '<ellipse cx="146" cy="464" rx="17" ry="9"/>'],
+  ['glava', '<rect x="80" y="0" width="80" height="78"/>'],
+  ['vrat', '<rect x="96" y="78" width="48" height="16"/>'],
+  ['rame', '<circle cx="74" cy="112" r="17"/>'], ['rame', '<circle cx="166" cy="112" r="17"/>'],
+  ['grudi_d', '<path d="M86 94 H108 V178 H77 V128 Z"/>'],
+  ['grudi', '<rect x="108" y="94" width="24" height="84"/>'],
+  ['grudi_l', '<path d="M132 94 H154 L163 128 V178 H132 Z"/>'],
+  ['rgk', '<rect x="70" y="178" width="36" height="34"/>'], ['epig', '<rect x="106" y="178" width="28" height="34"/>'], ['lgk', '<rect x="134" y="178" width="36" height="34"/>'],
+  ['pupak', '<rect x="70" y="212" width="100" height="32"/>'],
+  ['rdk', '<rect x="70" y="244" width="36" height="28"/>'], ['suprap', '<rect x="106" y="244" width="28" height="28"/>'], ['ldk', '<rect x="134" y="244" width="36" height="28"/>'],
+  ['kuk', '<rect x="66" y="272" width="36" height="30"/>'], ['kuk', '<rect x="138" y="272" width="36" height="30"/>'],
+  ['prepone', '<rect x="102" y="272" width="36" height="30"/>'],
+  ['sake', '<rect x="26" y="252" width="30" height="52"/>'], ['sake', '<rect x="184" y="252" width="30" height="52"/>'],
+  ['koleno', '<rect x="78" y="370" width="40" height="32"/>'], ['koleno', '<rect x="122" y="370" width="40" height="32"/>'],
+  ['list', '<rect x="78" y="402" width="40" height="68"/>'], ['list', '<rect x="122" y="402" width="40" height="68"/>'],
+  ['stopalo', '<rect x="78" y="470" width="40" height="30"/>'], ['stopalo', '<rect x="122" y="470" width="40" height="30"/>'],
 ];
 // pogled pozadi: leva strana osobe je levo na slici
 const BODY_SH_B = [
-  ['glava', '<ellipse cx="120" cy="38" rx="27" ry="31"/>'],
-  ['potiljak', '<rect x="102" y="64" width="36" height="28" rx="9"/>'],
-  ['rame', '<circle cx="70" cy="104" r="15"/>'], ['rame', '<circle cx="170" cy="104" r="15"/>'],
-  ['ledja', '<rect x="78" y="94" width="84" height="70" rx="12"/>'],
-  ['slabina_l', '<rect x="78" y="166" width="28" height="40" rx="8"/>'],
-  ['krsta', '<rect x="108" y="166" width="24" height="40" rx="6"/>'], ['krsta', '<rect x="78" y="208" width="84" height="38" rx="8"/>'],
-  ['slabina_d', '<rect x="134" y="166" width="28" height="40" rx="8"/>'],
-  ['gluteus', '<rect x="78" y="248" width="41" height="52" rx="16"/>'], ['gluteus', '<rect x="121" y="248" width="41" height="52" rx="16"/>'],
-  ['gluteus', '<rect x="80" y="302" width="36" height="76" rx="15"/>'], ['gluteus', '<rect x="124" y="302" width="36" height="76" rx="15"/>'],
-  ['sake', '<ellipse cx="53" cy="267" rx="11" ry="15"/>'], ['sake', '<ellipse cx="187" cy="267" rx="11" ry="15"/>'],
-  ['koleno', '<ellipse cx="98" cy="392" rx="17" ry="13"/>'], ['koleno', '<ellipse cx="142" cy="392" rx="17" ry="13"/>'],
-  ['list', '<rect x="85" y="407" width="26" height="46" rx="11"/>'], ['list', '<rect x="129" y="407" width="26" height="46" rx="11"/>'],
-  ['stopalo', '<ellipse cx="98" cy="464" rx="15" ry="9"/>'], ['stopalo', '<ellipse cx="142" cy="464" rx="15" ry="9"/>'],
+  ['glava', '<rect x="80" y="0" width="80" height="66"/>'],
+  ['potiljak', '<rect x="92" y="66" width="56" height="28"/>'],
+  ['rame', '<circle cx="74" cy="112" r="17"/>'], ['rame', '<circle cx="166" cy="112" r="17"/>'],
+  ['ledja', '<path d="M90 94 H150 L163 128 V170 H77 V128 Z"/>'],
+  ['slabina_l', '<rect x="70" y="170" width="38" height="38"/>'], ['krsta', '<rect x="108" y="170" width="24" height="38"/>'], ['slabina_d', '<rect x="132" y="170" width="38" height="38"/>'],
+  ['krsta', '<rect x="70" y="208" width="100" height="44"/>'],
+  ['gluteus', '<rect x="66" y="252" width="108" height="118"/>'],
+  ['sake', '<rect x="26" y="252" width="30" height="52"/>'], ['sake', '<rect x="184" y="252" width="30" height="52"/>'],
+  ['koleno', '<rect x="78" y="370" width="40" height="32"/>'], ['koleno', '<rect x="122" y="370" width="40" height="32"/>'],
+  ['list', '<rect x="78" y="402" width="40" height="68"/>'], ['list', '<rect x="122" y="402" width="40" height="68"/>'],
+  ['stopalo', '<rect x="78" y="470" width="40" height="30"/>'], ['stopalo', '<rect x="122" y="470" width="40" height="30"/>'],
 ];
 
 function bodySvg(side) {
-  const L = LB(), sh = side === 'b' ? BODY_SH_B : BODY_SH_F, sil = side === 'b' ? BODY_SIL_B : BODY_SIL_F;
+  const L = LB(), sh = side === 'b' ? BODY_SH_B : BODY_SH_F, d = bodyPath();
   const [lt, rt] = side === 'b' ? ['L', 'D'] : ['D', 'L'];
-  return `<svg class="bd-svg" viewBox="0 0 240 478" role="img" aria-label="Mapa tela ${side === 'b' ? 'pozadi' : 'spreda'}">
-    <g class="bd-sil">${sil.join('')}</g>
-    ${sh.map(([id, s]) => `<g class="bd-r ${L.bdr === id ? 'on' : ''}" data-bd="r" data-id="${id}"><title>${esc(BODY_R[id].n)}</title>${s}</g>`).join('')}
-    <text x="14" y="140" class="bd-lr">${lt}</text><text x="226" y="140" class="bd-lr" text-anchor="end">${rt}</text>
+  return `<svg class="bd-svg" viewBox="0 0 240 500" role="img" aria-label="Mapa tela ${side === 'b' ? 'pozadi' : 'spreda'}">
+    <defs><clipPath id="bdClip"><path d="${d}"/></clipPath>
+      <linearGradient id="bdSkin" x1="0" x2="1"><stop offset="0" class="bd-s1"/><stop offset=".5" class="bd-s2"/><stop offset="1" class="bd-s1"/></linearGradient></defs>
+    <path class="bd-body" d="${d}"/>
+    <g clip-path="url(#bdClip)">${sh.map(([id, s]) => `<g class="bd-r ${L.bdr === id ? 'on' : ''}" data-bd="r" data-id="${id}"><title>${esc(BODY_R[id].n)}</title>${s}</g>`).join('')}</g>
+    <g class="bd-det">${side === 'b' ? BODY_DET_B : BODY_DET_F}</g>
+    <path class="bd-out" d="${d}"/>
+    <text x="10" y="150" class="bd-lr">${lt}</text><text x="230" y="150" class="bd-lr" text-anchor="end">${rt}</text>
   </svg>`;
 }
 function bodyView() {
