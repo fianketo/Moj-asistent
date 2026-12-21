@@ -12,7 +12,7 @@
 'use strict';
 const MODS = [
   { id: 'endo', t: 'Endokrinologija', ic: '🦋', d: 'Osovine, štitasta žlezda, nadbubreg, insulinska rezistencija, PCOS' },
-  { id: 'bio', t: 'Biohemija', ic: '🧪', d: 'Jetra, bubreg, elektroliti, acido-bazni status', soon: true },
+  { id: 'bio', t: 'Biohemija', ic: '🧪', d: 'Jetra, bubreg, natrijum i kalijum, acido-bazni status, kalcijum, lipidi, srčani markeri' },
   { id: 'hem', t: 'Hematologija', ic: '🩸', d: 'Krvna slika, anemije, gvožđe, hemoliza, koagulacija', soon: true },
 ];
 const LES = [];

@@ -116,6 +116,6 @@ svg text { font-family: var(--f); }
 .vis svg .tB { fill: var(--bad); font-weight: 700; }
 .vis svg .tO { fill: var(--ok); font-weight: 700; }
 .vis svg .ar { fill: var(--muted); }
-.card table.mini { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
-.card table.mini th, .card table.mini td { overflow-wrap: anywhere; hyphens: auto; border: 1px solid var(--line); padding: 6px 7px; text-align: left; vertical-align: top; }
+.card table.mini { table-layout: fixed; width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+.card table.mini th, .card table.mini td { overflow-wrap: break-word; hyphens: auto; border: 1px solid var(--line); padding: 6px 7px; text-align: left; vertical-align: top; }
 .card table.mini th { background: var(--card2); font-size: 13px; }
