@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dijagnostičar</title>
+<meta name="description" content="Lekcije iz laboratorijske dijagnostike: mehanizmi, logika razmišljanja, slučajevi i vežbe">
+<meta name="theme-color" content="#f3f7f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101615" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hd">
+  <div class="hd-txt"><span class="hd-sub" id="hdSub"></span><h1 id="hdTitle">Dijagnostičar</h1></div>
+</header>
+<main id="view"></main>
+<nav id="nav">
+  <button data-tab="home" class="on"><span class="ic">🏠</span>Početna</button>
+  <button data-tab="les"><span class="ic">📚</span>Lekcije</button>
+  <button data-tab="vez"><span class="ic">🧠</span>Vežbe</button>
+  <button data-tab="nap"><span class="ic">📈</span>Napredak</button>
+</nav>
+<div id="toast" hidden></div>
+<script src="vendor/capacitor.js"></script>
+<script src="data.js"></script>
+<script src="c-osovine.js"></script>
+<script src="c-stit.js"></script>
+<script src="c-nadb.js"></script>
+<script src="c-metab.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Dijagnostičar</string>
+    <string name="title_activity_main">Dijagnostičar</string>
+    <string name="package_name">com.fianketo.dijagnosticar</string>
+    <string name="custom_url_scheme">com.fianketo.dijagnosticar</string>
+</resources>

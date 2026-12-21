@@ -1,0 +1,62 @@
+name: Dijagnostičar APK
+
+on:
+  push:
+    paths: ['dijag/**', '.github/workflows/dijag.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dijag
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dijag/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Instaliraj zavisnosti
+        run: npm ci
+      - name: Kopiraj web deo u Android projekat
+        run: |
+          sed -i "s/__BUILD__/${{ github.run_number }}/" www/app.js
+          npx cap sync android
+      - name: Napravi APK
+        working-directory: dijag/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../../dijagnosticar.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dijagnosticar.apk
+          path: dijagnosticar.apk
+      - name: Stalni link (uvek najnovija verzija)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dijagnosticar
+          name: Dijagnostičar (najnovija)
+          make_latest: false
+          body: |
+            Dijagnostičar – lekcije iz laboratorijske dijagnostike korak po korak, slučajevi i vežbe.
+            Preuzmi `dijagnosticar.apk`, otvori ga i dozvoli instalaciju iz ovog izvora. Nova verzija se instalira preko stare.
+          files: dijagnosticar.apk
+      - name: Numerisana verzija
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dijag-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Dijagnostičar – ${{ github.run_number }}
+          make_latest: false
+          body: Dijagnostičar, build ${{ github.run_number }}. Preuzmi `dijagnosticar.apk` i otvori ga na Android telefonu.
+          files: dijagnosticar.apk

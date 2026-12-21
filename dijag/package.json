@@ -1,0 +1,17 @@
+{
+  "name": "dijagnosticar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dijagnostičar – lekcije iz laboratorijske dijagnostike",
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.3.1",
+    "@capacitor/app": "8.1.0",
+    "@capacitor/core": "8.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.1"
+  }
+}
