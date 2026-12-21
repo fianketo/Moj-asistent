@@ -126,6 +126,7 @@ function homeView() {
     <div class="grid2">
       <button class="tile" data-a="drill" data-m="mix"><span>🎯</span><b>Brzi test</b><small>10 pitanja</small></button>
       <button class="tile ${ne ? 'warn' : ''}" data-a="drill" data-m="err" ${ne ? '' : 'disabled'}><span>🔁</span><b>Ponovi greške</b><small>${ne ? ne + ' pitanja' : 'nema grešaka'}</small></button>
+      <button class="tile" data-a="drill" data-m="graf"><span>📊</span><b>Grafici</b><small>skatergrami i histogrami</small></button>
       <button class="tile" data-a="tab" data-v="vez"><span>🩺</span><b>Slučajevi</b><small>${CASES.length} slučajeva</small></button>
       <button class="tile" data-a="tab" data-v="les"><span>📚</span><b>Sve lekcije</b><small>${LES.length} lekcija</small></button>
     </div>
@@ -143,6 +144,7 @@ function vezView() {
   return `<div class="grid2">
       <button class="tile" data-a="drill" data-m="mix"><span>🎯</span><b>Brzi test</b><small>10 nasumičnih pitanja</small></button>
       <button class="tile ${ne ? 'warn' : ''}" data-a="drill" data-m="err" ${ne ? '' : 'disabled'}><span>🔁</span><b>Ponovi greške</b><small>${ne ? ne + ' pitanja' : 'nema grešaka'}</small></button>
+      <button class="tile" data-a="drill" data-m="graf"><span>📊</span><b>Grafici</b><small>skatergrami i histogrami</small></button>
     </div>
     <div class="sec">Test po lekciji</div>
     ${LES.map((l) => `<button class="row" data-a="test" data-id="${l.id}"><span>${l.ic || '📘'}</span><span class="lt"><b>${l.t}</b><small>${(l.test || []).length} pitanja${(S.les[l.id] || {}).best != null ? ` · najbolje ${S.les[l.id].best}%` : ''}</small></span><span>›</span></button>`).join('')}
@@ -231,6 +233,7 @@ document.addEventListener('click', (e) => {
   if (a === 'test') { const l = LBY[b.dataset.id]; Object.keys(PERM).forEach((k) => delete PERM[k]); return startQuiz(shuffle((l.test || []).map((_, j) => `${l.id}:t${j}`)), 'Test', l.id); }
   if (a === 'drill') {
     Object.keys(PERM).forEach((k) => delete PERM[k]);
+    if (b.dataset.m === 'graf') return startQuiz(shuffle(Object.keys(QIX).filter((k) => /<svg/.test(QIX[k].q))).slice(0, 12), 'Grafici');
     if (b.dataset.m === 'err') return startQuiz(shuffle(Object.keys(S.err).filter((k) => QIX[k])).slice(0, 15), 'Ponavljanje grešaka');
     const doneIds = LES.filter((l) => (S.les[l.id] || {}).pg > 0).map((l) => l.id), pool = Object.keys(QIX).filter((k) => !doneIds.length || doneIds.includes(QIX[k].lid));
     return startQuiz(shuffle(pool).slice(0, 10), 'Brzi test');
