@@ -12,8 +12,8 @@
 'use strict';
 const MODS = [
   { id: 'endo', t: 'Endokrinologija', ic: '🦋', d: 'Osovine, štitasta žlezda, nadbubreg, insulinska rezistencija, PCOS' },
-  { id: 'bio', t: 'Biohemija', ic: '🧪', d: 'Jetra, bubreg, natrijum i kalijum, acido-bazni status, kalcijum, lipidi, srčani markeri' },
-  { id: 'hem', t: 'Hematologija', ic: '🩸', d: 'Krvna slika, histogrami i skatergrami, anemije, gvožđe, hemoliza, koagulacija' },
+  { id: 'bio', t: 'Biohemija', ic: '🧪', d: 'Jetra, bubreg, natrijum i kalijum, acido-bazni status, kalcijum, lipidi, srčani markeri, proteinska elektroforeza i mijelom' },
+  { id: 'hem', t: 'Hematologija', ic: '🩸', d: 'Krvna slika, histogrami i skatergrami, anemije, gvožđe, hemoliza, koagulacija, trombociti, leukociti, razmaz' },
 ];
 const LES = [];
 const addLesson = (l) => LES.push(l);
