@@ -11,8 +11,8 @@
  * Pitanja: tačan odgovor je uvek prvi u nizu o; aplikacija ih meša. */
 'use strict';
 const MODS = [
-  { id: 'endo', t: 'Endokrinologija', ic: '🦋', d: 'Osovine, štitasta žlezda, nadbubreg, insulinska rezistencija, PCOS' },
-  { id: 'bio', t: 'Biohemija', ic: '🧪', d: 'Jetra, bubreg, natrijum i kalijum, acido-bazni status, kalcijum, lipidi, srčani markeri, proteinska elektroforeza i mijelom' },
+  { id: 'endo', t: 'Endokrinologija', ic: '🦋', d: 'Osovine, štitasta žlezda, nadbubreg, insulinska rezistencija, PCOS, dijabetes i hitna stanja' },
+  { id: 'bio', t: 'Biohemija', ic: '🧪', d: 'Jetra, bubreg, natrijum i kalijum, acido-bazni status, kalcijum, lipidi, srčani markeri, proteinska elektroforeza i mijelom, pankreas' },
   { id: 'hem', t: 'Hematologija', ic: '🩸', d: 'Krvna slika, histogrami i skatergrami, anemije, gvožđe, hemoliza, koagulacija, trombociti, leukociti, razmaz' },
 ];
 const LES = [];

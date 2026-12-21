@@ -144,3 +144,8 @@ svg text { font-family: var(--f); }
 .vis svg .cG { fill: #4a1f5a; } .vis svg .cE { fill: #e47a2c; } .vis svg .cT { fill: #8a5fc0; } .vis svg .cAu { stroke: #d0203c; stroke-width: 2.4; stroke-linecap: round; fill: none; }
 .vis svg .cF ~ .clab, .vis svg .clab { fill: var(--text); }
 .vis svg .h-elfo { fill: var(--c-mon); stroke: var(--c-mon); } .vis svg .hFill.h-elfo { stroke: none; }
+.vis svg .lBand { fill: var(--accent-soft); opacity: .7; } .vis svg .lGrid { stroke: var(--line); stroke-width: .8; }
+.vis svg .lS { fill: none; stroke-width: 2.4; stroke-linejoin: round; } .vis svg .lD { stroke-dasharray: 6 4; }
+.vis svg .l-a { stroke: var(--c-neu); } .vis svg .l-b { stroke: var(--c-lym); } .vis svg .l-c { stroke: var(--c-mon); } .vis svg .l-d { stroke: var(--c-eos); }
+.vis svg .lP { stroke: var(--card); stroke-width: 1.4; } .vis svg .lP.l-a, .vis svg .lT.l-a { fill: var(--c-neu); } .vis svg .lP.l-b, .vis svg .lT.l-b { fill: var(--c-lym); } .vis svg .lP.l-c, .vis svg .lT.l-c { fill: var(--c-mon); } .vis svg .lP.l-d, .vis svg .lT.l-d { fill: var(--c-eos); }
+.vis svg .lT { stroke: var(--card); }

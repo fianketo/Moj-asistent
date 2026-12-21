@@ -126,7 +126,7 @@ function homeView() {
     <div class="grid2">
       <button class="tile" data-a="drill" data-m="mix"><span>🎯</span><b>Brzi test</b><small>10 pitanja</small></button>
       <button class="tile ${ne ? 'warn' : ''}" data-a="drill" data-m="err" ${ne ? '' : 'disabled'}><span>🔁</span><b>Ponovi greške</b><small>${ne ? ne + ' pitanja' : 'nema grešaka'}</small></button>
-      <button class="tile" data-a="drill" data-m="graf"><span>📊</span><b>Grafici</b><small>skatergrami, histogrami, razmaz, elektroforeza</small></button>
+      <button class="tile" data-a="drill" data-m="graf"><span>📊</span><b>Grafici</b><small>skatergrami, histogrami, razmaz, elektroforeza, krive</small></button>
       <button class="tile" data-a="tab" data-v="vez"><span>🩺</span><b>Slučajevi</b><small>${CASES.length} slučajeva</small></button>
       <button class="tile" data-a="tab" data-v="les"><span>📚</span><b>Sve lekcije</b><small>${LES.length} lekcija</small></button>
     </div>
@@ -144,7 +144,7 @@ function vezView() {
   return `<div class="grid2">
       <button class="tile" data-a="drill" data-m="mix"><span>🎯</span><b>Brzi test</b><small>10 nasumičnih pitanja</small></button>
       <button class="tile ${ne ? 'warn' : ''}" data-a="drill" data-m="err" ${ne ? '' : 'disabled'}><span>🔁</span><b>Ponovi greške</b><small>${ne ? ne + ' pitanja' : 'nema grešaka'}</small></button>
-      <button class="tile" data-a="drill" data-m="graf"><span>📊</span><b>Grafici</b><small>skatergrami, histogrami, razmaz, elektroforeza</small></button>
+      <button class="tile" data-a="drill" data-m="graf"><span>📊</span><b>Grafici</b><small>skatergrami, histogrami, razmaz, elektroforeza, krive</small></button>
     </div>
     <div class="sec">Test po lekciji</div>
     ${LES.map((l) => `<button class="row" data-a="test" data-id="${l.id}"><span>${l.ic || '📘'}</span><span class="lt"><b>${l.t}</b><small>${(l.test || []).length} pitanja${(S.les[l.id] || {}).best != null ? ` · najbolje ${S.les[l.id].best}%` : ''}</small></span><span>›</span></button>`).join('')}

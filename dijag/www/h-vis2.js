@@ -71,3 +71,25 @@ function EF(comps, extra) {
   if (o.ref === false) o.ref = null;
   return HIST(o).replace(`x="24" y="26" class="sm">- - normalno`, `x="286" y="26" text-anchor="end" class="sm">- - normalno`);
 }
+
+/* Linijski grafikon: LINE({xmax, ymax, xmin, ymin, xt, yt, xl, yl, band:[y1,y2,tekst], thr:[[y, tekst]], vx:[[x, tekst]], s:[{p:[[x,y]], c:'a'|'b'|'c'|'d', l:'oznaka', d:true(isprekidano), dots:true}]}) */
+function LINE(o) {
+  const W = 300, H = 200, L = 36, B = 168, R = 290, T = 12, x0 = o.xmin || 0, y0 = o.ymin || 0;
+  const px = (x) => L + ((x - x0) / (o.xmax - x0)) * (R - L), py = (y) => B - ((y - y0) / (o.ymax - y0)) * (B - T);
+  let s = `<rect x="${L}" y="${T}" width="${R - L}" height="${B - T}" class="plot"/>`;
+  if (o.band) s += `<rect x="${L}" y="${py(o.band[1]).toFixed(1)}" width="${R - L}" height="${(py(o.band[0]) - py(o.band[1])).toFixed(1)}" class="lBand"/>` + (o.band[2] ? `<text x="${R - 4}" y="${(py(o.band[1]) + 12).toFixed(1)}" text-anchor="end" class="sm">${o.band[2]}</text>` : '');
+  for (const t of o.yt || []) s += `<path d="M${L - 3} ${py(t).toFixed(1)}H${R}" class="lGrid"/><text x="${L - 5}" y="${(py(t) + 4).toFixed(1)}" text-anchor="end" class="sm">${t}</text>`;
+  for (const t of o.xt || []) s += `<path d="M${px(t).toFixed(1)} ${B}v4" class="ln"/><text x="${px(t).toFixed(1)}" y="${B + 15}" text-anchor="middle" class="sm">${t}</text>`;
+  for (const [y, tx] of o.thr || []) s += `<path d="M${L} ${py(y).toFixed(1)}H${R}" class="disc"/><text x="${R - 3}" y="${(py(y) - 3).toFixed(1)}" text-anchor="end" class="sm">${tx}</text>`;
+  for (const [x, tx] of o.vx || []) s += `<path d="M${px(x).toFixed(1)} ${T}V${B}" class="disc"/><text x="${(px(x) + 3).toFixed(1)}" y="${T + 11}" class="sm">${tx}</text>`;
+  for (const se of o.s || []) {
+    const d = se.p.map(([x, y], i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)} ${py(y).toFixed(1)}`).join('');
+    s += `<path d="${d}" class="lS l-${se.c || 'a'}${se.d ? ' lD' : ''}"/>`;
+    if (se.dots) s += se.p.map(([x, y]) => `<circle cx="${px(x).toFixed(1)}" cy="${py(y).toFixed(1)}" r="3.2" class="lP l-${se.c || 'a'}"/>`).join('');
+    if (se.l) { const [x, y] = se.p[se.p.length - 1]; const lx = se.lx != null ? se.lx : x, ly = se.ly != null ? se.ly : y; s += `<text x="${px(lx).toFixed(1)}" y="${(py(ly) - 7).toFixed(1)}" text-anchor="${se.la || 'end'}" class="clab lT l-${se.c || 'a'}">${se.l}</text>`; }
+  }
+  s += `<path d="M${L} ${B}H${R}M${L} ${T}V${B}" class="ln"/>`;
+  if (o.xl) s += `<text x="${R}" y="${H - 2}" text-anchor="end" class="sm">${o.xl}</text>`;
+  if (o.yl) s += `<text x="${L - 30}" y="${T - 2}" class="sm" text-anchor="start">${o.yl}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.al || 'Šematski grafikon'}">${s}</svg>`;
+}
