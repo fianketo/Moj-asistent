@@ -68,7 +68,7 @@ table.lab th { text-align: left; font-size: 12px; color: var(--muted); padding: 
 table.lab td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 table.lab tr.h td:nth-child(2) { color: var(--bad); } table.lab tr.l td:nth-child(2) { color: #1d5fd0; }
 @media (prefers-color-scheme: dark) { table.lab tr.l td:nth-child(2) { color: #9cc3ff; } }
-.veza .chip { display: block; width: 100%; text-align: left; border: 0; background: var(--accent-soft); color: var(--text); border-radius: 12px; padding: 10px 12px; margin-top: 8px; font: 600 15px var(--f); cursor: pointer; }
+.veza .chip, .card .chip { display: block; width: 100%; text-align: left; border: 0; background: var(--accent-soft); color: var(--text); border-radius: 12px; padding: 10px 12px; margin-top: 8px; font: 600 15px var(--f); cursor: pointer; }
 .sumc { border: 2px solid var(--accent); }
 .lhd { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 2px 10px; background: var(--bg); }
 .lhd .x { border: 0; background: var(--card2); color: var(--text); width: 38px; height: 38px; border-radius: 50%; font-size: 16px; cursor: pointer; flex: none; }
@@ -149,3 +149,31 @@ svg text { font-family: var(--f); }
 .vis svg .l-a { stroke: var(--c-neu); } .vis svg .l-b { stroke: var(--c-lym); } .vis svg .l-c { stroke: var(--c-mon); } .vis svg .l-d { stroke: var(--c-eos); }
 .vis svg .lP { stroke: var(--card); stroke-width: 1.4; } .vis svg .lP.l-a, .vis svg .lT.l-a { fill: var(--c-neu); } .vis svg .lP.l-b, .vis svg .lT.l-b { fill: var(--c-lym); } .vis svg .lP.l-c, .vis svg .lT.l-c { fill: var(--c-mon); } .vis svg .lP.l-d, .vis svg .lT.l-d { fill: var(--c-eos); }
 .vis svg .lT { stroke: var(--card); }
+/* Pretraga, filteri, alati */
+#nav .ic { padding: 2px 12px; }
+.srch input, .fld input, .fld select { width: 100%; border: 1.5px solid var(--line); background: var(--card); color: var(--text); border-radius: 14px; padding: 12px 14px; font: 500 16px var(--f); outline: none; }
+.srch input:focus, .fld input:focus, .fld select:focus { border-color: var(--accent); }
+.srch { margin: 4px 0 8px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
+.fchip { flex: none; border: 1.5px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 7px 13px; font: 600 14px var(--f); cursor: pointer; white-space: nowrap; }
+.fchip i { font-style: normal; color: var(--muted); font-weight: 500; margin-left: 2px; }
+.fchip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } .fchip.on i { color: inherit; opacity: .8; }
+.snip { display: block; margin-top: 2px; } mark { background: var(--amber-soft); color: inherit; border-radius: 4px; padding: 0 2px; font-weight: 700; }
+.card { position: relative; }
+.fav { position: absolute; top: 8px; right: 8px; border: 0; background: none; font-size: 24px; line-height: 1; padding: 6px 8px; color: var(--muted); cursor: pointer; border-radius: 12px; }
+.fav.on { color: var(--amber); }
+.favsrc { margin: 14px 4px -4px; }
+details.sh summary { font-weight: 750; font-size: 16.5px; cursor: pointer; list-style: none; padding: 2px 26px 2px 0; position: relative; }
+details.sh summary::-webkit-details-marker { display: none; }
+details.sh summary::after { content: '›'; position: absolute; right: 4px; top: 0; font-size: 22px; color: var(--muted); transition: transform .15s; }
+details.sh[open] summary::after { transform: rotate(90deg); }
+details.sh[open] summary { margin-bottom: 8px; color: var(--accent); }
+details.sh ul { font-size: 15px; }
+.flds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.fld { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; font-weight: 650; color: var(--muted); }
+.fld span i { font-style: normal; font-weight: 500; }
+.res { background: var(--card2); border-radius: 14px; padding: 12px 14px; margin: 8px 0; font-size: 15.5px; }
+.res.ok { background: var(--ok-soft); } .res.warn { background: var(--amber-soft); } .res.bad { background: var(--bad-soft); }
+.res b { font-size: 17px; }
+.fx { margin: 12px 0 10px; font-style: italic; }
+.zrow { display: flex; flex-wrap: wrap; gap: 8px; }

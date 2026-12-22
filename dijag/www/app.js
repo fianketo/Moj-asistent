@@ -12,7 +12,7 @@ const haptic = (p = 8) => { try { navigator.vibrate && navigator.vibrate(p); } c
 const KEY = 'dijagnosticar-v1';
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-S.les = S.les || {}; S.err = S.err || {}; S.st = S.st || { n: 0, last: '' }; S.ans = S.ans || { ok: 0, n: 0 };
+S.les = S.les || {}; S.err = S.err || {}; S.fav = S.fav || {}; S.st = S.st || { n: 0, last: '' }; S.ans = S.ans || { ok: 0, n: 0 };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* */ } }
 function toast(m, ms = 2400) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), ms); }
 
@@ -29,6 +29,29 @@ for (const l of LES) {
   });
   (l.test || []).forEach((q, j) => (QIX[`${l.id}:t${j}`] = { q: q.q, o: q.o, e: q.e, lid: l.id }));
 }
+/* ---------- pretraga (bez obzira na kvačice) ---------- */
+const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'dj');
+const plain = (x) => String(x || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+const LTXT = {};
+for (const l of LES) {
+  const parts = l.steps.map((s) => plain([s.h, s.q, s.b, s.key, s.tip, s.z, s.s, s.items && s.items.map((x) => x[0] + ' ' + x[2]), s.pts, s.qs && s.qs.map((x) => x.q + ' ' + x.e), s.lab && s.lab.map((x) => x[0])].flat(3).filter(Boolean).join(' ')));
+  LTXT[l.id] = { head: norm(l.t + ' ' + l.d), parts, np: parts.map(norm) };
+}
+function lesSearch(q) {
+  const n = norm(q).trim(); if (!n) return null;
+  const words = n.split(/\s+/);
+  return LES.map((l) => {
+    const T = LTXT[l.id], all = T.head + ' ' + T.np.join(' ');
+    if (!words.every((w) => all.includes(w))) return null;
+    const si = T.np.findIndex((p) => words.every((w) => p.includes(w))), k = si >= 0 ? si : T.np.findIndex((p) => p.includes(words[0]));
+    let snip = '';
+    if (k >= 0) { const p = T.parts[k], pos = Math.max(0, T.np[k].indexOf(words[0]) - 50); snip = (pos ? '…' : '') + p.slice(pos, pos + 150) + '…'; }
+    return { l, k, snip, sc: (T.head.includes(words[0]) ? 2 : 0) + (si >= 0 ? 1 : 0) };
+  }).filter(Boolean).sort((a, b) => b.sc - a.sc);
+}
+const DIA = { c: '[cčć]', s: '[sš]', z: '[zž]', d: '(?:dj|đ|d)' };
+const hl = (txt, q) => { const ws = norm(q).split(/\s+/).filter((x) => x.length > 1); if (!ws.length) return esc(txt); const re = new RegExp('(' + ws.map((w) => w.replace(/dj/g, 'đ').split('').map((ch) => (ch === 'đ' ? DIA.d : DIA[ch] || ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('')).join('|') + ')', 'gi'); return txt.split(re).map((part, k) => (k % 2 ? `<mark>${esc(part)}</mark>` : esc(part))).join(''); };
+
 const CASES = []; for (const l of LES) l.steps.forEach((s, i) => s.k === 'case' && CASES.push({ lid: l.id, i, s }));
 
 /* ---------- mešanje odgovora (stabilno po pitanju dok je ekran otvoren) ---------- */
@@ -71,7 +94,7 @@ const paras = (b) => (Array.isArray(b) ? b.map((x) => (Array.isArray(x) ? `<ul>$
 function stepHtml(l, i) {
   const s = l.steps[i], st = LS(l.id), A = st.ans, id = `${l.id}:${i}`;
   switch (s.k) {
-    case 't': return `<div class="card"><div class="kind">📖 Objašnjenje</div><h2>${s.h}</h2>${paras(s.b)}${s.v ? `<div class="vis">${s.v}</div>` : ''}${s.key ? `<div class="key">🔑 ${s.key}</div>` : ''}${s.tip ? `<div class="tip">💡 ${s.tip}</div>` : ''}</div>`;
+    case 't': return `<div class="card"><button class="fav ${S.fav[id] ? 'on' : ''}" data-a="fav" data-k="${id}" aria-label="Sačuvaj">${S.fav[id] ? '★' : '☆'}</button><div class="kind">📖 Objašnjenje</div><h2>${s.h}</h2>${paras(s.b)}${s.v ? `<div class="vis">${s.v}</div>` : ''}${s.key ? `<div class="key">🔑 ${s.key}</div>` : ''}${s.tip ? `<div class="tip">💡 ${s.tip}</div>` : ''}</div>`;
     case 'q': return `<div class="card"><div class="kind">🤔 Šta misliš?</div>${s.h ? `<h2>${s.h}</h2>` : ''}${qHtml(id, s, A[id])}</div>`;
     case 'tf': return `<div class="card"><div class="kind">✔️ Tačno ili netačno</div>${s.h ? `<h2>${s.h}</h2>` : ''}${s.items.map((it, j) => {
       const k = `${id}:${j}`, a = A[k], done = a != null, ok = done && a === it[1];
@@ -128,16 +151,51 @@ function homeView() {
       <button class="tile ${ne ? 'warn' : ''}" data-a="drill" data-m="err" ${ne ? '' : 'disabled'}><span>🔁</span><b>Ponovi greške</b><small>${ne ? ne + ' pitanja' : 'nema grešaka'}</small></button>
       <button class="tile" data-a="drill" data-m="graf"><span>📊</span><b>Grafici</b><small>skatergrami, histogrami, razmaz, elektroforeza, krive</small></button>
       <button class="tile" data-a="tab" data-v="vez"><span>🩺</span><b>Slučajevi</b><small>${CASES.length} slučajeva</small></button>
-      <button class="tile" data-a="tab" data-v="les"><span>📚</span><b>Sve lekcije</b><small>${LES.length} lekcija</small></button>
+      <button class="tile" data-a="tab" data-v="alt"><span>🧮</span><b>Kalkulatori</b><small>${CALCS.length} formula iz lekcija</small></button>
+      <button class="tile" data-a="sheet"><span>📌</span><b>Podsetnik</b><small>ključni zaključci svih lekcija</small></button>
+      <button class="tile" data-a="tab" data-v="les"><span>📚</span><b>Sve lekcije</b><small>${LES.length} lekcija · pretraga</small></button>
     </div>
     <div class="tip" style="margin-top:14px">💡 Svaka lekcija ide korak po korak: objašnjenje → pitanje „šta misliš?” → obrazloženje. Pre nego što odgovoriš, pokušaj da zaključiš sam – tako se znanje najbolje pamti.</div>`;
 }
-function lesView() {
-  return MODS.map((m) => {
+function lesList() {
+  const q = V.q || '', f = V.f || '';
+  const res = lesSearch(q);
+  if (res) { const rr = res.filter((r) => !f || r.l.m === f), n = rr.length; return n ? `<p class="meta">${n} ${n % 10 >= 2 && n % 10 <= 4 && (n < 12 || n > 14) ? 'lekcije sadrže' : n % 10 === 1 && n !== 11 ? 'lekcija sadrži' : 'lekcija sadrži'} „${esc(q)}”</p>` + rr.map((r) => `<button class="lc" data-a="open" data-id="${r.l.id}" data-pg="${r.k}"><span class="lnum">${r.l.ic || '📘'}</span><span class="lt"><b>${esc(r.l.t)}</b>${r.snip ? `<small class="snip">${hl(r.snip, q)}</small>` : `<small>${r.l.d}</small>`}<small class="meta">${MBY[r.l.m].t}${r.k >= 0 ? ` · korak ${r.k + 1}` : ''}</small></span></button>`).join('') : `<p class="meta">Nema lekcije koja sadrži „${esc(q)}”.</p>`; }
+  return MODS.filter((m) => !f || m.id === f).map((m) => {
     const ls = LES.filter((l) => l.m === m.id);
     return `<div class="mod"><div class="mh"><span>${m.ic}</span><div><b>${m.t}</b><small>${m.d}</small></div></div>
       ${m.soon || !ls.length ? '<p class="meta soon">Uskoro – dodaje se u sledećim verzijama.</p>' : ls.map((l) => lesCard(l, LES.indexOf(l) + 1)).join('')}</div>`;
   }).join('');
+}
+const chips = (act) => `<div class="chips"><button class="fchip ${!V.f ? 'on' : ''}" data-a="filt" data-f="">Sve</button>${MODS.map((m) => { const ls = LES.filter((l) => l.m === m.id), d = ls.filter((l) => (S.les[l.id] || {}).done).length; return `<button class="fchip ${V.f === m.id ? 'on' : ''}" data-a="filt" data-f="${m.id}">${m.ic} ${m.t} <i>${d}/${ls.length}</i></button>`; }).join('')}</div>`;
+function lesView() {
+  return `<div class="srch"><input id="q" type="search" placeholder="🔍 Pretraži lekcije (npr. feritin, anjonski procep)" value="${esc(V.q || '')}" autocomplete="off"></div>${chips()}<div id="lesList">${lesList()}</div>`;
+}
+/* Alati: kalkulatori, podsetnik, sačuvano */
+function altView() {
+  const nf = Object.keys(S.fav).filter((k) => LBY[k.split(':')[0]]).length;
+  return `<div class="grid2"><button class="tile" data-a="sheet"><span>📌</span><b>Podsetnik</b><small>svi ključni zaključci i rezimei na jednom mestu</small></button>
+    <button class="tile" data-a="sheet" data-fav="1" ${nf ? '' : 'disabled'}><span>⭐</span><b>Sačuvano</b><small>${nf ? nf + ' sačuvanih objašnjenja' : 'zvezdicom ☆ sačuvaj objašnjenje u lekciji'}</small></button></div>
+    <div class="sec">Kalkulatori</div>
+    ${CALCS.map((c) => `<button class="row" data-a="calc" data-id="${c.id}"><span>${c.ic}</span><span class="lt"><b>${c.t}</b><small>${esc(c.fx.split(';')[0])}</small></span><span>›</span></button>`).join('')}`;
+}
+function sheetView() {
+  const fav = V.fav, q = V.q2 || '', nq = norm(q).trim();
+  let body = '';
+  if (fav) {
+    const ks = Object.keys(S.fav).filter((k) => LBY[k.split(':')[0]]);
+    body = ks.length ? ks.map((k) => { const [lid, i] = k.split(':'); const l = LBY[lid]; return `<p class="meta favsrc">${l.ic} ${esc(l.t)} · korak ${+i + 1}</p>${stepHtml(l, +i)}`; }).join('') : '<p class="meta">Još ništa nije sačuvano. U lekciji dodirni ☆ na objašnjenju.</p>';
+  } else {
+    body = LES.filter((l) => !V.f || l.m === V.f).map((l) => {
+      let pts = [];
+      l.steps.forEach((s) => { if (s.k === 't' && s.key) pts.push(['🔑', s.key]); if (s.k === 'log' && s.z) pts.push(['🎯', s.z]); });
+      const sum = (l.steps.find((s) => s.k === 'sum') || {}).pts || [];
+      if (nq) { const w = nq.split(/\s+/), ok = (x) => w.every((y) => norm(plain(x)).includes(y)); pts = pts.filter((p) => ok(p[1])); const sm = sum.filter(ok); if (!pts.length && !sm.length && !w.every((y) => norm(l.t).includes(y))) return ''; return `<details class="card sh" open><summary>${l.ic} ${l.t}</summary>${pts.map((p) => `<div class="key">${p[0]} ${p[1]}</div>`).join('')}${sm.length ? `<ul>${sm.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}<button class="chip" data-a="open" data-id="${l.id}">Otvori lekciju ›</button></details>`; }
+      return `<details class="card sh"><summary>${l.ic} ${l.t}</summary>${pts.map((p) => `<div class="key">${p[0]} ${p[1]}</div>`).join('')}${sum.length ? `<ul>${sum.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}<button class="chip" data-a="open" data-id="${l.id}">Otvori lekciju ›</button></details>`;
+    }).join('') || `<p class="meta">Ništa ne odgovara pretrazi „${esc(q)}”.</p>`;
+  }
+  return `<div class="lhd"><button class="x" data-a="cclose">✕</button><span class="cnt">${fav ? '⭐ Sačuvano' : '📌 Podsetnik'}</span></div>
+    ${fav ? '' : `<p class="meta">Ključni zaključci (🔑, 🎯) i rezime svake lekcije. Dodirni naslov da otvoriš.</p><div class="srch"><input id="q2" type="search" placeholder="🔍 Pretraži podsetnik" value="${esc(q)}" autocomplete="off"></div>${chips()}`}<div id="shList">${body}</div>`;
 }
 function vezView() {
   const ne = Object.keys(S.err).filter((k) => QIX[k]).length;
@@ -160,6 +218,7 @@ function napView() {
   const byL = {}; ne.forEach((k) => (byL[QIX[k].lid] = (byL[QIX[k].lid] || 0) + 1));
   return `<div class="grid2"><div class="stat"><b>${S.st.n}</b><small>dana zaredom</small></div><div class="stat"><b>${S.ans.n ? Math.round(100 * S.ans.ok / S.ans.n) : 0}%</b><small>tačnih od ${S.ans.n}</small></div></div>${rows}
     <div class="sec">Gde grešiš najviše</div>${Object.keys(byL).length ? Object.entries(byL).sort((a, b) => b[1] - a[1]).map(([lid, n]) => `<button class="row" data-a="open" data-id="${lid}"><span>❗</span><span class="lt"><b>${LBY[lid].t}</b><small>${n} ${n === 1 ? 'pitanje' : 'pitanja'} za ponavljanje</small></span><span>›</span></button>`).join('') : '<p class="meta">Još nema grešaka za ponavljanje.</p>'}
+    <div class="sec">Veličina teksta</div><div class="card zrow">${[[0.9, 'Manji'], [1, 'Normalan'], [1.12, 'Veći'], [1.25, 'Najveći']].map(([z, t]) => `<button class="fchip ${(S.zoom || 1) === z ? 'on' : ''}" data-a="zoom" data-z="${z}" style="font-size:${Math.round(14 * z)}px">${t}</button>`).join('')}</div>
     <div class="sec">O aplikaciji</div><div class="card"><p><b>Dijagnostičar</b> – verzija 1.${BUILD.startsWith('__') ? 'dev' : BUILD}. Edukativne lekcije za laboratorijske i zdravstvene radnike. Ne zamenjuje kliničku procenu ni referentne vrednosti laboratorije. Sav napredak ostaje samo na ovom uređaju.</p>
     <button class="btn" data-a="reset">Obriši napredak</button></div>`;
 }
@@ -200,26 +259,41 @@ function quizView() {
 }
 
 function render() {
-  const view = $('#view'), inLesson = V.mode === 'lesson' || V.mode === 'quiz';
+  const view = $('#view'), inLesson = !!V.mode;
+  document.documentElement.style.zoom = S.zoom || 1;
   document.body.classList.toggle('full', inLesson);
   if (V.mode === 'lesson') view.innerHTML = lessonView();
   else if (V.mode === 'quiz') view.innerHTML = quizView();
+  else if (V.mode === 'calc') { view.innerHTML = calcView(V.cid); calcRun(CBY[V.cid]); }
+  else if (V.mode === 'sheet') view.innerHTML = sheetView();
   else {
-    const T = { home: ['Dijagnostičar', 'Učenje kroz mehanizme i slučajeve'], les: ['Lekcije', 'Izaberi oblast i lekciju'], vez: ['Vežbe', 'Testovi, greške i slučajevi'], nap: ['Napredak', 'Kako napreduješ'] }[V.tab];
+    const T = { home: ['Dijagnostičar', 'Učenje kroz mehanizme i slučajeve'], les: ['Lekcije', 'Izaberi oblast i lekciju'], vez: ['Vežbe', 'Testovi, greške i slučajevi'], alt: ['Alati', 'Kalkulatori, podsetnik i sačuvano'], nap: ['Napredak', 'Kako napreduješ'] }[V.tab];
     $('#hdTitle').textContent = T[0]; $('#hdSub').textContent = T[1];
-    view.innerHTML = { home: homeView, les: lesView, vez: vezView, nap: napView }[V.tab]();
+    view.innerHTML = { home: homeView, les: lesView, vez: vezView, alt: altView, nap: napView }[V.tab]();
     document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === V.tab));
   }
 }
 function openLesson(id) { S.last = id; LS(id); save(); V = { mode: 'lesson', lid: id, tab: V.tab || 'les' }; render(); window.scrollTo(0, 0); }
 function goTab(t) { V = { tab: t }; render(); window.scrollTo(0, 0); }
 
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'q') { V.q = e.target.value; $('#lesList').innerHTML = lesList(); }
+  else if (e.target.id === 'q2') { V.q2 = e.target.value; const keep = V.q2; $('#shList').innerHTML = (sheetView().split('<div id="shList">')[1] || '').replace(/<\/div>$/, ''); V.q2 = keep; }
+  else if (e.target.dataset && e.target.dataset.ck && V.mode === 'calc') calcRun(CBY[V.cid]);
+});
+document.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.ck && V.mode === 'calc') calcRun(CBY[V.cid]); });
 document.addEventListener('click', (e) => {
   const nb = e.target.closest('#nav button'); if (nb) { haptic(); return goTab(nb.dataset.tab); }
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const a = b.dataset.a;
   if (a === 'tab') return goTab(b.dataset.v);
-  if (a === 'open') return openLesson(b.dataset.id);
+  if (a === 'open') { const pg = +b.dataset.pg; if (b.dataset.pg != null && pg >= 0 && (S.les[b.dataset.id] || {}).done) LS(b.dataset.id).pg = pg; return openLesson(b.dataset.id); }
+  if (a === 'filt') { V.f = b.dataset.f; haptic(); if (V.mode === 'sheet') { $('#view').innerHTML = sheetView(); return; } return render(); }
+  if (a === 'calc') { V = { mode: 'calc', cid: b.dataset.id, tab: V.tab || 'alt' }; render(); return window.scrollTo(0, 0); }
+  if (a === 'sheet') { V = { mode: 'sheet', fav: !!b.dataset.fav, tab: V.tab || 'alt', f: '' }; render(); return window.scrollTo(0, 0); }
+  if (a === 'cclose') { const t = V.tab || 'alt'; V = { tab: t }; render(); return window.scrollTo(0, 0); }
+  if (a === 'fav') { const k = b.dataset.k; if (S.fav[k]) delete S.fav[k]; else S.fav[k] = 1; save(); haptic(); toast(S.fav[k] ? '⭐ Sačuvano – nađi u Alati › Sačuvano' : 'Uklonjeno iz sačuvanog'); b.classList.toggle('on', !!S.fav[k]); b.textContent = S.fav[k] ? '★' : '☆'; return; }
+  if (a === 'zoom') { S.zoom = +b.dataset.z; save(); return render(); }
   if (a === 'close') { const t = V.tab || 'les'; V = { tab: t }; render(); return window.scrollTo(0, 0); }
   if (V.mode === 'lesson') {
     const l = LBY[V.lid], st = LS(l.id);
