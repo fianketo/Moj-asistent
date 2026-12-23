@@ -205,3 +205,5 @@ details.sh ul { font-size: 15px; }
 .fc i { font-style: normal; font-size: 12px; font-weight: 700; } .fc small { font-size: 11.5px; color: var(--muted); }
 .zrow + b { display: block; margin-top: 14px; }
 .rate .btn, .lnav .rate .btn:first-child { width: auto; }
+.novb { display: block; color: var(--accent); font-weight: 700; font-size: 12.5px; margin-top: 3px; }
+.rate.r4 { grid-template-columns: repeat(2, 1fr); }
