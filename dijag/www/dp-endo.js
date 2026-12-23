@@ -1,9 +1,9 @@
 /* Endokrinologija – zakoni koji povezuju sve osovine i dopune svih lekcija (logika razmišljanja, pitanja „zašto”) */
 'use strict';
 
-const F_ZVR = LINE({ xmax: 10, ymax: 100, ymin: 0, xt: [0, 2, 4, 6, 8, 10], yt: [50, 100], xl: 'nedelje posle promene doze', yl: '% konačne promene', al: 'Zakon vremena: fT4 i TSH posle promene doze levotiroksina',
+const F_ZVR = LINE({ xmax: 10, ymax: 120, ymin: 0, xt: [0, 2, 4, 6, 8, 10], yt: [25, 50, 75, 100], xl: 'nedelje posle promene doze', yl: '% promene', al: 'Zakon vremena: fT4 i TSH posle promene doze levotiroksina',
   vx: [[6, 'kontrola']],
-  s: [{ p: [[0, 0], [1, 50], [2, 75], [3, 87.5], [4, 93.8], [5, 96.9], [6, 98.4], [8, 99.6], [10, 100]], c: 'a', dots: true, l: 'fT4 (t½ 7 dana)', lx: 9.8, ly: 92 },
+  s: [{ p: [[0, 0], [1, 50], [2, 75], [3, 87.5], [4, 93.8], [5, 96.9], [6, 98.4], [8, 99.6], [10, 100]], c: 'a', dots: true, l: 'fT4 (t½ 7 dana)', lx: 0.6, ly: 108, la: 'start' },
       { p: [[0, 0], [1, 18], [2, 40], [3, 60], [4, 75], [5, 85], [6, 92], [8, 98], [10, 100]], c: 'b', l: 'TSH (kasni)', lx: 4.6, ly: 62, la: 'start' }] });
 
 addLesson({
