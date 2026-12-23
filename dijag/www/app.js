@@ -13,6 +13,7 @@ const KEY = 'dijagnosticar-v1';
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 S.les = S.les || {}; S.err = S.err || {}; S.fav = S.fav || {}; S.st = S.st || { n: 0, last: '' }; S.ans = S.ans || { ok: 0, n: 0 };
+S.srs = S.srs || { c: {}, nd: { day: 0, n: 0 }, ret: 0.9, newMax: 10, log: {} };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* */ } }
 function toast(m, ms = 2400) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), ms); }
 
@@ -28,6 +29,50 @@ for (const l of LES) {
     if (s.k === 'case') s.qs.forEach((q, j) => (QIX[`${l.id}:${i}:${j}`] = { q: q.q, o: q.o, e: q.e, lid: l.id, ctx: s, cj: j }));
   });
   (l.test || []).forEach((q, j) => (QIX[`${l.id}:t${j}`] = { q: q.q, o: q.o, e: q.e, lid: l.id }));
+}
+/* ---------- kartice za ponavljanje: sva pitanja + tvrdnje tačno/netačno ---------- */
+const TIX = {};
+for (const l of LES) l.steps.forEach((s, i) => { if (s.k === 'tf') s.items.forEach((it, j) => (TIX[`${l.id}:${i}:${j}`] = { st: it[0], v: it[1], e: it[2], lid: l.id, h: s.h })); });
+const CIX = (k) => QIX[k] || TIX[k];
+const SR = S.srs;
+function srsGrade(k, g) {
+  if (!CIX(k)) return;
+  const now = Date.now(), c = SR.c[k] || {}, wasNew = !c.s, nx = fsrsNext(c, g, now);
+  let ivl = fsrsIvl(nx.s, SR.ret);
+  if (ivl > 2) ivl = Math.max(2, Math.round(ivl * (0.95 + Math.random() * 0.1)));
+  if (wasNew && c.nw && typeof V !== 'undefined' && V.mode === 'rev') { if (SR.nd.day !== dayNum()) SR.nd = { day: dayNum(), n: 0 }; SR.nd.n++; }
+  SR.c[k] = { s: +nx.s.toFixed(3), d: +nx.d.toFixed(3), last: now, due: dayNum(now) + ivl, n: (c.n || 0) + 1, l: (c.l || 0) + (g === 1 && !wasNew ? 1 : 0) };
+  const t = dayNum(now); SR.log[t] = (SR.log[t] || 0) + 1;
+}
+const srsNew = (k) => { if (CIX(k) && !SR.c[k]) SR.c[k] = { nw: 1, add: dayNum() }; };
+const srsPrev = (k, g) => fsrsIvl(fsrsNext(SR.c[k] || {}, g, Date.now()).s, SR.ret);
+const cardR = (c, now = Date.now()) => (c && c.s ? fsrsR(Math.max(0, (now - c.last) / 864e5), c.s) : null);
+function srsQueue(max = 20) {
+  const t = dayNum(), all = Object.entries(SR.c).filter(([k]) => CIX(k));
+  const due = all.filter(([, c]) => !c.nw && c.due <= t).sort((a, b) => a[1].due - b[1].due || cardR(a[1]) - cardR(b[1])).map(([k]) => k);
+  const left = Math.max(0, SR.newMax - (SR.nd.day === t ? SR.nd.n : 0));
+  const nw = all.filter(([, c]) => c.nw && c.add < t).map(([k]) => k);
+  return { due, nw, left, pick: () => { const a = due.slice(0, max); return interleave(shuffle(a.concat(shuffle(nw).slice(0, Math.min(left, max - a.length))))); } };
+}
+/* mešanje oblasti: dve kartice iz iste lekcije ne idu jedna za drugom kad god je moguće */
+function interleave(a) {
+  const out = [], rest = [...a];
+  while (rest.length) { const last = out.length ? CIX(out[out.length - 1]).lid : null; let i = rest.findIndex((k) => CIX(k).lid !== last); if (i < 0) i = 0; out.push(rest.splice(i, 1)[0]); }
+  return out;
+}
+/* prvo pokretanje: već odgovorena pitanja iz pređenih lekcija ulaze u ponavljanje, raspoređena po danima */
+if (!SR.v) {
+  const now = Date.now(), t = dayNum(now), items = [];
+  for (const l of LES) {
+    const st = S.les[l.id]; if (!st) continue;
+    for (const [k, a] of Object.entries(st.ans || {})) {
+      if (QIX[k]) items.push([k, a === 0 && !S.err[k]]); else if (TIX[k]) items.push([k, a === TIX[k].v]);
+    }
+    if (st.done) (l.test || []).forEach((_, j) => { const k = `${l.id}:t${j}`; if (S.err[k]) items.push([k, false]); else SR.c[k] = { nw: 1, add: t - 1 }; });
+  }
+  const bad = shuffle(items.filter((x) => !x[1])), good = shuffle(items.filter((x) => x[1]));
+  [...bad, ...good].forEach(([k, ok], idx) => (SR.c[k] = { s: FSRS_W[ok ? 2 : 0], d: +fsrsD0(ok ? 3 : 1).toFixed(3), last: now, due: t + 1 + Math.floor(idx / 25), n: 1, l: ok ? 0 : 1 }));
+  SR.v = 1; save();
 }
 /* ---------- pretraga (bez obzira na kvačice) ---------- */
 const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'dj');
@@ -69,8 +114,9 @@ function markDay() {
   const y = new Date(Date.now() - 864e5); const yt = `${y.getFullYear()}-${y.getMonth() + 1}-${y.getDate()}`;
   S.st.n = S.st.last === yt ? S.st.n + 1 : 1; S.st.last = t;
 }
-function record(qid, ok) {
+function record(qid, ok, g) {
   S.ans.n++; if (ok) S.ans.ok++;
+  if (g !== 0) srsGrade(qid, g || (ok ? 3 : 1));
   const e = S.err[qid];
   if (!ok) S.err[qid] = { n: (e ? e.n : 0) + 1, ok: 0 };
   else if (e) { e.ok++; if (e.ok >= 2) delete S.err[qid]; }
@@ -115,7 +161,8 @@ function stepHtml(l, i) {
       return h;
     }
     case 'veza': return `<div class="card veza"><div class="kind">🔗 Poveži</div><h2>${s.h}</h2>${paras(s.b)}${(s.to || []).filter((x) => LBY[x]).map((x) => `<button class="chip" data-a="open" data-id="${x}">${LBY[x].ic || '📘'} ${LBY[x].t} ›</button>`).join('')}</div>`;
-    case 'sum': return `<div class="card sumc"><div class="kind">📌 Rezime lekcije</div><ul>${s.pts.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
+    case 'sum': return A[id] ? `<div class="card sumc"><div class="kind">📌 Rezime lekcije</div><ul>${s.pts.map((x) => `<li>${x}</li>`).join('')}</ul><p class="meta">Uporedi sa onim čega si se setio. Ono što ti je promaklo – vrati se na taj korak.</p></div>`
+      : `<div class="card sumc"><div class="kind">📌 Rezime lekcije</div><h2>Prvo se seti sam</h2><p>Pre nego što otvoriš rezime, pokušaj da se setiš <b>3–5 najvažnijih poruka</b> ove lekcije – u glavi, naglas ili na papiru. Prisećanje bez gledanja učvršćuje znanje više od ponovnog čitanja.</p><button class="btn soft wide" data-a="sumr" data-k="${id}">Prikaži rezime i uporedi ›</button></div>`;
   }
   return '';
 }
@@ -125,23 +172,37 @@ function stepReady(l, i) {
   if (s.k === 'tf') return s.items.every((_, j) => A[`${id}:${j}`] != null);
   if (s.k === 'log') return (A[id] || 0) >= s.s.length;
   if (s.k === 'case') return s.qs.every((_, j) => A[`${id}:${j}`] != null);
+  if (s.k === 'sum') return !!A[id];
   return true;
 }
 
 /* ---------- ekrani ---------- */
 let V = { tab: 'home' }; // tab | lesson {lid} | test {lid,list,i,ch,score} | drill {...}
 function lesPct(l) { const st = S.les[l.id]; return st ? (st.done ? 100 : Math.round(100 * st.pg / l.steps.length)) : 0; }
+let MEMC = null;
+function lesMem(lid) {
+  if (!MEMC) { MEMC = {}; const now = Date.now(); for (const [k, c] of Object.entries(SR.c)) { const r = cardR(c, now), q = CIX(k); if (r == null || !q) continue; const m = (MEMC[q.lid] = MEMC[q.lid] || [0, 0]); m[0] += r; m[1]++; } }
+  const m = MEMC[lid]; return m ? Math.round(100 * m[0] / m[1]) : null;
+}
 function lesCard(l, n) {
-  const st = S.les[l.id], pct = lesPct(l);
+  const st = S.les[l.id], pct = lesPct(l), mem = lesMem(l.id);
   return `<button class="lc ${st && st.done ? 'done' : ''}" data-a="open" data-id="${l.id}"><span class="lnum">${st && st.done ? '✓' : n}</span>
-    <span class="lt"><b>${l.t}</b><small>${l.d}</small><small class="meta">⏱ ~${l.min} min · ${l.steps.length} koraka${st && st.best != null ? ` · test ${st.best}%` : ''}</small>
+    <span class="lt"><b>${l.t}</b><small>${l.d}</small><small class="meta">⏱ ~${l.min} min · ${l.steps.length} koraka${st && st.best != null ? ` · test ${st.best}%` : ''}${mem != null ? ` · 🧠 ${mem}%` : ''}</small>
     ${pct && pct < 100 ? `<span class="bar"><i style="width:${pct}%"></i></span>` : ''}</span></button>`;
 }
 function nextLesson() { return LES.find((l) => !(S.les[l.id] && S.les[l.id].done)); }
+function revCard() {
+  const Q = srsQueue(), nd = Q.due.length, nn = Math.min(Q.left, Q.nw.length), t = dayNum();
+  const nc = Object.values(SR.c).filter((c) => !c.nw).length;
+  if (!nc && !Q.nw.length) return `<div class="card revc"><div class="kind">🧠 Dnevno ponavljanje</div><p>Pitanja na koja odgovoriš u lekcijama ulaze u ponavljanje. Aplikacija ih vraća baš kada počinješ da ih zaboravljaš – tako se znanje najbolje zadržava.</p></div>`;
+  if (!nd && !nn) { const tm = Object.values(SR.c).filter((c) => !c.nw && c.due === t + 1).length; return `<div class="card revc done"><div class="kind">🧠 Dnevno ponavljanje</div><b>✓ Za danas je sve ponovljeno.</b><p class="meta">Sutra na redu: ${tm} ${tm === 1 ? 'pitanje' : 'pitanja'}. Ponavljanje u razmacima je ono što znanje prebacuje u dugoročno pamćenje.</p></div>`; }
+  const tot = nd + nn, ses = Math.min(20, tot);
+  return `<button class="card revc go" data-a="rev"><div class="kind">🧠 Dnevno ponavljanje</div><b>${nd} za ponavljanje${nn ? ` + ${nn} ${nn === 1 ? 'novo' : 'novih'}` : ''}</b><small class="meta">sledeća serija: ${ses} pitanja iz različitih oblasti · ~${Math.max(1, Math.round(ses * 0.6))} min</small><span class="revgo">Počni ›</span></button>`;
+}
 function homeView() {
   const last = S.last && LBY[S.last] && !(S.les[S.last] || {}).done ? LBY[S.last] : null, nx = nextLesson(), ne = Object.keys(S.err).filter((k) => QIX[k]).length;
   const done = LES.filter((l) => (S.les[l.id] || {}).done).length;
-  return `<div class="hero"><div><b>${S.st.n ? `🔥 ${S.st.n} ${S.st.n === 1 ? 'dan' : 'dana'} zaredom` : 'Dobro došao!'}</b><small>${done}/${LES.length} lekcija završeno · ${S.ans.n ? Math.round(100 * S.ans.ok / S.ans.n) : 0}% tačnih odgovora</small></div></div>
+  return `${revCard()}<div class="hero"><div><b>${S.st.n ? `🔥 ${S.st.n} ${S.st.n === 1 ? 'dan' : 'dana'} zaredom` : 'Dobro došao!'}</b><small>${done}/${LES.length} lekcija završeno · ${S.ans.n ? Math.round(100 * S.ans.ok / S.ans.n) : 0}% tačnih odgovora</small></div></div>
     ${last ? `<div class="sec">Nastavi gde si stao</div>${lesCard(last, LES.indexOf(last) + 1)}` : ''}
     ${nx && nx !== last ? `<div class="sec">Sledeća lekcija</div>${lesCard(nx, LES.indexOf(nx) + 1)}` : ''}
     ${!nx ? '<div class="card"><b>🎉 Sve lekcije su završene.</b><p>Utvrđuj znanje kroz vežbe i slučajeve.</p></div>' : ''}
@@ -155,7 +216,8 @@ function homeView() {
       <button class="tile" data-a="sheet"><span>📌</span><b>Podsetnik</b><small>ključni zaključci svih lekcija</small></button>
       <button class="tile" data-a="tab" data-v="les"><span>📚</span><b>Sve lekcije</b><small>${LES.length} lekcija · pretraga</small></button>
     </div>
-    <div class="tip" style="margin-top:14px">💡 Svaka lekcija ide korak po korak: objašnjenje → pitanje „šta misliš?” → obrazloženje. Pre nego što odgovoriš, pokušaj da zaključiš sam – tako se znanje najbolje pamti.</div>`;
+    <div class="tip" style="margin-top:14px">💡 Svaka lekcija ide korak po korak: objašnjenje → pitanje „šta misliš?” → obrazloženje. Pre nego što odgovoriš, pokušaj da zaključiš sam – tako se znanje najbolje pamti.</div>
+    <div class="tip">🧠 Najbolji raspored: <b>prvo dnevno ponavljanje</b> (10–15 min), pa jedna nova lekcija. Kratko svaki dan pamti se bolje nego dugo jednom nedeljno. <a data-a="metod">Zašto ovako?</a></div>`;
 }
 function lesList() {
   const q = V.q || '', f = V.f || '';
@@ -199,7 +261,7 @@ function sheetView() {
 }
 function vezView() {
   const ne = Object.keys(S.err).filter((k) => QIX[k]).length;
-  return `<div class="grid2">
+  return `${revCard()}<div class="grid2">
       <button class="tile" data-a="drill" data-m="mix"><span>🎯</span><b>Brzi test</b><small>10 nasumičnih pitanja</small></button>
       <button class="tile ${ne ? 'warn' : ''}" data-a="drill" data-m="err" ${ne ? '' : 'disabled'}><span>🔁</span><b>Ponovi greške</b><small>${ne ? ne + ' pitanja' : 'nema grešaka'}</small></button>
       <button class="tile" data-a="drill" data-m="graf"><span>📊</span><b>Grafici</b><small>skatergrami, histogrami, razmaz, elektroforeza, krive</small></button>
@@ -216,11 +278,66 @@ function napView() {
   }).join('');
   const ne = Object.keys(S.err).filter((k) => QIX[k]);
   const byL = {}; ne.forEach((k) => (byL[QIX[k].lid] = (byL[QIX[k].lid] || 0) + 1));
-  return `<div class="grid2"><div class="stat"><b>${S.st.n}</b><small>dana zaredom</small></div><div class="stat"><b>${S.ans.n ? Math.round(100 * S.ans.ok / S.ans.n) : 0}%</b><small>tačnih od ${S.ans.n}</small></div></div>${rows}
+  return `${memView()}<div class="grid2"><div class="stat"><b>${S.st.n}</b><small>dana zaredom</small></div><div class="stat"><b>${S.ans.n ? Math.round(100 * S.ans.ok / S.ans.n) : 0}%</b><small>tačnih od ${S.ans.n}</small></div></div>${rows}
     <div class="sec">Gde grešiš najviše</div>${Object.keys(byL).length ? Object.entries(byL).sort((a, b) => b[1] - a[1]).map(([lid, n]) => `<button class="row" data-a="open" data-id="${lid}"><span>❗</span><span class="lt"><b>${LBY[lid].t}</b><small>${n} ${n === 1 ? 'pitanje' : 'pitanja'} za ponavljanje</small></span><span>›</span></button>`).join('') : '<p class="meta">Još nema grešaka za ponavljanje.</p>'}
     <div class="sec">Veličina teksta</div><div class="card zrow">${[[0.9, 'Manji'], [1, 'Normalan'], [1.12, 'Veći'], [1.25, 'Najveći']].map(([z, t]) => `<button class="fchip ${(S.zoom || 1) === z ? 'on' : ''}" data-a="zoom" data-z="${z}" style="font-size:${Math.round(14 * z)}px">${t}</button>`).join('')}</div>
     <div class="sec">O aplikaciji</div><div class="card"><p><b>Dijagnostičar</b> – verzija 1.${BUILD.startsWith('__') ? 'dev' : BUILD}. Edukativne lekcije za laboratorijske i zdravstvene radnike. Ne zamenjuje kliničku procenu ni referentne vrednosti laboratorije. Sav napredak ostaje samo na ovom uređaju.</p>
     <button class="btn" data-a="reset">Obriši napredak</button></div>`;
+}
+
+/* pamćenje: stanje kartica, prognoza i podešavanja */
+function memView() {
+  const now = Date.now(), t = dayNum(now), cs = Object.values(SR.c).filter((c) => !c.nw && c.s);
+  const rs = cs.map((c) => cardR(c, now)), avg = rs.length ? Math.round(100 * rs.reduce((a, b) => a + b, 0) / rs.length) : 0;
+  const lt = cs.filter((c) => c.s >= 21).length, td = SR.log[t] || 0;
+  const fc = [...Array(7)].map((_, i) => cs.filter((c) => (i ? c.due === t + i : c.due <= t)).length), mx = Math.max(1, ...fc);
+  const dn = ['ned', 'pon', 'uto', 'sre', 'čet', 'pet', 'sub'];
+  return `<div class="sec">🧠 Pamćenje</div><div class="grid2"><div class="stat"><b>${avg}%</b><small>prosečna verovatnoća da se sada setiš (${cs.length} pitanja)</small></div><div class="stat"><b>${lt}</b><small>u dugoročnom pamćenju (stabilno ≥ 3 nedelje)</small></div></div>
+    <div class="card"><b>Ponavljanja u narednih 7 dana</b><div class="fc">${fc.map((v, i) => `<div><i>${v}</i><span style="height:${Math.round(60 * v / mx) + 2}px"></span><small>${i ? dn[new Date(now + i * 864e5).getDay()] : 'danas'}</small></div>`).join('')}</div><small class="meta">Danas ponovljeno: ${td}</small></div>
+    <div class="card"><b>Ciljano pamćenje</b><p class="meta">Koliko sigurno želiš da se setiš pitanja kada ti se vrati. Više = češća ponavljanja.</p><div class="zrow">${[[0.85, '85 %'], [0.9, '90 % (preporuka)'], [0.95, '95 %']].map(([r, txt]) => `<button class="fchip ${SR.ret === r ? 'on' : ''}" data-a="sret" data-v="${r}">${txt}</button>`).join('')}</div>
+    <b>Nova pitanja dnevno</b><p class="meta">Pitanja iz testova pređenih lekcija koja još nisi video u ponavljanju.</p><div class="zrow">${[5, 10, 20, 30].map((n) => `<button class="fchip ${SR.newMax === n ? 'on' : ''}" data-a="snew" data-v="${n}">${n}</button>`).join('')}</div>
+    <button class="btn wide" data-a="metod">📖 Kako aplikacija uči sa tobom</button></div>`;
+}
+function metodView() {
+  return `<div class="lhd"><button class="x" data-a="cclose">✕</button><span class="cnt">📖 Kako učiš</span></div>
+  <div class="card"><h2>Šta je dokazano da radi</h2><p>Pregledi stotina eksperimenata (Dunlosky i sar. 2013; Roediger i Karpicke 2006; Cepeda i sar. 2006; Rawson i Dunlosky – „uzastopno ponovno učenje”) daju dve tehnike sa <b>najvišom</b> ocenom korisnosti: <b>prisećanje (samotestiranje)</b> i <b>raspoređeno ponavljanje</b>. Ponovno čitanje, podvlačenje i sažimanje su znatno slabiji. Aplikacija je napravljena oko tih nalaza:</p></div>
+  <div class="card"><div class="kind">1 · Prisećanje umesto čitanja</div><p>Posle svakog objašnjenja sledi pitanje, a na kraju lekcije prvo se sam setiš glavnih poruka pa tek onda vidiš rezime. Svako izvlačenje iz pamćenja jača trag više nego ponovno čitanje – i onda kada pogrešiš, ako odmah dobiješ obrazloženje.</p></div>
+  <div class="card"><div class="kind">2 · Ponavljanje u razmacima (FSRS)</div><p>Svako pitanje na koje odgovoriš postaje kartica sa svojim modelom pamćenja: <b>stabilnost</b> (za koliko dana verovatnoća da se setiš padne na 90 %) i <b>težina</b>. Raspored računa algoritam <b>FSRS</b> – u javnim poređenjima na stotinama miliona ponavljanja tačnije predviđa zaboravljanje od starijih algoritama (SM-2 i drugih). Pitanje se vraća baš kada počinješ da ga zaboravljaš: lako znanje sve ređe, teško češće.</p></div>
+  <div class="card"><div class="kind">3 · Odložen test</div><p>Pitanja iz testa lekcije ulaze u ponavljanje od sledećeg dana. Test posle razmaka meri i učvršćuje pravo pamćenje, a ne ono što je još „u radnoj memoriji”.</p></div>
+  <div class="card"><div class="kind">4 · Mešanje oblasti</div><p>U dnevnoj seriji se mešaju hematologija, biohemija i endokrinologija. Mešanje je teže, ali uči da prepoznaš <b>koji problem je pred tobom</b> – baš kao kod pravog nalaza.</p></div>
+  <div class="card"><div class="kind">5 · Ponovno učenje do tačnog odgovora</div><p>Pitanje na koje pogrešiš vraća se još jednom u istoj seriji (posle nekoliko drugih), a sledećeg dana opet. Tako se greška ispravi dok je sveža.</p></div>
+  <div class="card"><div class="kind">6 · Procena sigurnosti</div><p>Posle tačnog odgovora oceniš: <b>Pogodio sam</b>, <b>Znao sam</b> ili <b>Lako</b>. Iskrena ocena je važna – „pogodio sam” vraća pitanje ranije. Razlikovanje „znam” od „mislim da znam” je posebna veština koja se vežba.</p></div>
+  <div class="card"><div class="kind">Kako da koristiš</div><ul><li>Svaki dan prvo <b>dnevno ponavljanje</b>, pa jedna nova lekcija.</li><li>Bolje 15 minuta svaki dan nego 2 sata jednom nedeljno.</li><li>Pre odgovora zaista odluči – ne gledaj ponuđene odgovore kao podsetnik.</li><li>Kada pogrešiš, pročitaj obrazloženje i, ako treba, otvori lekciju na tom koraku.</li></ul><p class="meta">Napomena: pitanja sa ponuđenim odgovorima su prepoznavanje, a ne slobodno prisećanje – zato je korak „prvo se seti sam” na kraju lekcije dodatak koji vredi ne preskakati.</p></div>`;
+}
+/* dnevno ponavljanje */
+function startRev() { Object.keys(PERM).forEach((k) => delete PERM[k]); const list = srsQueue().pick(); if (!list.length) return toast('Za danas nema pitanja za ponavljanje'); V = { mode: 'rev', list, i: 0, ch: {}, g: {}, rq: {}, n1: 0, ok1: 0, tab: V.tab || 'home' }; render(); window.scrollTo(0, 0); }
+function revView() {
+  const R = V, n = R.list.length;
+  if (R.i >= n) {
+    const pct = R.n1 ? Math.round(100 * R.ok1 / R.n1) : 0, Q = srsQueue(), more = Q.due.length + Math.min(Q.left, Q.nw.length), t = dayNum();
+    const tm = Object.values(SR.c).filter((c) => !c.nw && c.due === t + 1).length;
+    return `<div class="lhd"><button class="x" data-a="rclose">✕</button><span class="bar"><i style="width:100%"></i></span></div>
+      <div class="card fin"><div class="big">🧠</div><h2>Serija završena</h2><p>${R.n1} pitanja · tačno iz prvog pokušaja <b>${pct}%</b></p><p class="meta">${more ? `Danas je na redu još ${more}.` : 'Za danas je sve ponovljeno.'} Sutra: ${tm}.</p>
+      ${more ? '<button class="btn primary wide" data-a="rev">Nastavi ponavljanje ›</button>' : ''}<button class="btn wide" data-a="rclose">Gotovo</button></div>`;
+  }
+  const k = R.list[R.i], q = QIX[k], tf = TIX[k], ch = R.ch[R.i], done = ch != null, first = !R.g[k];
+  const ok = done && (q ? ch === 0 : ch === tf.v);
+  let body;
+  if (q) body = `${q.ctx ? `<div class="card"><div class="kind">🩺 ${q.ctx.h}</div>${paras(q.ctx.b)}${q.ctx.lab ? labTable(q.ctx.lab) : ''}</div>` : ''}<div class="card">${qHtml('R' + R.i, q, ch)}</div>`;
+  else body = `<div class="card"><div class="kind">✔️ Tačno ili netačno${tf.h ? ' · ' + tf.h : ''}</div><div class="qq">${tf.st}</div><div class="tfb"><button class="opt ${done ? (tf.v ? 'ok' : ch === true ? 'bad' : 'dim') : ''}" data-a="rtf" data-v="1" ${done ? 'disabled' : ''}>Tačno</button><button class="opt ${done ? (!tf.v ? 'ok' : ch === false ? 'bad' : 'dim') : ''}" data-a="rtf" data-v="0" ${done ? 'disabled' : ''}>Netačno</button></div>${done ? `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? '✅' : '❌'} ${tf.v ? 'Tačno' : 'Netačno'}</b><p>${tf.e}</p></div>` : ''}</div>`;
+  const c = SR.c[k] || {};
+  const nav = !done ? `<button class="btn primary wide" disabled>${c.nw ? 'Novo pitanje – izaberi odgovor' : 'Izaberi odgovor'}</button>`
+    : ok && first ? `<div class="rate">${[[2, '😬 Pogodio sam'], [3, '🙂 Znao sam'], [4, '😎 Lako']].map(([g, txt]) => `<button class="btn ${g === 3 ? 'primary' : ''}" data-a="rgr" data-g="${g}"><b>${txt}</b><small>${fmtIvl(srsPrev(k, g))}</small></button>`).join('')}</div>`
+    : `<button class="btn primary wide" data-a="rnext">${ok ? 'Sledeće ›' : 'Vratiće se još jednom u ovoj seriji · Sledeće ›'}</button>${ok ? '' : `<button class="btn wide" data-a="open" data-id="${(q || tf).lid}">📘 Otvori lekciju</button>`}`;
+  return `<div class="lhd"><button class="x" data-a="rclose">✕</button><span class="bar"><i style="width:${Math.round(100 * R.i / n)}%"></i></span><span class="cnt">${R.i + 1}/${n}</span></div>
+    <p class="meta qt">🧠 ${LBY[(q || tf).lid].t}${first ? '' : ' · ponovo'}</p>${body}<div class="lnav col">${nav}</div>`;
+}
+function revAnswer(ok) {
+  const R = V, k = R.list[R.i];
+  record(k, ok, 0);
+  if (!R.g[k]) { R.n1++; if (ok) R.ok1++; if (!ok) { srsGrade(k, 1); R.g[k] = 1; save(); } }
+  if (!ok && (R.rq[k] || 0) < 2) { R.rq[k] = (R.rq[k] || 0) + 1; R.list.splice(Math.min(R.list.length, R.i + 4), 0, k); }
+  haptic(ok ? 10 : [30, 40, 30]); render();
 }
 
 /* lekcija */
@@ -259,13 +376,15 @@ function quizView() {
 }
 
 function render() {
-  const view = $('#view'), inLesson = !!V.mode;
+  const view = $('#view'), inLesson = !!V.mode; MEMC = null;
   document.documentElement.style.zoom = S.zoom || 1;
   document.body.classList.toggle('full', inLesson);
   if (V.mode === 'lesson') view.innerHTML = lessonView();
   else if (V.mode === 'quiz') view.innerHTML = quizView();
   else if (V.mode === 'calc') { view.innerHTML = calcView(V.cid); calcRun(CBY[V.cid]); }
   else if (V.mode === 'sheet') view.innerHTML = sheetView();
+  else if (V.mode === 'rev') view.innerHTML = revView();
+  else if (V.mode === 'metod') view.innerHTML = metodView();
   else {
     const T = { home: ['Dijagnostičar', 'Učenje kroz mehanizme i slučajeve'], les: ['Lekcije', 'Izaberi oblast i lekciju'], vez: ['Vežbe', 'Testovi, greške i slučajevi'], alt: ['Alati', 'Kalkulatori, podsetnik i sačuvano'], nap: ['Napredak', 'Kako napreduješ'] }[V.tab];
     $('#hdTitle').textContent = T[0]; $('#hdSub').textContent = T[1];
@@ -294,13 +413,25 @@ document.addEventListener('click', (e) => {
   if (a === 'cclose') { const t = V.tab || 'alt'; V = { tab: t }; render(); return window.scrollTo(0, 0); }
   if (a === 'fav') { const k = b.dataset.k; if (S.fav[k]) delete S.fav[k]; else S.fav[k] = 1; save(); haptic(); toast(S.fav[k] ? '⭐ Sačuvano – nađi u Alati › Sačuvano' : 'Uklonjeno iz sačuvanog'); b.classList.toggle('on', !!S.fav[k]); b.textContent = S.fav[k] ? '★' : '☆'; return; }
   if (a === 'zoom') { S.zoom = +b.dataset.z; save(); return render(); }
+  if (a === 'sret') { SR.ret = +b.dataset.v; save(); return render(); }
+  if (a === 'snew') { SR.newMax = +b.dataset.v; save(); return render(); }
+  if (a === 'metod') { V = { mode: 'metod', tab: V.tab || 'nap' }; render(); return window.scrollTo(0, 0); }
+  if (a === 'rev') return startRev();
+  if (V.mode === 'rev') {
+    if (a === 'ans') { if (V.ch[V.i] != null) return; const o = +b.dataset.o; V.ch[V.i] = o; return revAnswer(o === 0); }
+    if (a === 'rtf') { if (V.ch[V.i] != null) return; const v = b.dataset.v === '1'; V.ch[V.i] = v; return revAnswer(v === TIX[V.list[V.i]].v); }
+    if (a === 'rgr') { const k = V.list[V.i]; srsGrade(k, +b.dataset.g); V.g[k] = +b.dataset.g; save(); V.i++; render(); return window.scrollTo(0, 0); }
+    if (a === 'rnext') { V.i++; render(); return window.scrollTo(0, 0); }
+    if (a === 'rclose') { const t = V.tab || 'home'; V = { tab: t }; render(); return window.scrollTo(0, 0); }
+  }
   if (a === 'close') { const t = V.tab || 'les'; V = { tab: t }; render(); return window.scrollTo(0, 0); }
   if (V.mode === 'lesson') {
     const l = LBY[V.lid], st = LS(l.id);
     if (a === 'ans') { const o = +b.dataset.o, q = b.dataset.q; if (st.ans[q] != null) return; st.ans[q] = o; record(q, o === 0); haptic(o === 0 ? 10 : [30, 40, 30]); return render(); }
-    if (a === 'tf') { const k = b.dataset.k; if (st.ans[k] != null) return; const [, i, j] = k.split(':'); const v = b.dataset.v === '1'; st.ans[k] = v; const ok = v === l.steps[+i].items[+j][1]; S.ans.n++; if (ok) S.ans.ok++; markDay(); save(); haptic(ok ? 10 : [30, 40, 30]); return render(); }
+    if (a === 'tf') { const k = b.dataset.k; if (st.ans[k] != null) return; const [, i, j] = k.split(':'); const v = b.dataset.v === '1'; st.ans[k] = v; const ok = v === l.steps[+i].items[+j][1]; S.ans.n++; if (ok) S.ans.ok++; srsGrade(k, ok ? 3 : 1); markDay(); save(); haptic(ok ? 10 : [30, 40, 30]); return render(); }
     if (a === 'logn') { st.ans[b.dataset.k] = (st.ans[b.dataset.k] || 0) + 1; save(); return render(); }
-    if (a === 'next') { st.pg++; if (st.pg >= l.steps.length) { st.done = true; markDay(); } save(); render(); return window.scrollTo(0, 0); }
+    if (a === 'sumr') { st.ans[b.dataset.k] = 1; save(); return render(); }
+    if (a === 'next') { st.pg++; if (st.pg >= l.steps.length) { st.done = true; markDay(); (l.test || []).forEach((_, j) => srsNew(`${l.id}:t${j}`)); } save(); render(); return window.scrollTo(0, 0); }
     if (a === 'prev') { st.pg = Math.max(0, st.pg - 1); save(); render(); return window.scrollTo(0, 0); }
     if (a === 'restart') { st.pg = 0; st.ans = {}; save(); render(); return window.scrollTo(0, 0); }
   }
@@ -319,7 +450,7 @@ document.addEventListener('click', (e) => {
     if (a === 'redo') { const w = V.list.filter((k) => V.ch[k] !== 0); w.forEach((k) => delete PERM['Z' + k]); return startQuiz(shuffle(w), V.title + ' – ponavljanje', V.lid); }
     if (a === 'qclose') return goTab(V.back || 'home');
   }
-  if (a === 'reset') { if (confirm('Obrisati sav napredak, rezultate i greške?')) { S = { les: {}, err: {}, st: { n: 0, last: '' }, ans: { ok: 0, n: 0 } }; save(); render(); toast('Napredak je obrisan'); } }
+  if (a === 'reset') { if (confirm('Obrisati sav napredak, rezultate i greške?')) { Object.keys(SR).forEach((k) => delete SR[k]); Object.assign(SR, { c: {}, nd: { day: 0, n: 0 }, ret: 0.9, newMax: 10, log: {}, v: 1 }); S = { les: {}, err: {}, fav: {}, st: { n: 0, last: '' }, ans: { ok: 0, n: 0 }, srs: SR }; save(); render(); toast('Napredak je obrisan'); } }
 });
 
 if (AppP) AppP.addListener('backButton', () => {
