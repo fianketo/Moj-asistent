@@ -153,13 +153,17 @@ function qHtml(qid, q, chosen) {
 function labTable(lab) {
   return `<table class="lab"><thead><tr><th>Analiza</th><th>Rezultat</th><th>Ref.</th></tr></thead><tbody>${lab.map(([n, v, u, r, f]) => `<tr class="${f || ''}"><td>${n}</td><td><b>${v}</b> ${u || ''}${f === 'h' ? ' ↑' : f === 'l' ? ' ↓' : ''}</td><td>${r || ''}</td></tr>`).join('')}</tbody></table>`;
 }
-const paras = (b) => (Array.isArray(b) ? b.map((x) => (Array.isArray(x) ? `<ul>${x.map((y) => `<li>${y}</li>`).join('')}</ul>` : `<p>${x}</p>`)).join('') : b ? `<p>${b}</p>` : '');
+const paras = (b) => richParas(b);
 
 /* ---------- koraci lekcije ---------- */
 function stepHtml(l, i) {
   const s = l.steps[i], st = LS(l.id), A = st.ans, id = `${l.id}:${i}`;
   switch (s.k) {
-    case 't': return `<div class="card"><button class="fav ${S.fav[id] ? 'on' : ''}" data-a="fav" data-k="${id}" aria-label="Sačuvaj">${S.fav[id] ? '★' : '☆'}</button><div class="kind">📖 Objašnjenje</div><h2>${s.h}</h2>${paras(s.b)}${s.v ? `<div class="vis">${s.v}</div>` : ''}${s.key ? `<div class="key">🔑 ${s.key}</div>` : ''}${s.tip ? `<div class="tip">💡 ${s.tip}</div>` : ''}</div>`;
+    case 't': {
+      const pg = tPages(s), np = pg.length, sp = Math.min(V.mode === 'lesson' && st.pg === i ? st.sp || 0 : 0, np - 1), last = sp === np - 1;
+      const dots = np > 1 ? `<div class="spg"><span>deo ${sp + 1} od ${np}</span>${pg.map((_, k) => `<i class="${k === sp ? 'on' : k < sp ? 'pa' : ''}"></i>`).join('')}</div>` : '';
+      return `<div class="card"><button class="fav ${S.fav[id] ? 'on' : ''}" data-a="fav" data-k="${id}" aria-label="Sačuvaj">${S.fav[id] ? '★' : '☆'}</button><div class="kind">📖 Objašnjenje</div><h2>${s.h}</h2>${dots}${paras(pg[sp])}${last && s.v ? `<div class="vis">${s.v}</div>` : ''}${last && s.key ? `<div class="key">🔑 ${fmFx(s.key)}</div>` : ''}${last && s.tip ? `<div class="tip">💡 ${s.tip}</div>` : ''}${last ? '' : '<p class="hint">Nastavak objašnjenja je na sledećoj strani ›</p>'}</div>`;
+    }
     case 'q': return `<div class="card"><div class="kind">🤔 Šta misliš?</div>${s.h ? `<h2>${s.h}</h2>` : ''}${qHtml(id, s, A[id])}</div>`;
     case 'tf': return `<div class="card"><div class="kind">✔️ Tačno ili netačno</div>${s.h ? `<h2>${s.h}</h2>` : ''}${s.items.map((it, j) => {
       const k = `${id}:${j}`, a = A[k], done = a != null, ok = done && a === it[1];
@@ -379,12 +383,12 @@ function lessonView() {
       <button class="btn wide" data-a="restart">↺ Prođi lekciju ponovo</button><button class="btn wide" data-a="close">Nazad na lekcije</button></div>
       ${(l.rel || []).length ? `<div class="sec">Nastavi sa</div>${l.rel.filter((x) => LBY[x]).map((x) => lesCard(LBY[x], LES.indexOf(LBY[x]) + 1)).join('')}` : ''}`;
   }
-  const intro = i === 0 ? `<div class="card intro"><div class="kind">${l.ic || '📘'} ${MBY[l.m].t}</div><h1>${l.t}</h1><p>${l.uvod || l.d}</p>${l.cilj ? `<div class="goal"><b>🎯 Posle ove lekcije umećeš da:</b><ul>${l.cilj.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : ''}${(l.pre || []).filter((x) => LBY[x]).length ? `<p class="meta">Preporučeno pre: ${l.pre.filter((x) => LBY[x]).map((x) => `<a data-a="open" data-id="${x}">${LBY[x].t}</a>`).join(', ')}</p>` : ''}</div>` : '';
+  const intro = i === 0 && !st.sp ? `<div class="card intro"><div class="kind">${l.ic || '📘'} ${MBY[l.m].t}</div><h1>${l.t}</h1><p>${l.uvod || l.d}</p>${l.cilj ? `<div class="goal"><b>🎯 Posle ove lekcije umećeš da:</b><ul>${l.cilj.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : ''}${(l.pre || []).filter((x) => LBY[x]).length ? `<p class="meta">Preporučeno pre: ${l.pre.filter((x) => LBY[x]).map((x) => `<a data-a="open" data-id="${x}">${LBY[x].t}</a>`).join(', ')}</p>` : ''}</div>` : '';
   const ready = stepReady(l, i), cs = l.steps[i];
   if (cs.nov) { st.sn = st.sn || {}; if (!st.sn[cs.nov]) { st.sn[cs.nov] = 1; save(); } }
-  return `<div class="lhd"><button class="x" data-a="close">✕</button><span class="bar"><i style="width:${Math.round(100 * i / l.steps.length)}%"></i></span><span class="cnt">${i + 1}/${l.steps.length}</span></div>
+  return `<div class="lhd"><button class="x" data-a="close">✕</button><span class="bar"><i style="width:${Math.round(100 * (i + (cs.k === 't' ? (Math.min(st.sp || 0, tPageCount(cs) - 1)) / tPageCount(cs) : 0)) / l.steps.length)}%"></i></span><span class="cnt">${i + 1}/${l.steps.length}</span></div>
     ${intro}${cs.nov && st.done ? '<p class="meta novb">✨ Novi korak u lekciji koju si već prešao</p>' : ''}${stepHtml(l, i)}
-    <div class="lnav"><button class="btn" data-a="prev" ${i ? '' : 'disabled'}>‹</button><button class="btn primary" data-a="next" ${ready ? '' : 'disabled'}>${ready ? (i === l.steps.length - 1 ? 'Završi ✓' : 'Dalje ›') : 'Odgovori da nastaviš'}</button></div>`;
+    <div class="lnav"><button class="btn" data-a="prev" ${i || st.sp ? '' : 'disabled'}>‹</button><button class="btn primary" data-a="next" ${ready ? '' : 'disabled'}>${ready ? (i === l.steps.length - 1 && (st.sp || 0) >= tPageCount(cs) - 1 ? 'Završi ✓' : 'Dalje ›') : 'Odgovori da nastaviš'}</button></div>`;
 }
 
 /* test, brzi test, greške, pojedinačni slučaj */
@@ -423,7 +427,7 @@ function render() {
     document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === V.tab));
   }
 }
-function openLesson(id, jump = true) { S.last = id; const st = LS(id), l = LBY[id]; if (jump && st.done) { const k = l.steps.findIndex((s) => s.nov && !(st.sn || {})[s.nov]); if (k >= 0) st.pg = k; } save(); V = { mode: 'lesson', lid: id, tab: V.tab || 'les' }; render(); window.scrollTo(0, 0); }
+function openLesson(id, jump = true) { S.last = id; const st = LS(id), l = LBY[id]; if (jump && st.done) { const k = l.steps.findIndex((s) => s.nov && !(st.sn || {})[s.nov]); if (k >= 0) { st.pg = k; st.sp = 0; } } if (st.pg >= l.steps.length) st.sp = 0; save(); V = { mode: 'lesson', lid: id, tab: V.tab || 'les' }; render(); window.scrollTo(0, 0); }
 function goTab(t) { V = { tab: t }; render(); window.scrollTo(0, 0); }
 
 document.addEventListener('input', (e) => {
@@ -463,9 +467,9 @@ document.addEventListener('click', (e) => {
     if (a === 'tf') { const k = b.dataset.k; if (st.ans[k] != null) return; const [, i, j] = k.split(':'); const v = b.dataset.v === '1'; st.ans[k] = v; const ok = v === l.steps[+i].items[+j][1]; S.ans.n++; if (ok) S.ans.ok++; srsGrade(k, ok ? 3 : 1); markDay(); save(); haptic(ok ? 10 : [30, 40, 30]); return render(); }
     if (a === 'logn') { const k = b.dataset.k; st.ans[k] = (st.ans[k] || 0) + 1; if (LIX[k] && st.ans[k] >= LIX[k].s.length) srsNew(k); save(); return render(); }
     if (a === 'sumr') { st.ans[b.dataset.k] = 1; save(); return render(); }
-    if (a === 'next') { st.pg++; if (st.pg >= l.steps.length) { st.done = true; markDay(); (l.test || []).forEach((_, j) => srsNew(`${l.id}:t${j}`)); } save(); render(); return window.scrollTo(0, 0); }
-    if (a === 'prev') { st.pg = Math.max(0, st.pg - 1); save(); render(); return window.scrollTo(0, 0); }
-    if (a === 'restart') { st.pg = 0; st.ans = {}; save(); render(); return window.scrollTo(0, 0); }
+    if (a === 'next') { const cs = l.steps[st.pg]; if (cs && (st.sp || 0) < tPageCount(cs) - 1) { st.sp = (st.sp || 0) + 1; save(); render(); return window.scrollTo(0, 0); } st.sp = 0; st.pg++; if (st.pg >= l.steps.length) { st.done = true; markDay(); (l.test || []).forEach((_, j) => srsNew(`${l.id}:t${j}`)); } save(); render(); return window.scrollTo(0, 0); }
+    if (a === 'prev') { if ((st.sp || 0) > 0) st.sp--; else { st.pg = Math.max(0, st.pg - 1); st.sp = Math.max(0, tPageCount(l.steps[st.pg]) - 1); } save(); render(); return window.scrollTo(0, 0); }
+    if (a === 'restart') { st.pg = 0; st.sp = 0; st.ans = {}; save(); render(); return window.scrollTo(0, 0); }
   }
   if (a === 'test') { const l = LBY[b.dataset.id]; Object.keys(PERM).forEach((k) => delete PERM[k]); return startQuiz(shuffle((l.test || []).map((_, j) => `${l.id}:t${j}`)), 'Test', l.id); }
   if (a === 'drill') {
