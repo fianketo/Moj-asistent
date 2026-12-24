@@ -57,10 +57,10 @@ ZAV('l_adins', [
 ZAV('l_aldo', [
   ['Skrining je odnos aldosteron/renin (ARR).', 'kalijuma, soli i doba dana – hipokalijemija snižava aldosteron (lažno negativan ARR); uzorak ujutru, posle ~2 h u uspravnom položaju, uz normalan K', 'l_kal'],
   ['pitaj za beta-blokatore', '~i za NSAIL, kontraceptive (estrogen snižava direktno meren renin → lažno pozitivan ARR) i bubrežnu funkciju'],
-  ['čak i između napada', 'načina vađenja i lekova – uzorak posle 20–30 min ležanja; triciklični antidepresivi, levodopa i stres lažno podižu normetanefrin'],
+  ['čak i između napada', 'načina vađenja i lekova – uzorak posle ~30 min ležanja; triciklični antidepresivi, SNRI, fenoksibenzamin i stres lažno podižu normetanefrin'],
 ]);
 ZAV('l_steroid', [
-  ['višak se preliva u put koji je otvoren (najčešće androgeni)', '~kod manjka 11β- i 17α-hidroksilaze preliva se u mineralokortikoide – hipertenzija umesto gubitka soli', 'l_aldo'],
+  ['višak se preliva u put koji je otvoren (najčešće androgeni)', '~kod manjka 11β-hidroksilaze gomila se i DOC (mineralokortikoid), a kod manjka 17α-hidroksilaze sve ide ka mineralokortikoidima – hipertenzija umesto gubitka soli', 'l_aldo'],
   ['17-OHP ↑ + androgeni ↑', 'uzrasta i trenutka – kod novorođenčeta i nedonoščeta 17-OHP je fiziološki viši prvih dana, a kod žena raste u lutealnoj fazi'],
 ]);
 ZAV('l_kost', [
