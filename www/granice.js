@@ -93,10 +93,13 @@ async function playCams(urls) {
         if (window.__camLog) window.__camLog.push(`${k}:${d.type}/${d.details}${d.fatal ? ' FATAL' : ''}${d.reason ? ' ' + d.reason : ''}${d.error ? ' ' + (d.error.message || d.error) : ''}`.slice(0, 200));
         if (!d.fatal) return;
         const off = d.details === 'manifestLoadError' && d.response && d.response.code === 404; // kamera ne emituje
-        if (off) { box.classList.remove('loading'); box.classList.add('err'); setTimeout(() => { if (gen === camGen && box.isConnected) { box.classList.remove('err'); box.classList.add('loading'); h.loadSource(urls[k]); } }, 30e3); return; }
+        if (off) { box.classList.remove('loading'); box.classList.add('err'); setTimeout(() => { if (gen === camGen && box.isConnected && camPlayers.includes(p)) { box.classList.remove('err'); box.classList.add('loading'); h.loadSource(urls[k]); } }, 30e3); return; }
         if (d.type === H.ErrorTypes.NETWORK_ERROR && p.tries++ < 5) { setTimeout(() => h.startLoad(), 1500); }
         else if (d.type === H.ErrorTypes.MEDIA_ERROR && p.tries++ < 5) { h.recoverMediaError(); }
-        else { box.classList.remove('loading'); box.classList.add('err'); }
+        else { // prenos se prekinuo: javi, pa se posle 15 s sam poveži iz početka
+          box.classList.remove('loading'); box.classList.add('err');
+          clearTimeout(p.re); p.re = setTimeout(() => { if (gen !== camGen || !box.isConnected || !camPlayers.includes(p)) return; p.tries = 0; p.stuck = 0; box.classList.remove('err'); box.classList.add('loading'); h.detachMedia(); h.loadSource(urls[k]); h.attachMedia(v); }, 15e3);
+        }
       });
       h.loadSource(urls[k]); h.attachMedia(v); p.h = h;
     } else { v.src = urls[k]; go(); }

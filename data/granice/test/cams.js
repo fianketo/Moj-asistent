@@ -14,11 +14,11 @@ const { chromium } = require('playwright');
     await p.evaluate(() => closeSheet());
   }
   // 2) video prenosi
-  for (const [name, src] of [['Horgoš', 'mup'], ['Horgoš', 'amss'], ['Batrovci', 'mup'], ['Kelebija', 'mup'], ['Sremska Rača', 'mup'], ['Preševo', 'mup']]) {
+  for (const [name, src] of [['Batrovci', 'mup'], ['Preševo', 'mup'], ['Preševo', 'amss'], ['Gradina', 'mup']]) {
     await p.evaluate((n) => { window.__camLog = []; camSheet(n); }, name);
     if (src === 'amss') { await p.waitForTimeout(500); await p.click('[data-cam=src][data-v=amss]'); }
     const rows = [];
-    for (let i = 0; i < (name === 'Preševo' ? 40 : 15); i++) {
+    for (let i = 0; i < (name === 'Preševo' ? 45 : 12); i++) {
       await p.waitForTimeout(2000);
       rows.push(await p.evaluate(() => [...document.querySelectorAll('.cam-v:not(.pic)')].map((b) => { const v = b.querySelector('video'); return `${v.currentTime.toFixed(1)}${v.paused ? 'P' : ''}${b.classList.contains('loading') ? 'L' : ''}${b.classList.contains('err') ? 'E' : ''}`; }).join(' | ')));
     }
