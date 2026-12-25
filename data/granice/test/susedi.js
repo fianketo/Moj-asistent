@@ -1,17 +1,16 @@
-// Severna Makedonija: koji zvanični prenos je Tabanovce i da li sme da se prikaže u aplikaciji.
-const { chromium } = require('playwright');
+// AMS RS: zašto se slika ne učita sa našim refererom – namerna zabrana prikaza na drugim sajtovima ili slučajna greška?
+const { chromium } = require('playwright'); const http = require('http');
+const U = (c) => `https://gp.satwork.net/AMSRS_${c}/slika.jpg?t=${Date.now()}`;
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36';
 (async () => {
-  const b = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] }); const p = await b.newPage({ viewport: { width: 1300, height: 1000 } });
-  await p.goto('https://roads.org.mk/patna-mreza/video-kameri/', { timeout: 60000, waitUntil: 'domcontentloaded' }); await p.waitForTimeout(10000);
-  const n = await p.evaluate(() => document.querySelectorAll('.leaflet-marker-icon').length); const seen = new Set();
-  for (let i = 0; i < n; i++) {
-    await p.evaluate((i) => { const c = document.querySelector('.leaflet-popup-close-button'); if (c) c.click(); const m = document.querySelectorAll('.leaflet-marker-icon')[i]; if (m) m.click(); }, i); await p.waitForTimeout(3500);
-    const t = await p.evaluate(() => { const q = document.querySelector('.leaflet-popup'); return q ? q.innerText.trim().replace(/\s+/g, ' ').slice(0, 160) + ' => ' + [...q.querySelectorAll('iframe,video,img,a')].map((e) => e.src || e.href).filter(Boolean).join(' , ') : '-'; });
-    if (!seen.has(t)) { seen.add(t); console.log('MK', i, t); }
+  for (const round of [1, 2]) for (const [n, h] of [['bez referera', {}], ['referer localhost', { Referer: 'https://localhost/' }], ['referer drugi sajt', { Referer: 'https://example.com/' }], ['referer ams-rs.com', { Referer: 'https://ams-rs.com/' }]]) {
+    try { const r = await fetch(U('02_GP_RA01'), { headers: { 'User-Agent': UA, ...h } }); const b = Buffer.from(await r.arrayBuffer()); console.log('FETCH', round, n, r.status, r.headers.get('content-type'), b.length, r.status >= 400 ? JSON.stringify(b.toString().slice(0, 300)) : ''); } catch (e) { console.log('FETCH', round, n, e.message, e.cause && e.cause.code); }
   }
-  const S = [...new Set([...seen].join(' ').match(/https:\/\/[^ ,=]+m3u8/g) || [])];
-  for (const u of S.filter((x) => /taban|bogor|blace/i.test(x)).concat(S.slice(0, 1))) for (const h of [{}, { Origin: 'https://localhost', Referer: 'https://localhost/' }]) try { const r = await fetch(u, { headers: h }); console.log('HLS', u, JSON.stringify(h), r.status, 'ACAO=' + r.headers.get('access-control-allow-origin'), (await r.text()).slice(0, 200).replace(/\n/g, ' ')); } catch (e) { console.log('HLS', u, e.message); }
-  try { const r = await fetch('https://roads.org.mk/streamer.html'); console.log('STREAMER', r.status, 'XFO=' + r.headers.get('x-frame-options'), 'CSP=' + r.headers.get('content-security-policy'), (await r.text()).slice(0, 1800)); } catch (e) { console.log(e.message); }
-  for (const k of ['Dobrakovo', 'Dracenovac', 'Rance']) for (const s of ['http', 'https']) try { const r = await fetch(`${s}://kamere.mup.gov.me/kamere.php?kamere=${k}`, { signal: AbortSignal.timeout(20000) }); console.log('ME', s, k, r.status, 'XFO=' + r.headers.get('x-frame-options'), (await r.text()).slice(0, 900)); } catch (e) { console.log('ME', s, k, e.message, e.cause && e.cause.code); }
-  await b.close();
+  const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end('<!doctype html><body></body>'); }).listen(8099);
+  const b = await chromium.launch({ channel: 'chrome' });
+  for (const pol of ['', 'no-referrer', '', 'no-referrer']) { const p = await b.newPage(); await p.goto('http://localhost:8099/');
+    p.on('response', (r) => /satwork/.test(r.url()) && console.log('  odgovor', r.status(), r.headers()['content-type'])); p.on('requestfailed', (r) => console.log('  neuspeh', r.failure() && r.failure().errorText));
+    console.log('IMG', pol || 'podrazumevano', await p.evaluate(([u, pol]) => new Promise((ok) => { const i = new Image(); if (pol) i.referrerPolicy = pol; i.onload = () => ok('OK ' + i.naturalWidth); i.onerror = () => ok('NE RADI'); i.src = u; }), [U('02_GP_RA01'), pol])); await p.close(); }
+  for (const u of ['https://ams-rs.com/robots.txt', 'https://gp.satwork.net/robots.txt', 'https://roads.org.mk/robots.txt', 'https://video-nadzor.bihamk.ba/robots.txt']) try { const r = await fetch(u); console.log('ROBOTS', u, r.status, (await r.text()).slice(0, 300).replace(/\n/g, ' | ')); } catch (e) { console.log('ROBOTS', u, e.message); }
+  await b.close(); srv.close();
 })();
