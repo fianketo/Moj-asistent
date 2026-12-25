@@ -19,9 +19,3 @@ jobs:
           git add data/granice/test
           git commit -m "Test kamera: rezultat" || exit 0
           git pull --rebase -q && git push
-  susedi:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: npm i --no-save playwright@1.48.2
-      - run: node data/granice/test/susedi.js

@@ -149,13 +149,13 @@ function renderHome() {
     trainTile = `<button class="tile t-train" data-home="treninzi"><small>🏋️ Trening</small><b class="t-title">Izaberi program</b><div class="t-row"><span>18 programa, kod kuće i u teretani</span><span class="t-cta">Pogledaj</span></div></button>`;
   }
 
-  const T = { park: parkTile, lab: labAppTile(), dial: dialTileHtml(), drive: driveTileHtml(), rem: remTile, gr: grTileHtml().replace('<button', '<button id="grTile"'),
+  const T = { park: parkTile, lab: labAppTile(), dial: dialTileHtml(), drive: driveTileHtml(), rem: remTile, gr: grTileHtml(),
     subv: subvTileHtml().replace('<button', '<button id="subvTile"'), shop: shopTile, who: whoTile,
     air: airTileHtml().replace('<button', '<button id="envAir"'), pollen: pollenTileHtml().replace('<button', '<button id="envPollen"'), meal: mealTile, train: trainTile };
   const HL = homeLayout();
   $('#view').innerHTML = notifBanner() + `<div class="bento">${HL.order.filter((id) => !HL.hidden.includes(id)).map((id) => T[id] || '').join('')}</div>
     <button class="home-edit" data-home="edit-home">✏️ Uredi ekran</button>`;
-  refreshEnvHome(); refreshSubvHome(); refreshGrHome();
+  refreshEnvHome(); refreshSubvHome();
   clearInterval(homeTimer);
   if (A) homeTimer = setInterval(() => { const el = $('#homePark'); if (!el || tab !== 'danas') return clearInterval(homeTimer); el.textContent = parkLeftTxt(A.end - Date.now()); }, 1000);
 }
@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => $('#view').addEventListener(
 // ---------------- raspored ekrana „Danas“: redosled i skrivene pločice
 const HOME_TILES = [
   ['park', '🅿️', 'Parking'], ['lab', '🧪', 'Asistent lab'], ['dial', '📞', 'Brzo biranje'], ['drive', '🚗', 'Vožnja – kamere'], ['rem', '⏰', 'Podsetnici'],
-  ['gr', '🛂', 'Granični prelazi'], ['subv', '🌾', 'Subvencije'], ['shop', '🛒', 'Kupovina'], ['who', '🏃', 'Aktivnost (SZO)'],
+  ['gr', '🛂', 'Kamere na granici'], ['subv', '🌾', 'Subvencije'], ['shop', '🛒', 'Kupovina'], ['who', '🏃', 'Aktivnost (SZO)'],
   ['air', '🌫️', 'Kvalitet vazduha'], ['pollen', '🌼', 'Polen'], ['meal', '🍽️', 'Predlog obroka'], ['train', '🏋️', 'Trening'],
 ];
 const HOME_OFF = { drive: () => !DV().on && !DR.bg, gr: () => !grTileHtml(), subv: () => !subvTileHtml(), air: () => !airTileHtml(), pollen: () => !pollenTileHtml() };

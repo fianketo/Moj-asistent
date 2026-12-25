@@ -1,7 +1,8 @@
-/* Granični prelazi: zvanična vremena čekanja (mađarska policija, svaki sat) + predlog prelaza i linkovi ka zvaničnim kamerama.
- * Kamere se NE preuzimaju niti prikazuju u aplikaciji – otvara se zvanična stranica MUP-a / AMSS-a. */
+/* Granični prelazi: samo kamere, sa obe strane granice, prelazi u parovima (Batrovci ↔ Bajakovo…).
+ * Prikazuju se isključivo zvanični javni prenosi i slike, onako kako ih izvor objavljuje (sa oznakom izvora i vremena);
+ * aplikacija ih ne snima i ne čuva. Gde izvor ne dozvoljava prikaz van svog sajta (AMS RS) ili nije mogao da se proveri
+ * (MUP Crne Gore), otvara se zvanična stranica. */
 'use strict';
-const GR_URL = 'https://raw.githubusercontent.com/fianketo/Moj-asistent/granice-data/granice.json';
 const CAM_MUP = 'https://www.mup.gov.rs/wps/portal/sr/kamer%D0%B5/kamer%D0%B5GP';
 const CAM_AMSS = 'https://kamere.amss.org.rs/';
 // zvanični javni video prenosi MUP-a (isti koje prikazuje sajt MUP-a): [ulaz u Srbiju, izlaz iz Srbije]
@@ -16,27 +17,68 @@ const CAMS = {
   'Vrška Čuka': { mup: M('VrskaCuka', 'vrskacuka1', 'vrskacuka2') }, 'Preševo': { mup: M('Presevo', 'presevo1', 'presevo2'), amss: A('presevo') },
   'Jabuka': { mup: M('Jabuka', 'jabuka1', 'jabuka2') }, 'Gostun': { mup: M('Gostun', 'gostun1', 'gostun2') }, 'Špiljani': { mup: M('Spiljani', 'spiljani1', 'spiljani2') },
 };
-const GR_CAMS = { 'Horgoš': 'Horgoš', 'Kelebija': 'Kelebija', 'Đala': 'Đala' };
-const OTHER_CAMS = [['Batrovci', 'Hrvatska'], ['Šid', 'Hrvatska'], ['Sremska Rača', 'BiH'], ['Mali Zvornik', 'BiH'], ['Kotroman', 'BiH'], ['Trbušnica', 'BiH'],
-  ['Vatin', 'Rumunija'], ['Gradina', 'Bugarska'], ['Vrška Čuka', 'Bugarska'], ['Preševo', 'S. Makedonija'], ['Jabuka', 'Crna Gora'], ['Gostun', 'Crna Gora'], ['Špiljani', 'Crna Gora']];
+// ---- druga strana granice. pic = zvanične slike koje se same osvežavaju, hls = video prenos, link = samo zvanična stranica
+const HAK = (...l) => ({ src: 'HAK – Hrvatski autoklub', site: 'https://www.hak.hr/info/kamere/#granicni-prijelazi', btn: 'Sajt HAK-a',
+  pic: l.map(([id, t]) => [t, `https://www.hak.hr/info/kamere/${id}.jpg`]) });
+const HR = 'Pogled ka Hrvatskoj', RS = 'Pogled ka Srbiji';
+const AMSRS = (slug) => ({ src: 'AMS Republike Srpske', site: `https://ams-rs.com/granicni-prelaz-${slug}/`, btn: 'Otvori kamere AMS RS', link: 'AMS Republike Srpske svoje slike dozvoljava samo na svom sajtu, pa se kamere otvaraju tamo (ulaz i izlaz).' });
+const MUPCG = (id) => ({ src: 'MUP Crne Gore', site: `http://kamere.mup.gov.me/kamere.php?kamere=${id}`, btn: 'Otvori kameru MUP-a CG', link: 'Kamera se otvara na zvaničnom sajtu MUP-a Crne Gore.' });
+const NEMA = null; // nije pronađena zvanična javna kamera
+const GR_LAND = { hr: ['🇭🇷', 'Hrvatska'], ba: ['🇧🇦', 'Bosna i Hercegovina'], me: ['🇲🇪', 'Crna Gora'], hu: ['🇭🇺', 'Mađarska'], ro: ['🇷🇴', 'Rumunija'], bg: ['🇧🇬', 'Bugarska'], mk: ['🇲🇰', 'Severna Makedonija'] };
+// [srpska strana, druga strana, država, kamere druge strane]
+const PAIRS = [
+  ['Batrovci', 'Bajakovo', 'hr', HAK([1, HR + ' 1'], [3, HR + ' 2'], [2, RS])],
+  ['Šid', 'Tovarnik', 'hr', HAK([419, HR], [420, RS])],
+  ['Bačka Palanka', 'Ilok', 'hr', HAK([417, HR], [418, RS])],
+  ['Bogojevo', 'Erdut', 'hr', HAK([415, HR], [416, RS])],
+  ['Bezdan', 'Batina', 'hr', HAK([1017, HR], [1018, RS])],
+  ['Sremska Rača', 'Rača', 'ba', AMSRS('raca')],
+  ['Badovinci', 'Pavlovića most', 'ba', AMSRS('pavlovica-most')],
+  ['Trbušnica', 'Šepak', 'ba', { src: 'BIHAMK', site: 'https://bihamk.ba/spi/kamere', btn: 'Sajt BIHAMK-a', pic: [['GP Šepak', 'https://video-nadzor.bihamk.ba/videosurveillence/SEPAK.jpg']] }],
+  ['Mali Zvornik', 'Karakaj', 'ba', AMSRS('karakaj')],
+  ['Kotroman', 'Vardište', 'ba', AMSRS('visegrad')],
+  ['Horgoš', 'Röszke', 'hu', NEMA], ['Kelebija', 'Tompa', 'hu', NEMA], ['Đala', 'Tiszasziget', 'hu', NEMA],
+  ['Vatin', 'Moravița', 'ro', NEMA],
+  ['Gradina', 'Kalotina', 'bg', NEMA], ['Vrška Čuka', 'Vraška Čuka', 'bg', NEMA],
+  ['Preševo', 'Tabanovce', 'mk', { src: 'JP za državne puteve Severne Makedonije', site: 'https://roads.org.mk/patna-mreza/video-kameri/', btn: 'Sajt puteva S. Makedonije', hls: [['GP Tabanovce', 'https://streaming1.neotel.net.mk/stream/tabanovce.m3u8']] }],
+  ['Gostun', 'Dobrakovo', 'me', MUPCG('Dobrakovo')], ['Špiljani', 'Dračenovac', 'me', MUPCG('Dracenovac')], ['Jabuka', 'Ranče', 'me', MUPCG('Rance')],
+].map(([rs, nb, land, far]) => ({ rs, nb, land, far, near: CAMS[rs] || null }));
+const pairOf = (rs) => PAIRS.find((x) => x.rs === rs);
+const pairName = (x) => `${x.rs} ↔ ${x.nb}`;
+const seen = (x) => !!(x.far && (x.far.pic || x.far.hls)); // druga strana se vidi u samoj aplikaciji
 
 // ---- plejer: hls.js se učitava tek kad zatreba
 let hlsLib = null;
 const loadHls = () => hlsLib || (hlsLib = new Promise((res, rej) => { if (window.Hls) return res(window.Hls); const sc = document.createElement('script'); sc.src = 'vendor/hls.light.min.js'; sc.onload = () => res(window.Hls); sc.onerror = rej; document.head.appendChild(sc); }));
-let camPlayers = [], camStop = 0, camWatch = 0, camGen = 0;
+let camPlayers = [], camStop = 0, camWatch = 0, camGen = 0, picTimer = 0;
+const SPORO = /neotel\.net\.mk/; // segmenti od ~40 s: manje kašnjenje iza uživo i strpljiviji čuvar, da se učitavanje ne prekida
 function stopCams() {
-  clearTimeout(camStop); clearInterval(camWatch);
+  clearTimeout(camStop); clearInterval(camWatch); clearInterval(picTimer);
   camPlayers.forEach((p) => { try { p.h && p.h.destroy(); } catch { /* */ } }); camPlayers = [];
   document.querySelectorAll('.cam-v video').forEach((v) => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch { /* */ } });
 }
+// slike sa druge strane: nova se učita u pozadini pa zameni staru (bez treptanja), na 20 s
+function playPics() {
+  clearInterval(picTimer);
+  const boxes = [...document.querySelectorAll('.cam-v.pic')]; if (!boxes.length) return;
+  const one = (box) => {
+    const im = new Image();
+    im.onload = () => { if (!box.isConnected) return; im.alt = box.dataset.alt; const o = box.querySelector('img'); o ? o.replaceWith(im) : box.prepend(im); box.classList.remove('loading', 'err'); };
+    im.onerror = () => { if (!box.isConnected) return; box.classList.remove('loading'); if (!box.querySelector('img')) box.classList.add('err'); };
+    im.src = box.dataset.u + '?v=' + Date.now();
+  };
+  boxes.forEach((b) => { b.classList.remove('paused', 'err'); if (!b.querySelector('img')) b.classList.add('loading'); one(b); });
+  picTimer = setInterval(() => { if (!document.hidden) boxes.forEach((b) => b.isConnected && one(b)); }, 20e3);
+}
 async function playCams(urls) {
   stopCams();
+  playPics();
   const gen = ++camGen; // radi samo poslednje pokretanje (dva plejera na istom videu se „otimaju“ o sliku)
   const H = await loadHls().catch(() => null);
   if (gen !== camGen) return;
   const vids = [...document.querySelectorAll('.cam-v video')];
   vids.forEach((v, k) => {
-    const box = v.closest('.cam-v'), p = { v, box, h: null, stuck: 0, lastT: -1, tries: 0 };
+    const box = v.closest('.cam-v'), slow = SPORO.test(urls[k]), p = { v, box, h: null, stuck: 0, lastT: -1, tries: 0, t1: slow ? 45 : 4, t2: slow ? 90 : 10 };
     box.classList.add('loading'); box.classList.remove('err', 'paused');
     v.muted = true; v.playsInline = true;
     const go = () => v.play().catch(() => {});
@@ -44,7 +86,7 @@ async function playCams(urls) {
     v.addEventListener('canplay', go);
     if (H && H.isSupported()) {
       // malo dalje od „živog“ kraja – manje zastajkivanja; sam se oporavlja od grešaka mreže
-      const h = new H({ liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 8, maxBufferLength: 24, backBufferLength: 10,
+      const h = new H({ liveSyncDurationCount: slow ? 1 : 3, liveMaxLatencyDurationCount: slow ? 4 : 8, maxBufferLength: 24, backBufferLength: 10,
         manifestLoadingMaxRetry: 6, levelLoadingMaxRetry: 6, fragLoadingMaxRetry: 6, lowLatencyMode: false });
       h.on(H.Events.MANIFEST_PARSED, go);
       h.on(H.Events.ERROR, (e, d) => {
@@ -68,33 +110,48 @@ async function playCams(urls) {
     if (moving) { p.stuck = 0; box.classList.remove('loading'); return; }
     p.stuck++;
     if (v.paused) v.play().catch(() => {});
-    if (p.stuck === 4 && h) { // ~4 s bez pomaka: skoči na živi kraj
+    if (p.stuck === p.t1 && h) { // ~4 s bez pomaka: skoči na živi kraj
       if (h.liveSyncPosition) { try { v.currentTime = h.liveSyncPosition; } catch { /* */ } }
       h.startLoad(); v.play().catch(() => {});
     }
-    if (p.stuck === 10 && h) { try { h.recoverMediaError(); } catch { /* */ } v.play().catch(() => {}); }
+    if (p.stuck === p.t2 && h) { try { h.recoverMediaError(); } catch { /* */ } v.play().catch(() => {}); }
     if (p.stuck > 3) box.classList.add('loading');
   }), 1000);
   // kao i sajt MUP-a: prenos se sam zaustavi posle 2 min (štedi mobilni internet)
   camStop = setTimeout(() => { stopCams(); document.querySelectorAll('.cam-v').forEach((b) => b.classList.add('paused')); }, 120e3);
 }
+const vidBox = (l) => `<div class="cam-v" data-cam="tap"><span class="cam-l">${esc(l)}</span><video playsinline muted autoplay></video><span class="cam-st"></span><button class="cam-play" data-cam="play">▶ Nastavi prenos</button></div>`;
+// natpis je ispod slike, da ne prekrije oznaku izvora i vreme koje je izvor upisao u sliku
+const picBox = ([l, u], nb) => `<figure class="cam-f"><div class="cam-v pic" data-u="${esc(u)}" data-alt="${esc(nb + ' – ' + l)}"><span class="cam-st"></span><button class="cam-play" data-cam="play">▶ Nastavi</button></div><figcaption>${esc(l)}</figcaption></figure>`;
 function camSheet(name, back) {
-  const c = CAMS[name]; if (!c) return;
+  const x = pairOf(name); if (!x) return;
+  const c = x.near, f = x.far, [flag, land] = GR_LAND[x.land];
+  GS().last = name; save(false);
   let src = 'mup';
-  const draw = () => `<div class="pr-wrap" id="camWrap" data-noprobe><h3>📹 ${esc(name)}</h3>
-    ${c.amss ? `<div class="seg seg-in" style="position:static"><button class="${src === 'mup' ? 'on' : ''}" data-cam="src" data-v="mup">MUP Srbije</button><button class="${src === 'amss' ? 'on' : ''}" data-cam="src" data-v="amss">AMSS</button></div>` : ''}
-    ${['Ulaz u Srbiju', 'Izlaz iz Srbije'].map((l) => `<div class="cam-v" data-cam="tap"><span class="cam-l">${l}</span><video playsinline muted autoplay></video><span class="cam-st"></span><button class="cam-play" data-cam="play">▶ Nastavi prenos</button></div>`).join('')}
-    <p class="nut-src">Prenos uživo: ${src === 'mup' ? 'MUP Srbije – Uprava granične policije' : 'AMSS i MUP Srbije'} (javni prenos sa zvaničnog sajta). Aplikacija ništa ne snima niti čuva. Prenos se zaustavlja posle 2 minuta da štedi mobilni internet.</p>
-    <div class="foot">${back ? '<button class="btn" data-cam="back">← Nazad</button>' : ''}<button class="btn" data-cam="site">🌐 Sajt ${src === 'mup' ? 'MUP-a' : 'AMSS-a'}</button><button class="btn" data-cam="close">Zatvori</button></div></div>`;
+  const urls = () => [...(c ? c[src] : []), ...(f && f.hls ? f.hls.map((h) => h[1]) : [])];
+  const draw = () => `<div class="pr-wrap" id="camWrap" data-noprobe><h3>📹 ${esc(pairName(x))}</h3>
+    <div class="cam-h">🇷🇸 Srpska strana · ${esc(x.rs)}</div>
+    ${c ? `${c.amss ? `<div class="seg seg-in" style="position:static"><button class="${src === 'mup' ? 'on' : ''}" data-cam="src" data-v="mup">MUP Srbije</button><button class="${src === 'amss' ? 'on' : ''}" data-cam="src" data-v="amss">AMSS</button></div>` : ''}
+    ${['Ulaz u Srbiju', 'Izlaz iz Srbije'].map(vidBox).join('')}
+    <p class="nut-src">Prenos uživo: ${src === 'mup' ? 'MUP Srbije – Uprava granične policije' : 'AMSS i MUP Srbije'}. <a href="#" data-cam="site">Otvori sajt ${src === 'mup' ? 'MUP-a' : 'AMSS-a'}</a></p>` : '<p class="cam-no">Za srpsku stranu ovog prelaza aplikacija nema kameru.</p>'}
+    <div class="cam-h">${flag} Druga strana · ${esc(x.nb)}</div>
+    ${!f ? `<p class="cam-no">Na drugoj strani (${esc(x.nb)}, ${esc(land)}) nije pronađena zvanična javna kamera.</p>`
+    : f.link ? `<p class="cam-no">${esc(f.link)}</p><button class="btn" data-cam="far" style="width:100%">🌐 ${esc(f.btn)}</button>`
+    : `${(f.pic || []).map((q) => picBox(q, x.nb)).join('')}${(f.hls || []).map((h) => vidBox(h[0])).join('')}
+    <p class="nut-src">Izvor: ${esc(f.src)}. ${f.pic ? 'Slike se osvežavaju na 20 sekundi, a vreme snimka piše na samoj slici.' : 'Prenos kasni oko minut i kreće nešto sporije.'} <a href="#" data-cam="far">${esc(f.btn)}</a></p>`}
+    <p class="nut-src">Zvanični javni prenosi; aplikacija ništa ne snima niti čuva. Posle 2 minuta sve se zaustavlja da štedi mobilni internet.</p>
+    <div class="foot">${back ? '<button class="btn" data-cam="back">← Svi prelazi</button>' : ''}<button class="btn" data-cam="close">Zatvori</button></div></div>`;
   const mount = () => {
-    playCams(c[src]);
+    playCams(urls());
     $('#camWrap').addEventListener('click', (e) => {
       const b = e.target.closest('[data-cam]'); if (!b) return;
       const a = b.dataset.cam;
-      if (a === 'close') { stopCams(); return closeSheet(); }
+      if (b.tagName === 'A') e.preventDefault();
+      if (a === 'close') { stopCams(); closeSheet(); return render(); }
       if (a === 'back') { stopCams(); return back(); }
       if (a === 'site') return openExternal(src === 'mup' ? CAM_MUP : CAM_AMSS);
-      if (a === 'play') return playCams(c[src]);
+      if (a === 'far') return openExternal(f.site);
+      if (a === 'play') return playCams(urls());
       if (a === 'tap') { const v = b.querySelector('video'); if (v && v.paused) v.play().catch(() => {}); return; }
       if (a === 'src') { src = b.dataset.v; stopCams(); $('#sheet').innerHTML = draw(); mount(); }
     });
@@ -106,77 +163,36 @@ function camSheet(name, back) {
     hook.cams = true; window.onSheetClose = hook;
   }
   openSheet(draw(), mount);
+  $('#sheet').scrollTop = 0;
 }
-let GR = null;
-const GS = () => (S.gr = Object.assign({ on: false, dir: 'hu' }, S.gr || {}));
-async function loadGr(force) {
-  if (GR && !force && Date.now() - GR.loadedAt < 15 * 60e3) return GR;
-  let cache = null; try { cache = await caches.open('asistent-okolina'); } catch { /* */ }
-  let d = null;
-  try { const r = await fetch(GR_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); if (cache) await cache.put(GR_URL, r.clone()); d = await r.json(); }
-  catch (e) { if (cache) { const r = await cache.match(GR_URL); if (r) d = await r.json().catch(() => null); } if (!d) throw e; }
-  d.loadedAt = Date.now(); GR = d; return d;
-}
-function openNow(hours, d = new Date()) {
-  const m = String(hours).replace(/\./g, ':').match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
-  if (!m) return true;
-  const a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4], n = d.getHours() * 60 + d.getMinutes();
-  return b >= 24 * 60 || a === b ? true : n >= a && n < b;
-}
-const waitTxt = (w) => (w.min == null ? (w.text || '–') : w.min === 0 ? 'do 15 min' : w.min >= 60 ? `${fmtNum(Math.round(w.min / 6) / 10)} h` : `${w.min} min`);
-const waitCls = (w) => (w.min == null ? '' : w.min <= 15 ? 'w0' : w.min <= 60 ? 'w1' : 'w2');
-function grRank(dir) {
-  const k = dir === 'hu' ? 'to_hu' : 'to_rs';
-  return GR.crossings.filter((x) => x.cars).map((x) => ({ ...x, w: x[k], open: openNow(x.hours), total: (x[k].min == null ? 999 : Math.max(x[k].min, 10)) + (x.drive_ns || 150) }))
-    .sort((a, b) => (b.open - a.open) || a.total - b.total);
-}
-function grBest(dir) { const r = grRank(dir).filter((x) => x.open && x.w.min != null); return r[0]; }
+
+const GS = () => (S.gr = Object.assign({ on: false, last: '' }, S.gr || {}));
 function grTileHtml() {
   if (!GS().on) return '';
-  if (!GR) return `<button class="tile t-gr" data-home="gr"><small>🛂 Granica</small><b class="t-title">Učitavam…</b></button>`;
-  const b = grBest(GS().dir), h = GR.crossings.find((x) => x.rs === 'Horgoš');
-  return `<button class="tile t-gr" data-home="gr"><small>🛂 Granica ${GS().dir === 'hu' ? 'ka Mađarskoj' : 'ka Srbiji'} · predlog</small>
-    <div class="t-row" style="align-items:flex-end"><div><div class="t-big">${b ? esc(b.rs) : '–'}</div><small>${b ? 'čekanje ' + waitTxt(b.w) : 'nema podataka'}</small></div>
-    ${h ? `<span class="gr-chip ${waitCls(h[GS().dir === 'hu' ? 'to_hu' : 'to_rs'])}">Horgoš ${waitTxt(h[GS().dir === 'hu' ? 'to_hu' : 'to_rs'])}</span>` : ''}</div></button>`;
+  const x = pairOf(GS().last);
+  return `<button class="tile t-gr" data-home="gr"><small>📹 Kamere na granici${x ? ' · poslednje gledano' : ''}</small>
+    <div class="t-row"><b class="t-title">${x ? esc(pairName(x)) : 'Izaberi prelaz'}</b><span class="t-cta">Prikaži</span></div></button>`;
 }
-const camBtn = (name) => `<button class="btn small" data-gr="cam" data-n="${esc(name)}">📹 Kamere uživo</button>`;
-async function grSheet() {
-  openSheet('<div class="pr-wrap"><h3>🛂 Granični prelazi</h3><p class="meta">Učitavam…</p></div>');
-  try { await loadGr(); } catch (e) { return openSheet(`<div class="pr-wrap"><h3>🛂 Granični prelazi</h3><p>Podaci trenutno nisu dostupni (${esc(e.message)}).</p><div class="foot"><button class="btn" onclick="closeSheet()">Zatvori</button></div></div>`); }
-  const draw = () => {
-    const dir = GS().dir, list = grRank(dir), best = grBest(dir);
-    return `<div class="pr-wrap" id="grWrap"><h3>🛂 Granični prelazi</h3>
-      <div class="seg seg-in" style="position:static"><button class="${dir === 'hu' ? 'on' : ''}" data-gr="dir" data-v="hu">Ka Mađarskoj</button><button class="${dir === 'rs' ? 'on' : ''}" data-gr="dir" data-v="rs">Ka Srbiji</button></div>
-      ${best ? `<div class="gr-best"><small>💡 PREDLOG IZ NOVOG SADA</small><b>${esc(best.rs)}</b><span>čekanje ${waitTxt(best.w)}${best.drive_ns ? ` · vožnja ≈ ${fmtMin(best.drive_ns)}` : ''} · ${esc(best.hours)}</span></div>` : ''}
-      <div class="grp">${list.map((x) => `<div class="gr-row ${x.open ? '' : 'closed'}">
-        <div class="gr-l"><b>${esc(x.rs)}</b><small>${esc(x.hu)} · ${x.open ? esc(x.hours) : 'zatvoreno sada (' + esc(x.hours) + ')'}${x.drive_ns ? ` · ≈ ${fmtMin(x.drive_ns)} od NS` : ''}</small>
-          ${GR_CAMS[x.rs] ? `<div class="row" style="margin-top:6px">${camBtn(GR_CAMS[x.rs])}</div>` : ''}</div>
-        <span class="gr-chip ${waitCls(x.w)}">${waitTxt(x.w)}</span></div>`).join('')}</div>
-      <p class="nut-src">Izvor: ${esc(GR.src)}. ${esc(GR.note)} Ažurirano ${esc(hAgo(GR.updated))}. Predlog = čekanje + približno vreme vožnje iz Novog Sada.</p>
-      <div class="grp-h">📹 Kamere na ostalim prelazima</div>
-      <div class="grp">${OTHER_CAMS.map(([n, c]) => `<div class="gr-row" data-gr="cam" data-n="${esc(n)}" style="cursor:pointer"><div class="gr-l"><b>${esc(n)}</b><small>${esc(c)}</small></div><span class="gr-chip">📹 Uživo ›</span></div>`).join('')}</div>
-      <p class="nut-src">Kamere su zvanični javni prenosi MUP-a Srbije i AMSS-a; aplikacija ih samo prikazuje i ništa ne snima niti čuva.</p>
-      <div class="foot"><button class="btn" data-gr="close">Zatvori</button></div></div>`;
-  };
-  const mount = () => $('#grWrap').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-gr]'); if (!b) return;
-    const a = b.dataset.gr;
-    if (a === 'close') { closeSheet(); return render(); }
-    if (a === 'cam') return camSheet(b.dataset.n, grSheet);
-    if (a === 'dir') { GS().dir = b.dataset.v; save(false); }
-    $('#sheet').innerHTML = draw(); mount();
+const camTag = (x) => (x.near && seen(x) ? '📹 obe strane' : x.near ? '📹 Srbija' : seen(x) ? `📹 ${GR_LAND[x.land][1]}` : '🌐 sajt');
+function grSheet() {
+  const row = (x) => `<div class="gr-row" data-gr="cam" data-n="${esc(x.rs)}" role="button" tabindex="0"><div class="gr-l"><b>${esc(pairName(x))}</b>${x.far && x.far.link && x.near ? `<small>${esc(x.nb)}: na sajtu ${esc(x.far.src)}</small>` : ''}</div><span class="gr-chip ${x.near && seen(x) ? 'w0' : ''}">${camTag(x)}</span></div>`;
+  const last = pairOf(GS().last);
+  openSheet(`<div class="pr-wrap" id="grWrap"><h3>🛂 Kamere na granici</h3>
+    <p class="meta">Dodirni prelaz da vidiš kamere sa srpske i sa druge strane.</p>
+    ${last ? `<div class="grp-h">🕘 Poslednje gledano</div><div class="grp">${row(last)}</div>` : ''}
+    ${Object.entries(GR_LAND).map(([k, [fl, n]]) => `<div class="grp-h">${fl} ${n}</div><div class="grp">${PAIRS.filter((x) => x.land === k).map(row).join('')}</div>`).join('')}
+    <p class="nut-src">Izvori: MUP Srbije, AMSS, HAK, BIHAMK, AMS Republike Srpske, MUP Crne Gore i JP za državne puteve Severne Makedonije.</p>
+    <div class="foot"><button class="btn" data-gr="close">Zatvori</button></div></div>`, () => {
+    const act = (e) => { const b = e.target.closest('[data-gr]'); if (!b) return; if (b.dataset.gr === 'close') { closeSheet(); return render(); } camSheet(b.dataset.n, grSheet); };
+    $('#grWrap').addEventListener('click', act);
+    $('#grWrap').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('gr-row')) act(e); });
   });
-  openSheet(draw(), mount);
-}
-function refreshGrHome() {
-  if (!GS().on) return;
-  loadGr().then(() => { const t = $('#grTile'); if (t && tab === 'danas' && $('#sheetBg').hidden) t.outerHTML = grTileHtml().replace('<button', '<button id="grTile"'); }).catch(() => {});
+  $('#sheet').scrollTop = 0;
 }
 function grSettingsCard() {
   return `<h2>Granični prelazi</h2><div class="card">
-    <label class="switch" style="margin-top:0"><input type="checkbox" id="grOn" ${GS().on ? 'checked' : ''}> Prikaži gužve na granici na ekranu Danas</label>
-    <p>Zvanična vremena čekanja na prelazima prema Mađarskoj (mađarska policija, osvežava se svakog sata), predlog prelaza sa najmanjom gužvom i linkovi ka zvaničnim kamerama MUP-a i AMSS-a.</p>
-    <button class="btn small" data-act="gr-open">🛂 Otvori granične prelaze</button></div>`;
+    <label class="switch" style="margin-top:0"><input type="checkbox" id="grOn" ${GS().on ? 'checked' : ''}> Prikaži kamere na granici na ekranu Danas</label>
+    <p>Zvanične kamere na graničnim prelazima, u parovima: srpska strana i druga strana granice (Batrovci ↔ Bajakovo, Šid ↔ Tovarnik…).</p>
+    <button class="btn small" data-act="gr-open">📹 Otvori kamere</button></div>`;
 }
 document.addEventListener('change', (e) => { if (e.target.id === 'grOn') { GS().on = e.target.checked; save(false); render(); } });
-document.addEventListener('DOMContentLoaded', () => setInterval(() => tab === 'danas' && refreshGrHome(), 20 * 60e3));
