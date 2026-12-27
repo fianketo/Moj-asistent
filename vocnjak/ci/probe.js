@@ -9,6 +9,7 @@
   const ok = (uslov, ime, x) => { if (!uslov) lose++; console.log(uslov ? 'ok  ' : 'LOŠE', ime, JSON.stringify(x)); };
   let x = await ev(`({ n: NATIVNO, d: dozN, g: greska, v: navigator.userAgent.match(/Chrome\\/\\d+/)[0], ld: CSS.supports('color', 'light-dark(#fff,#000)') })`);
   ok(x.n && x.d === 'granted' && !x.g, 'okruženje', x);
+  x = await ev(`[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('#nav')).backgroundColor]`); ok(x.every((q) => /^rgb\(/.test(q)), 'boje', x);
   const broj = `LN.getPending().then((r) => r.notifications.length)`, zeli = `podsetnici().filter((q) => q.ts > Date.now()).length`;
   x = await ev(`Promise.all([${broj}, ${zeli}, tacno()])`); ok(x[0] > 20 && x[0] === x[1], 'zakazano = očekivano', x);
   x = await ev(`(async () => { const p = sva().find((q) => stanje(q) === 'ceka'); st.preskoci[p.key] = true; snimi(); await red; const a = await ${broj}, b = ${zeli}; delete st.preskoci[p.key]; snimi(); await red; return [a, b, await ${broj}]; })()`);
@@ -25,8 +26,8 @@
       for (let k = 0; k < 72; k++) {
         X = new RD(2027, 0, 1 + k * 5, 6 + (k * 5) % 15).getTime(); const dd = new Date(), m = dd.getMonth();
         st.dnevnik = m === 3 ? [{ id: 'a', v: 'kruska', key: 'k3-2027', dat: ymd(plus(danas(), -5)), kar: 0 }] : [];
-        const h = { time: [], temperature_2m: [], precipitation: [], precipitation_probability: [], wind_speed_10m: [] }, o = 12 - 13 * Math.cos((m + 0.5) / 12 * 6.283), kisno = sl() < 0.5;
-        for (let i = -240; i < 168; i++) { const d = plus(danas(), Math.floor(i / 24)), s = ((i % 24) + 24) % 24; h.time.push(ymd(d) + 'T' + pad(s) + ':00'); h.temperature_2m.push(i > 160 ? null : Math.round((o + 6 * Math.sin((s - 9) / 24 * 6.283) + sl() * 4 - 3) * 10) / 10); const r = kisno && sl() < 0.12; h.precipitation.push(r ? Math.round(sl() * 40) / 10 : 0); h.precipitation_probability.push(i < 0 ? null : r ? 80 : 10); h.wind_speed_10m.push(sl() * (sl() < 0.1 ? 25 : 12)); }
+        const h = { time: [], temperature_2m: [], precipitation: [], precipitation_probability: [], wind_speed_10m: [] }, o = 12 - 13 * Math.cos((m + 0.5) / 12 * 6.283), kisno = m === 3 ? k % 2 : sl() < 0.5, hl = m === 3 && !kisno ? 11 : 0, jako = m === 3 ? 3 : 1;
+        for (let i = -240; i < 168; i++) { const d = plus(danas(), Math.floor(i / 24)), s = ((i % 24) + 24) % 24; h.time.push(ymd(d) + 'T' + pad(s) + ':00'); h.temperature_2m.push(i > 160 ? null : Math.round((o - hl + 6 * Math.sin((s - 9) / 24 * 6.283) + sl() * 4 - 3) * 10) / 10); const r = kisno && sl() < 0.12; h.precipitation.push(r ? Math.round(sl() * 40 * jako) / 10 : 0); h.precipitation_probability.push(i < 0 ? null : r ? 80 : 10); h.wind_speed_10m.push(sl() * (sl() < 0.1 ? 25 : 12)); }
         const L = pravila(), sad = sadSat(), g = JSON.parse(JSON.stringify(h)); const n = g.temperature_2m.indexOf(null); for (const q in g) g[q].length = n;
         const a = dogadjaji(g, L, sad), b = JSON.parse((await Prognoza.oceni({ podaci: JSON.stringify(h), pravila: JSON.stringify(L), sad })).rezultat);
         const f = (q) => JSON.stringify(q.map((e) => [e.id, e.dan, e.w, e.naslov, e.tekst]));
