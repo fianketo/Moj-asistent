@@ -73,7 +73,7 @@ function prskanja(v, god) {
 }
 const sva = () => { const g = sezona(); return st.voce.flatMap((v) => [...prskanja(v, g), ...prskanja(v, g + 1)]).sort((x, y) => x.a - y.a); };
 const stanje = (x, t = danas()) => (x.unos ? 'gotovo' : x.pres ? 'preskoceno' : t < x.a ? 'ceka' : t <= x.b ? 'sada' : razlika(t, x.b) <= 7 ? 'kasni' : 'proslo');
-const rezTermin = (v, god) => { const r = REZIDBA_TERMIN[v], [a, b] = osnova(r.d, god), s = v === 'tresnja' ? 0 : st.visina; return { v, r, a: plus(a, s), b: plus(b, s) }; };
+const rezTermin = (v, god) => { const r = REZIDBA_TERMIN[v], [a, b] = osnova(r.d, god), s = st.visina; return { v, r, a: plus(a, s), b: plus(b, s) }; };
 const karence = () => st.dnevnik.filter((e) => e.kar > 0 && st.voce.includes(e.v)).map((e) => ({ e, od: plus(izYmd(e.dat), e.kar) })).filter((k) => k.od > danas());
 
 /* ---------- Obaveštenja ---------- */
@@ -193,7 +193,7 @@ function pravila() {
   }
   for (const v of st.voce) for (const god of [g - 1, g, g + 1]) {
     const r = rezTermin(v, god);
-    if (r.b >= t && r.a <= kraj && !st.poslovi[`rez-${v}-${god}`]) L.push({ id: `${r.r.id}-${god}`, tip: 'radi', od: ymd(r.a), do: ymd(r.b), sati: [[9, 15]], kp: 24, vetar: 30, tmin: v === 'tresnja' ? 10 : 0, tmax: 33, noc: -5, uk: 0, tiho: false, pauza: 7, tab: 'rezidba', n: `${VOCE[v].ime}: dobar dan za orezivanje`, t: `${r.r.ime}: {kad}. Suvo je i ostaje suvo bar dan posle, pa rane mogu da se osuše.` });
+    if (r.b >= t && r.a <= kraj && !st.poslovi[`rez-${v}-${god}`]) L.push({ id: `${r.r.id}-${god}`, tip: 'radi', od: ymd(r.a), do: ymd(r.b), sati: [[9, 15]], kp: v === 'kruska' ? 24 : 48, vetar: 30, tmin: 1, tmax: 25, noc: -5, uk: 0, tiho: false, pauza: 7, tab: 'rezidba', n: `${VOCE[v].ime}: dobar dan za orezivanje`, t: `${r.r.ime}: {kad}. Suvo je i ostaje suvo bar ${v === 'kruska' ? 'dan' : 'dva dana'} posle, bez jačeg mraza, pa rane mogu da se osuše.` });
     for (const f of FAZE[v]) {
       const [a, b] = termin(v, f, f.d, god); if (b < t || a > kraj) continue;
       if (['bal', 'cve', 'pre'].includes(f.id)) L.push({ id: `mraz-${v}-${f.id}-${god}`, tip: 'mraz', od: ymd(a), do: ymd(b), prag: f.id === 'bal' ? -2 : 0, pauza: 1, tab: 'danas', n: `Mraz preti: ${VOCE[v].ime.toLowerCase()}`, t: `{kad} se očekuje {v} °C, a ${f.id === 'bal' ? 'cvetni pupoljci' : 'cvet i mladi plodić'} tada stradaju. Zalij zemlju ispod krošnje dan ranije, a mlada stabla prekrij agrotekstilom preko noći.` });
@@ -220,7 +220,7 @@ function prozor(h, p, w, r) {
   let t1 = 99, t2 = -99, noc = 99;
   for (let i = a; i <= b; i++) { if (h.wind_speed_10m[i] > r.vetar) return 'vetar'; t1 = Math.min(t1, h.temperature_2m[i]); t2 = Math.max(t2, h.temperature_2m[i]); }
   if (t1 < r.tmin) return 'hladno'; if (t2 > r.tmax) return 'vruće';
-  for (let i = b; i <= Math.min(n - 1, b + 16); i++) noc = Math.min(noc, h.temperature_2m[i]);
+  for (let i = b; i <= Math.min(n - 1, b + Math.max(16, r.kp)); i++) noc = Math.min(noc, h.temperature_2m[i]);
   return noc < r.noc ? 'mraz noću' : 'dobro';
 }
 const zbir = (h, a, b) => { let z = 0; for (let i = Math.max(0, a); i < Math.min(h.time.length, b); i++) z += h.precipitation[i] || 0; return z; };
@@ -342,6 +342,7 @@ const P = {
     <h2>Redosled rada</h2><div class="card"><ol>${r.koraci.map((x) => `<li>${x}</li>`).join('')}</ol></div>
     <h2>Gde tačno da sečeš</h2><div class="tri">${rezovi()}</div>
     <h2>Najčešće greške</h2><div class="card">${NE_RADI.map(([a, b]) => `<p><b>${a}.</b> ${b}</p>`).join('')}</div>
+    <h2>Stručna literatura</h2><div class="card">${LITERATURA[v].spor ? `<p>${LITERATURA[v].spor}</p>` : ''}<ul class="d" style="overflow-wrap:anywhere">${LITERATURA[v].izvori.map(([a, b]) => `<li><a href="${b}" target="_blank" rel="noopener" style="color:inherit">${a}</a></li>`).join('')}</ul></div>
     <h2>Dobro je da znaš</h2><div class="card"><ul class="d">${r.saveti.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
   },
   bolesti() {

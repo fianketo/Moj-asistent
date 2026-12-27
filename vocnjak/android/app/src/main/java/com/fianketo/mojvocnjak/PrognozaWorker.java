@@ -92,7 +92,7 @@ public class PrognozaWorker extends Worker {
         if (b + kp >= T.length) return false;
         for (int i = a; i <= b + kp; i++) if (K[i] > 0.1 || V[i] >= 40) return false;
         for (int i = a; i <= b; i++) if (B[i] > r.getDouble("vetar") || T[i] < r.getDouble("tmin") || T[i] > r.getDouble("tmax")) return false;
-        for (int i = b; i <= Math.min(T.length - 1, b + 16); i++) if (T[i] < r.getDouble("noc")) return false;
+        for (int i = b; i <= Math.min(T.length - 1, b + Math.max(16, kp)); i++) if (T[i] < r.getDouble("noc")) return false;
         return true;
     }
 

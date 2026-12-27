@@ -11,8 +11,8 @@ const VOCE = {
 
 const FAZE = {
   tresnja: [
-    { id: 'mir', ime: 'Mirovanje', slika: 't_mir', d: ['12-01', '02-28'], znak: 'Drvo je golo, pupoljci su čvrsti, smeđi i zatvoreni.', radi: 'Pokupi osušene (mumificirane) plodove i spali ih. Trešnju sada ne orezuj, sačekaj leto.' },
-    { id: 'bub', ime: 'Bubrenje pupoljaka', slika: 't_bub', d: ['03-01', '03-24'], znak: 'Pupoljci se zaoble i nabreknu, ljuspe se razmiču, ali se listići još ne vide.', prsk: [
+    { id: 'mir', ime: 'Mirovanje', slika: 't_mir', d: ['12-01', '02-28'], znak: 'Drvo je golo, pupoljci su čvrsti, smeđi i zatvoreni.', radi: 'Pokupi osušene (mumificirane) plodove i spali ih. Trešnju još ne orezuj, sačekaj mart i kretanje pupoljaka.' },
+    { id: 'bub', ime: 'Bubrenje pupoljaka', slika: 't_bub', d: ['03-01', '03-24'], znak: 'Pupoljci se zaoble i nabreknu, ljuspe se razmiču, ali se listići još ne vide.', radi: 'Sada je glavno vreme za orezivanje trešnje, po suvom danu. Prvo oreži, pa uradi plavo prskanje.', prsk: [
       { id: 't1', ime: 'Plavo prskanje', vaznost: 'obavezno', protiv: ['supljikavost', 'monilija', 'rakkos', 'stitasta'], sredstvo: 'Bakar + mineralno ulje', am: 'bakar-hidroksid ili bakar-oksihlorid; parafinsko (mineralno) ulje', kako: 'Okupaj celo drvo, i grane i deblo, dok ne počne da kaplje. Uradi ga pre nego što se vide zeleni vrhovi. Dan treba da bude suv, bez vetra i mraza.' }] },
     { id: 'bal', ime: 'Beli balon', slika: 't_bal', d: ['03-25', '04-04'], znak: 'Beli pupoljci su nabubreli kao baloni, prvi cvetovi samo što se nisu otvorili.', prsk: [
       { id: 't2', ime: 'Protiv sušenja cvetova', vaznost: 'obavezno', protiv: ['monilija'], sredstvo: 'Fungicid za moniliju', am: 'ciprodinil ili boskalid + piraklostrobin', kako: 'Prskaj na početku cvetanja (najkasnije kad je otvoreno 10–20% cvetova) i pre najavljene kiše. Samo fungicid, bez insekticida.' }] },
@@ -27,7 +27,7 @@ const FAZE = {
       { id: 't7', ime: 'Protiv trešnjine muve', vaznost: 'obavezno', protiv: ['muva'], sredstvo: 'Insekticid za trešnjinu muvu', am: 'acetamiprid (karenca 14 dana) ili cijantraniliprol (7 dana)', k: 14, kako: 'Okači žute lepljive ploče početkom maja. Prskaj kad plod počne da žuti i kad se muve uhvate. Rane sorte obično sazru pre muve, pa im ovo najčešće ne treba.' },
       { id: 't8', ime: 'Protiv truleži ploda', vaznost: 'ako je kišno', protiv: ['trulez'], sredstvo: 'Fungicid sa kratkom karencom', am: 'boskalid + piraklostrobin ili fenheksamid', kako: 'Pre kiše, naročito ako plodovi pucaju. Karenca mora da bude kraća od broja dana do berbe.' }] },
     { id: 'ber', ime: 'Berba', slika: 't_ber', d: ['06-05', '06-30'], znak: 'Plod je dobio punu boju i slast karakterističnu za sortu.', radi: 'Ne prskaj. Beri sa peteljkom i pazi da ne otkineš majsku kiticu, na njoj je rod za narednu godinu. Oberi sve: preostali plodovi hrane trešnjinu muvu.' },
-    { id: 'pos', ime: 'Posle berbe', slika: 't_pos', d: ['07-01', '10-19'], znak: 'Drvo je obrano, lišće je zeleno, stvaraju se cvetni pupoljci za sledeću godinu.', radi: 'Sada je pravo vreme da orežeš trešnju, najkasnije do kraja avgusta. Zalivaj u suši.', prsk: [
+    { id: 'pos', ime: 'Posle berbe', slika: 't_pos', d: ['07-01', '10-19'], znak: 'Drvo je obrano, lišće je zeleno, stvaraju se cvetni pupoljci za sledeću godinu.', radi: 'Po suvom vremenu skini vodopije i proredi previše bujne grane, najkasnije do kraja avgusta. Glavno orezivanje je u martu. Zalivaj u suši.', prsk: [
       { id: 't9', ime: 'Sačuvaj list do jeseni', vaznost: 'ako ima pega', protiv: ['pegavost'], sredstvo: 'Fungicid za pegavost lista', am: 'dodin, kaptan ili difenokonazol (ako su odobreni)', d: ['07-01', '07-20'], kako: 'Ako list opadne već u julu, drvo ulazi u zimu slabo i sledeće godine slabije rodi.' }] },
     { id: 'opa', ime: 'Opadanje lišća', slika: 't_opa', d: ['10-20', '11-30'], jesen: true, znak: 'Lišće žuti i pada.', prsk: [
       { id: 't10', ime: 'Jesenje plavo prskanje', vaznost: 'obavezno', protiv: ['rakkos', 'supljikavost', 'monilija'], sredstvo: 'Bakar', am: 'bakar-hidroksid, bakar-oksihlorid ili bakar-sulfat', kako: 'Bakterija ulazi kroz ožiljke otpalog lista. Prvo prskanje kad list počne da opada, drugo kad opadne skoro sav. Lišće pokupi i ukloni.' }] },
@@ -83,7 +83,7 @@ const FAZE = {
 
 /* Glavni termini orezivanja — ulaze u podsetnike isto kao prskanja. */
 const REZIDBA_TERMIN = {
-  tresnja: { id: 'rt', ime: 'Orezivanje trešnje', d: ['07-01', '08-25'] },
+  tresnja: { id: 'rt', ime: 'Orezivanje trešnje', d: ['03-01', '03-28'] },
   kruska: { id: 'rk', ime: 'Orezivanje kruške', d: ['02-10', '03-20'] },
   sljiva: { id: 'rs', ime: 'Orezivanje šljive', d: ['02-15', '03-20'] },
 };
@@ -91,20 +91,20 @@ const REZIDBA_TERMIN = {
 /* crtez: ime funkcije za crtež grančice */
 const REZIDBA = {
   tresnja: {
-    kratko: 'Trešnja se orezuje leti, odmah posle berbe.',
-    kada: ['Glavno orezivanje: jul i avgust, po suvom i toplom danu. Rane tada brzo zarastu.', 'Zimi i po kiši ne: kroz sveže rane ulaze bakterijski rak i gljive, a drvo curi smolu.', 'Izuzetak su mlada stabla do 3–4 godine. Njima se kruna oblikuje krajem marta, kad pupoljci krenu.'],
+    kratko: 'Trešnja se orezuje krajem zime, pred samo kretanje pupoljaka.',
+    kada: ['Glavno orezivanje: mart, kad pupoljci počnu da bubre, a pre cvetanja. Rez u to vreme daje najviše novih mladara, od kojih nastaje novo rodno drvo.', 'Ne žuri usred zime. Zimska rana je prijemčiva za bakterijski rak oko 3 nedelje, a letnja oko nedelju dana.', 'Izaberi suv dan, posle kog će bar još dva dana biti bez kiše i jačeg mraza.', 'Posle berbe, u julu i avgustu, radi se dopuna: skini vodopije, spusti vrh i proredi previše bujne grane.', 'Ako drvo već ima rak ili curi smolu, veće rezove ostavi za suvo vreme posle berbe. Tada je zaraza najmanja.'],
     grane: [
-      { ime: 'Majska kitica', rodna: true, crtez: 'kitica', opis: 'Kratka, 1–3 cm, sa gusto zbijenim okruglim cvetnim pupoljcima i jednim uskim lisnim u sredini. Stoji na drvetu od dve i više godina.', rez: 'Čuvaj je. Nosi najveći deo roda i rađa više godina na istom mestu. Pazi da je ne odlomiš pri berbi.' },
+      { ime: 'Majska kitica', rodna: true, crtez: 'kitica', opis: 'Kratka, 1–3 cm, sa gusto zbijenim okruglim cvetnim pupoljcima i jednim uskim lisnim u sredini. Stoji na drvetu od dve i više godina.', rez: 'Čuvaj je. Nosi najveći deo roda i rađa više godina, ali su plodovi najkrupniji dok je mlada, do oko 5 godina. Pazi da je ne odlomiš pri berbi.' },
       { ime: 'Mešovita rodna grančica', rodna: true, crtez: 'mesovita', opis: 'Prošlogodišnja grančica, 15–40 cm. Pri dnu ima nekoliko okruglih cvetnih pupoljaka, a dalje ka vrhu uske, lisne.', rez: 'Ostavi je. Naredne godine će se po njoj stvoriti majske kitice. Skrati samo predugačke, uvek iznad lisnog pupoljka.' },
       { ime: 'Jednogodišnji letorast', rodna: false, crtez: 'letorast', opis: 'Dug, prav i jak, sa uskim, zašiljenim pupoljcima celom dužinom. Ove godine neće roditi.', rez: 'Ako raste koso ka spolja, ostavi ga za novo rodno drvo. Ako ide ka sredini krune, iseci ga do osnove.' },
       { ime: 'Vodopija', rodna: false, crtez: 'vodopija', opis: 'Raste pravo uvis iz debele grane, bujna i debela. Nema cvetnih pupoljaka.', rez: 'Iseci je do osnove, najbolje leti dok je još zelena.' },
     ],
-    koraci: ['Prvo iseci suve, bolesne i polomljene grane.', 'Zatim vodopije i sve što raste ka sredini krune.', 'Od dve grane koje se ukrštaju ili zaklanjaju, ostavi bolje postavljenu.', 'Spusti previsok vrh: skrati ga na bočnu granu koja raste ka spolja.', 'Grane povijene ka zemlji skrati na mladu granu koja ide naviše.', 'Ukupno ne skidaj više od četvrtine krune u jednoj godini.'],
-    saveti: ['Trešnja najviše rodi na granama pod uglom od oko 45–60°. Mlade uspravne grane razvuci kanapom umesto da ih sečeš.', 'Većini sorti treba druga sorta za oprašivanje, koja cveta u isto vreme.', 'Rane šire od 2–3 cm premaži voćarskim voskom ili kalem-voskom.'],
+    koraci: ['Prvo iseci suve, bolesne i polomljene grane.', 'Zatim vodopije i sve što raste ka sredini krune.', 'Od dve grane koje se ukrštaju ili zaklanjaju, ostavi bolje postavljenu.', 'Spusti previsok vrh: skrati ga na bočnu granu koja raste ka spolja.', 'Svake godine obnovi oko petine rodnog drveta: staru, iscrpljenu rodnu granu skrati na kratak čep sa živim pupoljkom, iz njega izbija nova.', 'Kad skidaš deblju granu na drvetu koje je imalo rak, ostavi čep od 15–20 cm da zaraza ne stigne do debla. Osušeni čep skini sledećeg leta.', 'Ukupno ne skidaj više od četvrtine krune u jednoj godini.'],
+    saveti: ['Trešnja najviše rodi na granama pod uglom od oko 45–60°. Mlade uspravne grane razvuci kanapom umesto da ih sečeš.', 'Većini sorti treba druga sorta za oprašivanje, koja cveta u isto vreme.', 'Mlada trešnja tera prave grane bez račvanja. U prvim godinama je skrati da se razgrana i ostavi 3–5 osnovnih grana.', 'Premaz za rane nije neophodan. Važniji su suvo vreme i čist rez.', 'Bakar slabo štiti svežu ranu na trešnji, zato se ne oslanjaj samo na plavo prskanje.'],
   },
   kruska: {
     kratko: 'Viljamovka se orezuje krajem zime, pre kretanja vegetacije.',
-    kada: ['Glavno orezivanje: od polovine februara do druge polovine marta, dok pupoljci ne krenu.', 'U junu ili julu ukloni vodopije dok su još zelene, kruna će imati više svetla.', 'Ako je bilo plamenjače, orezuj samo po suvom vremenu i dezinfikuj alat posle svakog reza.'],
+    kada: ['Glavno orezivanje: od polovine februara do druge polovine marta, dok pupoljci ne krenu.', 'U junu ili julu ukloni vodopije dok su još zelene. Ako u voćnjaku ima plamenjače, preskoči to, jer letnji rezovi mogu da je rašire.', 'Ako je bilo plamenjače, orezuj samo po suvom vremenu i dezinfikuj alat posle svakog reza.'],
     grane: [
       { ime: 'Rodni kolač', rodna: true, crtez: 'kolac', opis: 'Zadebljanje na mestu gde je prošle godine visio plod. Iz njega izbijaju nove kratke rodne grančice.', rez: 'Čuvaj ga. Kad se na starom drvetu nakupi mnogo kolača na gomili, proredi ih i ostavi 2–3 najjača.' },
       { ime: 'Kratka rodna grančica', rodna: true, crtez: 'stapka', opis: 'Do 10 cm, naborana, na vrhu ima jedan krupan, okrugao cvetni pupoljak. Iz njega izlazi cela cvast sa listovima.', rez: 'Ne skraćuj je. Pupoljak je na samom vrhu, pa bi rezom skinuo rod.' },
@@ -112,25 +112,36 @@ const REZIDBA = {
       { ime: 'Letorast', rodna: false, crtez: 'letorast', opis: 'Prošlogodišnji prirast duži od 40 cm, sa uskim lisnim pupoljcima pripijenim uz koru.', rez: 'Uspravne iseci. Kose ostavi neskraćene ili ih povij, za godinu-dve će se obrasti rodnim grančicama.' },
       { ime: 'Vodopija', rodna: false, crtez: 'vodopija', opis: 'Debela, uspravna, izbija iz gornje strane grane ili oko starog velikog reza.', rez: 'Iseci je do osnove. Ne skraćuj je na pola, iz panja izbiju tri nove.' },
     ],
-    koraci: ['Iseci suve grane i sve što je pocrnelo. Kod plamenjače seci bar 30 cm ispod zaraženog dela, a kod jakog napada i do 50 cm.', 'Skini vodopije i uspravne letoraste sa gornje strane grana.', 'Ostavi jednu vodilju na vrhu, konkurentske izdanke ispod nje iseci.', 'Proredi rodne grane da svaka dobije svetlo.', 'Stare iznurene rodne grane skrati na mladu grančicu. Godišnje obnovi oko petine rodnog drveta.', 'Skini izdanke iz korena i ispod mesta kalema.'],
+    koraci: ['Iseci suve grane i sve što je pocrnelo. Kod plamenjače seci bar 30 cm ispod zaraženog dela, a kod jakog napada i do 50 cm.', 'Skini vodopije i uspravne letoraste sa gornje strane grana.', 'Ostavi jednu vodilju na vrhu, konkurentske izdanke ispod nje iseci.', 'Proredi rodne grane da svaka dobije svetlo.', 'Stare iznurene rodne grane skrati na mladu grančicu. Najbolje rađa drvo staro 3–5 godina, pa godišnje obnovi od petine do trećine starijeg.', 'Od debelih grana skini najviše jednu ili dve godišnje, inače drvo sledeće godine podivlja.', 'Skini izdanke iz korena i ispod mesta kalema.'],
     saveti: ['Viljamovka raste uspravno. Mlade grane povij na 50–60° i veži, pa će ranije proroditi.', 'Bolje je iseći nekoliko celih grana nego skraćivati sve redom. Skraćivanje tera bujnost, a proređivanje rod.', 'Potreban joj je oprašivač: Konferans, Boskova bočica ili Gijova u blizini.'],
   },
   sljiva: {
     kratko: 'Šljiva se orezuje krajem zime, kad prođu jaki mrazevi.',
-    kada: ['Glavno orezivanje: od polovine februara do polovine marta, po suvom danu.', 'Odmah posle reza uradi plavo prskanje, bakar štiti sveže rane.', 'Bujna stabla dodatno proredi u julu ili avgustu, posle berbe ranih sorti.'],
+    kada: ['Glavno orezivanje: od polovine februara do polovine marta, po suvom danu.', 'Seci što bliže kretanju pupoljaka i samo kad će bar dva dana ostati suvo. Kroz vlažne zimske rane ulazi gljiva srebrnaste bolesti lista.', 'Plavo prskanje uradi posle orezivanja, ne pre njega.', 'Bujna stabla dodatno proredi u julu ili avgustu, posle berbe ranih sorti.'],
     grane: [
       { ime: 'Majska kitica', rodna: true, crtez: 'kitica', opis: 'Kratka, do 5 cm, sa više okruglih cvetnih pupoljaka u gomilici. Nalazi se na dvogodišnjem i starijem drvetu.', rez: 'Čuvaj je. Na njima Stenlej i Čačanska lepotica nose veliki deo roda.' },
       { ime: 'Mešovita rodna grančica', rodna: true, crtez: 'mesovitas', opis: 'Prošlogodišnja, do oko 30 cm i duža. Ima i cvetne i lisne pupoljke, često po dva-tri zajedno: okrugli su cvetni, uski je lisni.', rez: 'Tanke i zasenjene skini, ostale proredi na oko 15 cm razmaka. Predugačke skrati.' },
       { ime: 'Letorast', rodna: false, crtez: 'letorast', opis: 'Jak prošlogodišnji prirast samo sa uskim lisnim pupoljcima.', rez: 'Deo ostavi, na njemu će se dogodine stvoriti majske kitice. Uspravne iseci.' },
       { ime: 'Izdanak i vodopija', rodna: false, crtez: 'vodopija', opis: 'Izdanci izbijaju iz korena oko stabla, a vodopije pravo uvis iz debelih grana.', rez: 'Izdanke otkopaj i iseci do korena. Vodopije iseci do osnove.' },
     ],
-    koraci: ['Skini suve i polomljene grane i sve sasušene plodove.', 'Iseci izdanke oko stabla i vodopije.', 'Otvori sredinu krune, šljiva voli svetlo. Najčešći oblik je vaza sa 3–5 glavnih grana.', 'Skini grane koje se ukrštaju i one koje rastu ka unutra.', 'Rodno drvo starije od 4–5 godina zameni mladim: skrati granu na mladi letorast bliže osnovi.', 'Čačanska rodna traži oštriji rez jer inače prerodi, pa sledeće godine odmara.'],
+    koraci: ['Skini suve i polomljene grane i sve sasušene plodove.', 'Iseci izdanke oko stabla i vodopije.', 'Otvori sredinu krune, šljiva voli svetlo. Najčešći oblik je vaza sa 3–5 glavnih grana, a Stenlej može i sa vodiljom u sredini.', 'Skini grane koje se ukrštaju i one koje rastu ka unutra.', 'Rodno drvo starije od 4–5 godina zameni mladim: skrati granu na mladi letorast bliže osnovi.', 'Čačanska rodna traži oštriji rez jer inače prerodi, pa sledeće godine odmara.'],
     saveti: ['Ako se grane lome pod rodom, orezivanje je bilo preslabo. Bolje je rasteretiti zimi nego podupirati u avgustu.', 'Stenlej i Čačanska lepotica mogu da rode i bez oprašivača, ali rode bolje kad je druga sorta blizu.', 'Šljiva zahvaćena šarkom ne može da se izleči ni orezivanjem ni prskanjem. Koristi samo zdrave sadnice.'],
   },
 };
 
+/* Literatura za orezivanje; korišćeni su izvodi i sažeci, ne celi radovi. */
+const LITERATURA = {
+  tresnja: {
+    spor: 'Stručnjaci se ne slažu potpuno. Državni univerzitet Oregona obnovu rodnog drveta radi krajem mirovanja ili u cvetanju, i zato je mart ovde glavni termin. Isti univerzitet, Univerzitet Pensilvanije i ogled u Njujorku zbog bakterijskog raka daju prednost rezu posle berbe, a tada izbije manje novih mladara. Leti je zaraza manja, a krajem zime je obnova bolja.',
+    izvori: [['Cherry Training Systems, PNW 667 (univerziteti Oregona, Vašingtona i Ajdaha)', 'https://extension.oregonstate.edu/catalog/pub/pnw-667-cherry-training-systems'], ['Spotts i saradnici, Plant Disease 94, 2010: koliko dugo je rana prijemčiva', 'https://pubmed.ncbi.nlm.nih.gov/30754244/'], ['New York Fruit Quarterly 18, 2010: ogled sa vremenom i načinom reza', 'https://nyshs.org/wp-content/uploads/2016/10/evaluation-of-pruning-techniques-and-bactericides-to-manage-bacterial-canker-of-sweet-cherry.pdf'], ['PNW Plant Disease Management Handbook: bakterijski rak trešnje', 'https://pnwhandbooks.org/plantdisease/host-disease/cherry-prunus-spp-bacterial-canker'], ['Penn State Extension: orezivanje i otpornost na mraz', 'https://extension.psu.edu/cold-hardiness-of-fruit-trees']] },
+  kruska: { izvori: [['Univerzitet Kalifornije, UC IPM: orezivanje jabuke i kruške', 'https://ipm.ucanr.edu/home-and-landscape/pruning-apple-and-pear-trees/'], ['Državni univerzitet Vašingtona: orezivanje viljamovke (Bartlett)', 'https://treefruit.wsu.edu/article/bartlett-pear-pruning/'], ['Univerzitet Kornel: zimsko orezivanje i plamenjača', 'https://cce.cornell.edu/lake-ontario-fruit-program/ipm/disease/winter-pruning-manage-fire-blight-while-continuing-grow-trees'], ['Državni univerzitet Jute: plamenjača kruške i jabuke', 'https://extension.usu.edu/pests/research/fire-blight-of-pears-and-apples']] },
+  sljiva: {
+    spor: 'Državni univerzitet Jute i Univerzitet Kalifornije šljivu orezuju u mirovanju, a Jutin priručnik kaže u rano proleće. Britansko hortikulturno društvo (RHS) zbog srebrnaste bolesti lista savetuje sredinu leta. Ako je kraj zime kišovit, sačekaj leto.',
+    izvori: [['Državni univerzitet Jute: Pruning the Orchard', 'https://extension.usu.edu/forestry/files/publications/other-publications/pruning-the-orchard.pdf'], ['Royal Horticultural Society: orezivanje šljive', 'https://www.rhs.org.uk/fruit/plums/pruning'], ['Univerzitet Kalifornije: Plums, Calendar of Operations', 'https://anrcatalog.ucanr.edu/pdf/7262.pdf']] },
+};
+
 const NE_RADI = [
-  ['Ne ostavljaj čep', 'Panjić od nekoliko santimetara se osuši i istrune u granu. Seci tik uz prsten na osnovi grane.'],
+  ['Ne ostavljaj čep', 'Panjić od nekoliko santimetara se osuši i istrune u granu. Seci tik uz prsten na osnovi grane. Izuzetak je namerni čep pri obnovi trešnje.'],
   ['Ne seci u ravni sa deblom', 'Prsten pri osnovi grane zatvara ranu. Ako ga odsečeš, rana godinama ne zaraste.'],
   ['Ne skidaj previše odjednom', 'Ako skineš više od trećine krune, drvo odgovori šumom vodopija i preskoči rod.'],
   ['Ne orezuj po mrazu i kiši', 'Ispod oko −5 °C drvo puca, a po kiši se bolesti šire preko rana.'],
@@ -143,7 +154,7 @@ const STETE = {
   trulez: { ime: 'Mrka trulež ploda', lat: 'Monilinia fructigena, M. laxa', voce: ['tresnja', 'sljiva', 'kruska'], tip: 'bolest', slika: 'trulez', znak: 'Mrka mrlja se brzo širi po plodu, a na njoj se javljaju sivi ili žućkasti jastučići u krugovima. Plod se osuši i ostane na grani.', sta: 'Skidaj trule i sasušene plodove cele godine, oni su izvor zaraze. Prskaj pred zrenje samo ako je kišno.' },
   pegavost: { ime: 'Pegavost lista trešnje', lat: 'Blumeriella jaapii', voce: ['tresnja'], tip: 'bolest', slika: 'pegavost', znak: 'Sitne ljubičaste pege na licu lista. List požuti i opadne već početkom leta.', sta: 'Prskaj u precvetavanju i ponovi za 10–14 dana. U jesen pokupi lišće.' },
   supljikavost: { ime: 'Šupljikavost lista', lat: 'Stigmina carpophila', voce: ['tresnja', 'sljiva'], tip: 'bolest', slika: 'supljikavost', znak: 'Okrugle crvenosmeđe pege iz kojih ispadne sredina, pa list izgleda kao izrešetan.', sta: 'Bakar u jesen i u bubrenju, fungicid posle cvetanja.' },
-  rakkos: { ime: 'Bakterijski rak i smolotočina', lat: 'Pseudomonas syringae', voce: ['tresnja', 'sljiva'], tip: 'bolest', slika: 'smola', znak: 'Udubljena tamna mesta na kori, iz njih curi ćilibarna smola. Grana iznad se suši.', sta: 'Leti iseci zahvaćene grane do zdravog drveta i spali. Bakar u opadanju lišća. Zimi ne orezuj trešnju.' },
+  rakkos: { ime: 'Bakterijski rak i smolotočina', lat: 'Pseudomonas syringae', voce: ['tresnja', 'sljiva'], tip: 'bolest', slika: 'smola', znak: 'Udubljena tamna mesta na kori, iz njih curi ćilibarna smola. Grana iznad se suši.', sta: 'Leti iseci zahvaćene grane do zdravog drveta i spali. Bakar u opadanju lišća. Ne orezuj po kiši ni usred zime.' },
   muva: { ime: 'Trešnjina muva', lat: 'Rhagoletis cerasi', voce: ['tresnja'], tip: 'štetočina', slika: 'muva', znak: 'Crvljive trešnje. Beli crv je u mesu ploda pored koštice, a plod je mek pri peteljci. Najviše strada kasno voće.', sta: 'Žute lepljive ploče od početka maja. Prskaj kad plod počne da žuti. Oberi sve plodove do kraja.' },
   vas: { ime: 'Lisne vaši', lat: 'Myzus cerasi i druge', voce: ['tresnja', 'sljiva'], tip: 'štetočina', slika: 'vas', znak: 'Vršni listovi su uvijeni i lepljivi, a sa donje strane su gusto zbijene crne ili zelene vaši. Mravi se penju uz stablo.', sta: 'Nekoliko zahvaćenih vrhova samo odseci. Prskaj ako je napad jak, ali ne u cvetu. Bubamare ih jedu.' },
   buva: { ime: 'Kruškina buva', lat: 'Cacopsylla pyri', voce: ['kruska'], tip: 'štetočina', slika: 'buva', znak: 'Listovi i plodovi su lepljivi od medne rose, pa pocrne od čađavica. Sitne žućkaste larve su u pazuhu lista.', sta: 'Najvažnije je ulje krajem zime, pre polaganja jaja. Ne preteruj sa azotom i skidaj vodopije, na njima se najviše množi.' },
@@ -163,12 +174,12 @@ const STETE = {
 const POSLOVI = [
   [['Skini sasušene plodove sa grana'], ['Proveri zaštitu mladih stabala od zečeva i glodara'], ['Naoštri i dezinfikuj makaze i testeru']],
   [['Orezuj krušku i šljivu kad prođu jaki mrazevi', ['kruska', 'sljiva']], ['Prskaj krušku protiv buve kad bude preko 10 °C', ['kruska']], ['Nabavi bakar i mineralno ulje za mart']],
-  [['Plavo prskanje pre otvaranja pupoljaka'], ['Prvo prolećno đubrenje azotom (KAN), pa zalivanje ili plitko okopavanje'], ['Završi orezivanje kruške i šljive', ['kruska', 'sljiva']], ['Posadi nove sadnice dok miruju']],
+  [['Plavo prskanje pre otvaranja pupoljaka'], ['Prvo prolećno đubrenje azotom (KAN), pa zalivanje ili plitko okopavanje'], ['Završi orezivanje kruške i šljive', ['kruska', 'sljiva']], ['Posadi nove sadnice dok miruju'], ['Orezuj trešnju pred kretanje pupoljaka, po suvom danu', ['tresnja']]],
   [['Prati prognozu za mraz u cvetanju'], ['Ne koristi insekticide dok cveta'], ['Okači bele ploče za šljivinu osu', ['sljiva']], ['Krajem meseca okači feromonske klopke za smotavce', ['kruska', 'sljiva']]],
   [['Okači žute lepljive ploče za trešnjinu muvu', ['tresnja']], ['Pregledaj vrhove mladara na vaši i buvu'], ['Drugo đubrenje azotom, najkasnije do kraja maja'], ['Čisti travu oko stabala']],
   [['Beri trešnje i proveri karencu pre toga', ['tresnja']], ['Proredi plodove kruške na 1–2 po cvasti', ['kruska']], ['Skidaj zelene vodopije'], ['Zalivaj obilno na 7–10 dana ako nema kiše']],
-  [['Orezuj trešnju posle berbe', ['tresnja']], ['Prati klopke, vreme je druge generacije smotavca', ['kruska', 'sljiva']], ['Podupri grane preopterećene rodom', ['kruska', 'sljiva']], ['Zalivaj uveče ili rano ujutru, u zemlju a ne po lišću']],
-  [['Beri viljamovku dok je zelena i tvrda', ['kruska']], ['Završi orezivanje trešnje do kraja meseca', ['tresnja']], ['Beri rane šljive', ['sljiva']], ['Kupi i uništavaj opale crvljive plodove']],
+  [['Posle berbe skini vodopije i proredi previše bujne trešnje', ['tresnja']], ['Prati klopke, vreme je druge generacije smotavca', ['kruska', 'sljiva']], ['Podupri grane preopterećene rodom', ['kruska', 'sljiva']], ['Zalivaj uveče ili rano ujutru, u zemlju a ne po lišću']],
+  [['Beri viljamovku dok je zelena i tvrda', ['kruska']], ['Završi letnje proređivanje trešnje, po suvom vremenu', ['tresnja']], ['Beri rane šljive', ['sljiva']], ['Kupi i uništavaj opale crvljive plodove']],
   [['Beri Stenlej i kasne šljive', ['sljiva']], ['Pripremi rupe za jesenju sadnju'], ['Ne đubri više azotom, drvo mora da sazri za zimu']],
   [['Jesenje đubrenje: NPK sa malo azota i dosta kalijuma, ispod cele krošnje'], ['Svake treće ili četvrte godine zgoreo stajnjak, oko 4–5 kg po m²'], ['Naruči sadnice iz proverenog rasadnika']],
   [['Jesenje prskanje bakrom kad lišće opadne'], ['Pokupi i ukloni opalo lišće'], ['Sadi nove voćke, najbolje vreme je sada'], ['Obmotaj mlada stabla mrežom protiv zečeva']],
