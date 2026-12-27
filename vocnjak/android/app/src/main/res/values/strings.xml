@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Moj voćnjak</string>
+    <string name="title_activity_main">Moj voćnjak</string>
+    <string name="package_name">com.fianketo.mojvocnjak</string>
+    <string name="custom_url_scheme">com.fianketo.mojvocnjak</string>
+</resources>

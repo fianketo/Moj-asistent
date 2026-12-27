@@ -4,13 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Moj voćnjak</title>
-<meta name="theme-color" content="#24502b">
+<meta name="theme-color" content="#f3f7ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11170f" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Voćnjak">
 <style>
+@font-face { font-family: "Roboto Flex"; font-style: normal; font-weight: 400 1000; font-stretch: 75% 151%; font-display: swap;
+  src: url(fonts/roboto-flex-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Roboto Flex"; font-style: normal; font-weight: 400 1000; font-stretch: 75% 151%; font-display: swap;
+  src: url(fonts/roboto-flex-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root { color-scheme: light dark;
   --bg: light-dark(#f4f6ef, #121810); --card: light-dark(#fff, #1c241a); --card2: light-dark(#eaefe0, #273223);
   --text: light-dark(#1a2417, #eaf0e4); --muted: light-dark(#55624f, #a5b39d); --line: light-dark(#d6decb, #34412f);
@@ -66,14 +73,30 @@ dialog { border: 0; border-radius: 18px; padding: 0; width: min(560px, calc(100%
 #v[data-v=tresnja] { --voce: #b3202c; } #v[data-v=kruska] { --voce: #64720c; } #v[data-v=sljiva] { --voce: #5b3f8c; }
 .vz { --voce: #2f6b38; } .vt { --voce: #b3202c; } .vk { --voce: #64720c; } .vs { --voce: #5b3f8c; }
 @media (max-width: 380px) { .gr { grid-template-columns: 100px minmax(0,1fr); } .gr svg { width: 100px; height: 140px; } .fz { grid-template-columns: 92px minmax(0,1fr); } .fz > img { width: 92px; } dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 6px; } }
+/* Izgled kao Moj Asistent: isti font, svetlo zaglavlje, zaobljene kartice i linijske ikonice, u zelenoj boji */
+:root { --bg: light-dark(#f3f7ee, #11170f); --card: light-dark(#fff, #1b2219); --card2: light-dark(#e6eedf, #262f23); --pc: light-dark(#c4eed0, #1f4f2c); --onpc: light-dark(#07210f, #c4eed0); }
+html, body { font-family: "Roboto Flex", Roboto, system-ui, sans-serif; font-optical-sizing: auto; }
+header { background: var(--bg); color: var(--text); align-items: flex-end; padding: calc(10px + env(safe-area-inset-top)) 16px 8px 20px; gap: 8px; }
+header .ht { flex: 1; } header .date { display: block; font-size: 13px; font-weight: 600; color: var(--muted); opacity: 1; }
+header h1 { font-size: 32px; line-height: 1.05; font-weight: 850; font-stretch: 118%; letter-spacing: -.01em; }
+header button { flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--card2); color: var(--text); display: grid; place-items: center; } header svg, nav svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+nav { background: var(--card2); border-top: 0; padding: 10px 4px calc(10px + env(safe-area-inset-bottom)); }
+nav button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; min-height: 52px; font-size: 12px; font-weight: 600; font-stretch: 95%; }
+nav button span { width: 60px; height: 32px; border-radius: 16px; display: grid; place-items: center; } nav button.on { color: var(--text); font-weight: 750; } nav button.on span { background: var(--pc); color: var(--onpc); }
+h2 { font-weight: 800; font-stretch: 108%; } h3 { font-weight: 750; } .hero h2 { font-weight: 850; font-stretch: 115%; line-height: 1.1; }
+.card { border: 0; border-radius: 24px; box-shadow: 0 1px 3px rgba(20,40,20,.07); } .card:not(.fz):not(.faza) { padding: 16px; } .grid button { border: 0; border-radius: 20px; } .hero { border-radius: 28px; } .note { border-radius: 20px; }
+.btn { border-radius: 22px; padding: 9px 18px; font-weight: 700; } .btn.g { background: var(--pc); border-color: transparent; color: var(--onpc); } .seg button { border: 0; border-radius: 23px; } .seg button.on { font-weight: 750; } .tag { border-radius: 10px; }
+input:not([type=checkbox]), select, textarea { border-radius: 14px; } dialog { border-radius: 28px; } #toast { border-radius: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); }
+.native .samo-web, :root:not(.native) .samo-app { display: none; }
 </style>
 </head>
 <body>
-<header><h1>Moj voćnjak</h1><span class="date" id="danas"></span><button id="set" aria-label="Podešavanja">⚙️</button></header>
+<header><div class="ht"><span class="date" id="danas"></span><h1 id="nas">Moj voćnjak</h1></div><button id="set" aria-label="Podešavanja"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button></header>
 <main id="v"></main>
 <nav id="nav"></nav>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
+<script src="vendor/capacitor.js"></script>
 <script src="podaci.js"></script>
 <script src="slike/slike.js"></script>
 <script src="app.js"></script>

@@ -1,0 +1,11 @@
+{
+  "appId": "com.fianketo.mojvocnjak",
+  "appName": "Moj voćnjak",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#2f6b38"
+    }
+  }
+}

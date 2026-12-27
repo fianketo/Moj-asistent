@@ -78,7 +78,7 @@ const karence = () => st.dnevnik.filter((e) => e.kar > 0 && st.voce.includes(e.v
 
 /* ---------- Obaveštenja ---------- */
 function podsetnici() {
-  const t = danas(), L = [], dodaj = (id, d, naslov, tekst) => { const r = razlika(d, t); if (r >= -3 && r <= 200) L.push({ id, ts: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8).getTime(), naslov, tekst }); };
+  const t = danas(), L = [], dodaj = (id, d, naslov, tekst) => { const r = razlika(d, t); if (r >= -3 && r <= 370) L.push({ id, ts: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8).getTime(), naslov, tekst }); };
   for (const x of sva()) {
     if (x.unos || x.pres) continue;
     const ime = VOCE[x.v].ime, uslov = x.p.vaznost === 'obavezno' ? '' : ` Radi se ${x.p.vaznost}.`;
@@ -91,14 +91,60 @@ function podsetnici() {
   for (const k of karence()) dodaj('kar-' + k.e.id, k.od, `${VOCE[k.e.v].ime}: karenca je istekla`, `Od danas možeš da bereš (prskano ${kratko(izYmd(k.e.dat))}).`);
   return L;
 }
+/* ---------- Android aplikacija: podsetnike zakazuje sam telefon ---------- */
+const Cap = window.Capacitor, NATIVNO = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+const [LN, Baterija, Fajlovi, Deli, Apl] = NATIVNO ? ['LocalNotifications', 'Battery', 'Filesystem', 'Share', 'App'].map((n) => Cap.registerPlugin(n)) : [];
+if (NATIVNO) document.documentElement.classList.add('native');
+let dozN = 'default', greska = '', red = Promise.resolve();
+const PROBE = [998, 999], hashId = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (Math.abs(h) % 2e9) + 1000; };
+const citajDozvolu = async () => { const p = (await LN.checkPermissions()).display; dozN = p === 'granted' ? 'granted' : p === 'denied' ? 'denied' : 'default'; };
+const tacno = async () => { try { return (await LN.checkExactNotificationSetting()).exact_alarm !== 'denied'; } catch { return true; } };
+const poruka = (id, naslov, tekst, at, tacan, tab) => ({ id, title: naslov, body: tekst, largeBody: tekst, channelId: 'prskanje', smallIcon: 'ic_stat_notify', extra: { tab }, ...(at ? { schedule: { at: new Date(at), allowWhileIdle: true }, isExactNotification: tacan } : {}) });
+async function zakazi() {
+  try {
+    await citajDozvolu(); if (dozN !== 'granted') return;
+    const tacan = await tacno(), L = podsetnici().filter((x) => x.ts > Date.now() + 1000), zeli = new Set(L.map((x) => hashId(x.id)));
+    const stari = ((await LN.getPending()).notifications || []).filter((n) => !zeli.has(+n.id) && !PROBE.includes(+n.id));
+    if (stari.length) await LN.cancel({ notifications: stari.map((n) => ({ id: +n.id })) });
+    if (L.length) await LN.schedule({ notifications: L.map((x) => poruka(hashId(x.id), x.naslov, x.tekst, x.ts, tacan, /^r[tks]-/.test(x.id) ? 'rezidba' : x.id.startsWith('kar-') ? 'dnevnik' : 'prskanje')) });
+    greska = '';
+  } catch (e) { greska = e.message || String(e); }
+}
+async function probaNativno() {
+  try {
+    await LN.schedule({ notifications: [poruka(998, 'Obaveštenja rade', 'Za 10 sekundi stiže i zakazano probno obaveštenje.')] });
+    await LN.schedule({ notifications: [poruka(999, 'Zakazano obaveštenje radi', 'Podsetnici stižu i kad je aplikacija zatvorena.', Date.now() + 10e3, await tacno())] });
+    toast('Prvo stiže odmah, drugo za 10 sekundi. Zatvori aplikaciju i sačekaj.');
+  } catch (e) { toast(`Greška: ${e.message || e}`); }
+}
+async function stanjeNativno() {
+  const el = $('#stn'); if (!el) return; const r = [];
+  try { const L = ((await LN.getPending()).notifications || []).map((n) => n.schedule && new Date(n.schedule.at)).filter((d) => d && !isNaN(d)).sort((a, b) => a - b); r.push(`Zakazano podsetnika: ${L.length}${L[0] ? `, sledeći ${kratko(L[0])}` : ''}.`); } catch (e) { greska = e.message; }
+  if (!(await tacno())) r.push('Tačni alarmi nisu dozvoljeni, podsetnik može da kasni. <button class="btn g" data-a="tacni">Dozvoli</button>');
+  try { r.push((await Baterija.status()).unrestricted ? 'Štednja baterije je isključena za ovu aplikaciju.' : 'Štednja baterije može da uspori podsetnike. <button class="btn g" data-a="baterija">Isključi štednju</button>'); } catch { /* */ }
+  if (greska) r.push(`Greška: ${esc(greska)}`);
+  el.innerHTML = r.map((x) => `<p>${x}</p>`).join('');
+}
+async function pokreniNativno() {
+  try {
+    await LN.createChannel({ id: 'prskanje', name: 'Prskanje i orezivanje', description: 'Podsetnici za voćnjak', importance: 5, visibility: 1, vibration: true });
+    LN.addListener('localNotificationActionPerformed', (e) => { const t = e.notification?.extra?.tab; if (P[t]) { if ($('#dlg').open) $('#dlg').close(); idi(t); } });
+    Apl.addListener('backButton', () => { if ($('#dlg').open) $('#dlg').close(); else if (ui.tab !== 'danas') idi('danas'); else Apl.minimizeApp(); });
+    await citajDozvolu(); if (dozN === 'default') { await LN.requestPermissions(); await citajDozvolu(); }
+  } catch (e) { greska = e.message || String(e); }
+  await posaljiPodsetnike(); crtaj();
+}
+
 /* Service worker prikazuje podsetnike i kad stranica nije otvorena (gde pregledač to dozvoli). */
 async function posaljiPodsetnike() {
+  if (NATIVNO) return (red = red.then(zakazi));
   if (!('serviceWorker' in navigator)) return;
   try { const r = await navigator.serviceWorker.ready; r.active.postMessage({ tip: 'podsetnici', lista: podsetnici() }); } catch { /* bez SW-a nema obaveštenja */ }
 }
 async function pozadina() { try { const r = await navigator.serviceWorker.ready; if (r.periodicSync) await r.periodicSync.register('podsetnici', { minInterval: DAN / 2 }); } catch { /* podržava samo instalirana aplikacija u Chrome-u */ } }
-const dozvola = () => ('Notification' in window ? Notification.permission : 'nema');
+const dozvola = () => NATIVNO ? dozN : ('Notification' in window ? Notification.permission : 'nema');
 async function ukljuci() {
+  if (NATIVNO) { await LN.requestPermissions(); await posaljiPodsetnike(); toast(dozN === 'granted' ? 'Obaveštenja su uključena' : 'Obaveštenja nisu dozvoljena'); crtaj(); if ($('#dlg').open) podesavanja(); return; }
   if (dozvola() === 'nema') return toast('Ovaj pregledač ne podržava obaveštenja. Na iPhone-u prvo dodaj aplikaciju na početni ekran.');
   const p = await Notification.requestPermission(); if (p === 'granted') { await pozadina(); await posaljiPodsetnike(); toast('Obaveštenja su uključena'); } else toast('Obaveštenja nisu dozvoljena');
   crtaj(); if ($('#dlg').open) podesavanja();
@@ -116,7 +162,9 @@ function ics() {
   return [...L, 'END:VCALENDAR'].map(presavij).join('\r\n') + '\r\n';
 }
 const gkal = (x) => { const a = x.a < danas() ? danas() : x.a; return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `${VOCE[x.v].ime}: ${x.p.ime}`, dates: `${icsD(a, 8)}/${icsD(a, 9)}`, details: `Rok: ${opseg(x.a, x.b)}. ${x.p.sredstvo}: ${x.p.am}. ${x.p.kako}` }); };
-function preuzmi(tekst, ime, tip) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([tekst], { type: tip })); a.download = ime; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+async function preuzmi(tekst, ime, tip) {
+  if (NATIVNO) { try { const f = await Fajlovi.writeFile({ path: ime, data: tekst, directory: 'CACHE', encoding: 'utf8' }); await Deli.share({ title: ime, files: [f.uri] }); } catch (e) { if (!/cancel/i.test(e.message || '')) toast('Fajl nije sačuvan'); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([tekst], { type: tip })); a.download = ime; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 
 /* ---------- Vreme (Open-Meteo, samo ako korisnik izabere mesto) ---------- */
 const MESTA = [['Beograd', 44.8, 20.5], ['Novi Sad', 45.3, 19.8], ['Subotica', 46.1, 19.7], ['Sombor', 45.8, 19.1], ['Zrenjanin', 45.4, 20.4], ['Vršac', 45.1, 21.3], ['Šabac', 44.8, 19.7], ['Valjevo', 44.3, 19.9], ['Smederevo', 44.7, 20.9], ['Požarevac', 44.6, 21.2], ['Kragujevac', 44.0, 20.9], ['Čačak', 43.9, 20.3], ['Kraljevo', 43.7, 20.7], ['Užice', 43.9, 19.8], ['Kruševac', 43.6, 21.3], ['Niš', 43.3, 21.9], ['Zaječar', 43.9, 22.3], ['Leskovac', 43.0, 21.9], ['Vranje', 42.5, 21.9], ['Novi Pazar', 43.1, 20.5]];
@@ -155,7 +203,7 @@ function vremeHtml() {
 }
 
 /* ---------- Prikazi ---------- */
-const TAB = [['danas', '🏡', 'Danas'], ['prskanje', '💧', 'Prskanje'], ['rezidba', '✂️', 'Orezivanje'], ['bolesti', '🐛', 'Bolesti'], ['dnevnik', '📓', 'Dnevnik']];
+const TAB = [['danas', '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>', 'Danas'], ['prskanje', '<path d="M12 3.5c3.6 4.2 6 7.2 6 10.4a6 6 0 0 1-12 0c0-3.2 2.4-6.2 6-10.4z"/><path d="M9.3 14.5a2.8 2.8 0 0 0 2.5 2.6"/>', 'Prskanje'], ['rezidba', '<circle cx="6.5" cy="6.5" r="2.7"/><circle cx="6.5" cy="17.5" r="2.7"/><path d="M8.8 8 20 17M8.8 16 20 7"/>', 'Orezivanje'], ['bolesti', '<path d="M8 11a4 4 0 0 1 8 0v4a4 4 0 0 1-8 0zM9 7.5 7.5 5M15 7.5 16.5 5M8 12H4M20 12h-4M8.3 16 5 18.5M15.7 16l3.3 2.5M12 10v8"/>', 'Bolesti'], ['dnevnik', '<path d="M6 4h11a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 17 20H6zM6 4v16M9.5 8.5h5.5M9.5 12h5.5"/>', 'Dnevnik']];
 const seg = () => `<div class="seg">${st.voce.map((v) => `<button data-a="voce" data-x="${v}" class="${v === ui.v ? 'on' : ''}">${v === 'kruska' ? 'Viljamovka' : VOCE[v].ime}</button>`).join('')}</div>`;
 const vaznost = (p) => `<span class="tag ${p.vaznost === 'obavezno' ? 'bad' : 'warn'}">${p.vaznost}</span>`;
 const dugmad = (x) => {
@@ -276,12 +324,12 @@ function podesavanja() {
   dlg(`<div class="in"><h2 style="margin-top:0">Podešavanja</h2><h3>Moje voćke</h3>${Object.keys(VOCE).map((v) => `<label class="ck"><input type="checkbox" data-a="imam" data-x="${v}" ${st.voce.includes(v) ? 'checked' : ''}>${VOCE[v].ime}</label>`).join('')}
   <label for="vis">Gde je voćnjak</label><select id="vis"><option value="0">Ravnica, do 300 m</option><option value="7">Brdo, 300–600 m (oko 7 dana kasnije)</option><option value="14">Preko 600 m (oko 14 dana kasnije)</option></select>
   <label for="mes">Mesto za prognozu</label><select id="mes"><option value="">Bez prognoze</option>${MESTA.map(([i]) => `<option ${st.mesto?.ime === i ? 'selected' : ''}>${i}</option>`).join('')}</select><p class="m" style="margin-top:6px">Prognoza se traži od servisa Open-Meteo, šalju se samo koordinate izabranog mesta.</p>
-  <h2>Obaveštenja</h2><p>${{ granted: 'Uključena su.', denied: 'Blokirana su. Dozvoli ih u podešavanjima pregledača za ovaj sajt.', default: 'Nisu uključena.', nema: 'Ovaj pregledač ih ne podržava. Na iPhone-u prvo dodaj aplikaciju na početni ekran.' }[d]}</p><div class="row">${d === 'default' ? '<button class="btn" data-a="notif">Uključi</button>' : ''}${d === 'granted' ? '<button class="btn g" data-a="proba">Probno obaveštenje</button>' : ''}</div>
-  <p style="margin-top:10px">Telefon može da ugasi aplikaciju, pa obaveštenje zakasni ili izostane. <b>Najsigurnije je da sve termine ubaciš u kalendar telefona</b>, on zvoni i kad je aplikacija zatvorena (3 dana ranije i na sam dan).</p><button class="btn" data-a="ics">Preuzmi sve termine za kalendar</button><p class="m" style="margin-top:6px">Datumi u kalendaru se ne pomeraju sami. Ako potvrdiš fazu i termini se pomere, preuzmi ponovo.</p>
+  <h2>Obaveštenja</h2><p>${{ granted: 'Uključena su.', denied: NATIVNO ? 'Blokirana su. Dozvoli ih u podešavanjima telefona: Aplikacije, Moj voćnjak, Obaveštenja.' : 'Blokirana su. Dozvoli ih u podešavanjima pregledača za ovaj sajt.', default: 'Nisu uključena.', nema: 'Ovaj pregledač ih ne podržava. Na iPhone-u prvo dodaj aplikaciju na početni ekran.' }[d]}</p><div class="row">${d === 'default' ? '<button class="btn" data-a="notif">Uključi</button>' : ''}${d === 'granted' ? '<button class="btn g" data-a="proba">Probno obaveštenje</button>' : ''}</div>
+  <div id="stn" class="samo-app" style="margin-top:10px"></div><p class="samo-web" style="margin-top:10px">Telefon može da ugasi aplikaciju, pa obaveštenje zakasni ili izostane. <b>Najsigurnije je da sve termine ubaciš u kalendar telefona</b>, on zvoni i kad je aplikacija zatvorena (3 dana ranije i na sam dan).</p><button class="btn ${NATIVNO ? 'g' : ''}" data-a="ics">${NATIVNO ? 'Dodaj termine i u kalendar' : 'Preuzmi sve termine za kalendar'}</button><p class="m" style="margin-top:6px">Datumi u kalendaru se ne pomeraju sami. Ako potvrdiš fazu i termini se pomere, preuzmi ponovo.</p>
   <h2>Rezervna kopija</h2><p>Podaci su samo na ovom uređaju.</p><div class="row"><button class="btn g" data-a="izvoz">Sačuvaj kopiju</button><button class="btn g" data-a="uvoz">Učitaj kopiju</button><input type="file" id="fajl" accept=".json,application/json" hidden></div>
-  <h2>Instaliranje</h2><p><b>Android (Chrome):</b> meni ⋮, pa „Instaliraj aplikaciju”.<br><b>iPhone (Safari):</b> Podeli, pa „Dodaj na početni ekran”.</p>
+  <h2 class="samo-web">Instaliranje</h2><p class="samo-web"><b>Android (Chrome):</b> meni ⋮, pa „Instaliraj aplikaciju”.<br><b>iPhone (Safari):</b> Podeli, pa „Dodaj na početni ekran”.</p>
   <h2>O podacima</h2><p>Program prskanja je okviran, sastavljen prema preporukama srpskih savetodavnih službi i literaturi. Spisak dozvoljenih sredstava se menja, pa pre kupovine proveri u poljoprivrednoj apoteci da li je sredstvo registrovano za tvoju voćku.</p><button class="btn g" data-a="izvori">Autori fotografija</button><div class="row t">${zatvori}</div></div>`);
-  $('#vis').value = String(st.visina);
+  $('#vis').value = String(st.visina); if (NATIVNO) stanjeNativno();
 }
 const izvori = () => dlg(`<div class="in"><h2 style="margin-top:0">Autori fotografija</h2><p class="m">Fotografije su sa Wikimedia Commons, umanjene i isečene.</p><ul class="d" style="overflow-wrap:anywhere">${Object.values(SLIKE).map((s) => `<li><a href="${esc(s.str)}" target="_blank" rel="noopener" style="color:inherit">${esc(s.nas)}</a>, ${esc(s.aut)}, ${s.lu ? `<a href="${esc(s.lu)}" target="_blank" rel="noopener" style="color:inherit">${esc(s.lic)}</a>` : esc(s.lic)}</li>`).join('')}</ul><div class="row t">${zatvori}</div></div>`);
 
@@ -289,7 +337,8 @@ const izvori = () => dlg(`<div class="in"><h2 style="margin-top:0">Autori fotogr
 function crtaj() {
   if (!st.voce.includes(ui.v)) ui.v = st.voce[0];
   $('#danas').textContent = `${danas().getDate()}. ${MES[danas().getMonth()]}`;
-  $('#nav').innerHTML = TAB.map(([k, e, n]) => `<button data-a="tab" data-x="${k}" class="${ui.tab === k ? 'on' : ''}" ${ui.tab === k ? 'aria-current="page"' : ''}><span>${e}</span>${n}</button>`).join('');
+  $('#nas').textContent = ui.tab === 'danas' ? 'Moj voćnjak' : TAB.find((t) => t[0] === ui.tab)[2];
+  $('#nav').innerHTML = TAB.map(([k, e, n]) => `<button data-a="tab" data-x="${k}" class="${ui.tab === k ? 'on' : ''}" ${ui.tab === k ? 'aria-current="page"' : ''}><span><svg viewBox="0 0 24 24" aria-hidden="true">${e}</svg></span>${n}</button>`).join('');
   const v = $('#v'); v.dataset.v = ['prskanje', 'rezidba'].includes(ui.tab) ? ui.v : ''; v.innerHTML = P[ui.tab]();
 }
 const idi = (t) => { ui.tab = t; crtaj(); window.scrollTo(0, 0); if (t === 'prskanje') { const s = $('#sad'); if (s) window.scrollTo(0, s.offsetTop - 76); } };
@@ -306,8 +355,9 @@ const A = {
   fbris: (v) => { delete st.potvrde[v]; $('#dlg').close(); promena(); },
   pravila: () => dlg(`<div class="in"><h2 style="margin-top:0">Pravila bezbednog prskanja</h2>${PRAVILA.map(([a, b]) => `<p><b>${a}.</b> ${b}</p>`).join('')}<div class="row t">${zatvori}</div></div>`),
   imam: (v, el) => { const n = el.checked ? Object.keys(VOCE).filter((k) => k === v || st.voce.includes(k)) : st.voce.filter((k) => k !== v); if (!n.length) { el.checked = true; return toast('Mora ostati bar jedna voćka'); } st.voce = n; if (!n.includes(ui.filter)) ui.filter = 'sve'; promena(); },
-  proba: async () => { try { const r = await navigator.serviceWorker.ready; await r.showNotification('Kruška: vreme je za prskanje', { body: 'Ovako će izgledati podsetnik.', icon: 'icon-192.png', tag: 'proba' }); } catch { toast('Obaveštenje nije prikazano'); } },
-  ics: () => { preuzmi(ics(), 'vocnjak-termini.ics', 'text/calendar'); toast('Otvori preuzeti fajl i dodaj sve u kalendar'); },
+  proba: async () => { if (NATIVNO) return probaNativno(); try { const r = await navigator.serviceWorker.ready; await r.showNotification('Kruška: vreme je za prskanje', { body: 'Ovako će izgledati podsetnik.', icon: 'icon-192.png', tag: 'proba' }); } catch { toast('Obaveštenje nije prikazano'); } },
+  tacni: async () => { try { await LN.changeExactNotificationSetting(); } catch { /* */ } stanjeNativno(); posaljiPodsetnike(); }, baterija: async () => { try { await Baterija.request(); } catch { /* */ } },
+  ics: () => { preuzmi(ics(), 'vocnjak-termini.ics', 'text/calendar'); if (!NATIVNO) toast('Otvori preuzeti fajl i dodaj sve u kalendar'); },
   izvoz: () => preuzmi(JSON.stringify(st, null, 1), `vocnjak-kopija-${ymd(danas())}.json`, 'application/json'), uvoz: () => $('#fajl').click(),
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.tagName === 'A') e.preventDefault(); A[b.dataset.a](b.dataset.x, b); });
@@ -333,8 +383,9 @@ document.addEventListener('change', async (e) => {
 });
 $('#set').addEventListener('click', podesavanja);
 let dan = ymd(danas());
-const osvezi = () => { if (ymd(danas()) !== dan) { dan = ymd(danas()); crtaj(); ucitajVreme(); } posaljiPodsetnike(); };
+const osvezi = () => { if (ymd(danas()) !== dan) { dan = ymd(danas()); crtaj(); ucitajVreme(); } posaljiPodsetnike(); if (NATIVNO && $('#stn')) stanjeNativno(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) osvezi(); });
 setInterval(osvezi, 15 * 60e3);
 crtaj(); ucitajVreme();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => { posaljiPodsetnike(); if (dozvola() === 'granted') pozadina(); }).catch(() => {});
+if (NATIVNO) pokreniNativno();
+else if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => { posaljiPodsetnike(); if (dozvola() === 'granted') pozadina(); }).catch(() => {});
