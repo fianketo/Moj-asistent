@@ -87,13 +87,13 @@ function podsetnici() {
     const pola = plus(x.a, Math.max(2, Math.floor(razlika(x.b, x.a) * 0.6)));
     if (pola < x.b) dodaj(x.key + 'c', pola, `${ime}: rok ističe ${kratko(x.b)}`, `${x.p.ime} još nije upisano u dnevnik.${uslov}`);
   }
-  for (const v of st.voce) for (const g of [sezona(), sezona() + 1]) { const r = rezTermin(v, g); dodaj(`${r.r.id}-${g}`, r.a, r.r.ime, `Pogodno vreme je ${opseg(r.a, r.b)}. U aplikaciji je opisano kako.`); }
+  for (const v of st.voce) for (const g of [sezona(), sezona() + 1]) { const r = rezTermin(v, g); if (!st.poslovi[`rez-${v}-${g}`]) dodaj(`${r.r.id}-${g}`, r.a, r.r.ime, `Pogodno vreme je ${opseg(r.a, r.b)}. U aplikaciji je opisano kako.`); }
   for (const k of karence()) dodaj('kar-' + k.e.id, k.od, `${VOCE[k.e.v].ime}: karenca je istekla`, `Od danas možeš da bereš (prskano ${kratko(izYmd(k.e.dat))}).`);
   return L;
 }
 /* ---------- Android aplikacija: podsetnike zakazuje sam telefon ---------- */
 const Cap = window.Capacitor, NATIVNO = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
-const [LN, Baterija, Fajlovi, Deli, Apl] = NATIVNO ? ['LocalNotifications', 'Battery', 'Filesystem', 'Share', 'App'].map((n) => Cap.registerPlugin(n)) : [];
+const [LN, Baterija, Fajlovi, Deli, Apl, Prognoza] = NATIVNO ? ['LocalNotifications', 'Battery', 'Filesystem', 'Share', 'App', 'Prognoza'].map((n) => Cap.registerPlugin(n)) : [];
 if (NATIVNO) document.documentElement.classList.add('native');
 let dozN = 'default', greska = '', red = Promise.resolve();
 const PROBE = [998, 999], hashId = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (Math.abs(h) % 2e9) + 1000; };
@@ -101,6 +101,7 @@ const citajDozvolu = async () => { const p = (await LN.checkPermissions()).displ
 const tacno = async () => { try { return (await LN.checkExactNotificationSetting()).exact_alarm !== 'denied'; } catch { return true; } };
 const poruka = (id, naslov, tekst, at, tacan, tab) => ({ id, title: naslov, body: tekst, largeBody: tekst, channelId: 'prskanje', smallIcon: 'ic_stat_notify', extra: { tab }, ...(at ? { schedule: { at: new Date(at), allowWhileIdle: true }, isExactNotification: tacan } : {}) });
 async function zakazi() {
+  await pratiPrognozu();
   try {
     await citajDozvolu(); if (dozN !== 'granted') return;
     const tacan = await tacno(), L = podsetnici().filter((x) => x.ts > Date.now() + 1000), zeli = new Set(L.map((x) => hashId(x.id)));
@@ -168,39 +169,132 @@ async function preuzmi(tekst, ime, tip) {
 
 /* ---------- Vreme (Open-Meteo, samo ako korisnik izabere mesto) ---------- */
 const MESTA = [['Beograd', 44.8, 20.5], ['Novi Sad', 45.3, 19.8], ['Subotica', 46.1, 19.7], ['Sombor', 45.8, 19.1], ['Zrenjanin', 45.4, 20.4], ['Vršac', 45.1, 21.3], ['Šabac', 44.8, 19.7], ['Valjevo', 44.3, 19.9], ['Smederevo', 44.7, 20.9], ['Požarevac', 44.6, 21.2], ['Kragujevac', 44.0, 20.9], ['Čačak', 43.9, 20.3], ['Kraljevo', 43.7, 20.7], ['Užice', 43.9, 19.8], ['Kruševac', 43.6, 21.3], ['Niš', 43.3, 21.9], ['Zaječar', 43.9, 22.3], ['Leskovac', 43.0, 21.9], ['Vranje', 42.5, 21.9], ['Novi Pazar', 43.1, 20.5]];
-let vreme = null;
-function oceni(h) {                                                // h: satni nizovi; vraća ocenu po danu za jutro i predveče
-  const po = {}; h.time.forEach((t, i) => { const [d, s] = t.split('T'); (po[d] ||= {})[+s.slice(0, 2)] = i; });
-  return Object.entries(po).slice(0, 5).map(([d, sati]) => {
-    const prozor = (od, doo) => {
-      const I = []; for (let s = od; s <= doo; s++) if (sati[s] !== undefined) I.push(sati[s]); if (!I.length) return 'nema podataka';
-      const posle = []; for (let i = I[0]; i <= I[I.length - 1] + 6 && i < h.time.length; i++) posle.push(i);
-      const T = I.map((i) => h.temperature_2m[i]);
-      if (posle.some((i) => h.precipitation[i] > 0.1 || h.precipitation_probability[i] >= 40)) return 'kiša';
-      if (Math.max(...I.map((i) => h.wind_speed_10m[i])) > 13) return 'vetar';
-      if (Math.min(...T) < 8) return 'hladno'; if (Math.max(...T) > 25) return 'vruće'; return 'dobro';
-    };
-    const T = Object.values(sati).map((i) => h.temperature_2m[i]);
-    return { d, jutro: prozor(8, 11), vece: prozor(17, 19), min: Math.min(...T), max: Math.max(...T) };
-  });
+const LOK = 'Moja lokacija', KPROG = 'vocnjak-prognoza';
+let vreme = null;                                                 // { m, kad, h, greska }
+/* Pravila povezuju poslove i prognozu. Ista pravila dobija i telefon (PrognozaWorker.java), pa proverava i kad je
+   aplikacija zatvorena; izmena računanja u dogadjaji() mora da se prenese i tamo (test na emulatoru poredi rezultate).
+   radi: ima li dobar termin · mraz · kisa: najavljena · isprano: kiša posle prskanja · susa */
+const HLADNO = [[10, 14]], TOPLO = [[7, 10], [18, 20]];
+const zimski = (m) => m >= 10 || m <= 2;                            // novembar–mart: prska se sredinom dana
+const zaPrskanje = (x) => {
+  const q = { od: ymd(x.a), do: ymd(x.b), kp: 6, vetar: 13, tmin: 8, tmax: 25, sati: TOPLO, noc: -50 };
+  if (zimski(x.a.getMonth())) { q.sati = HLADNO; q.tmin = x.p.id === 'k1' ? 10 : 5; if (/ulje/i.test(x.p.sredstvo)) q.noc = 0; }
+  /* dok voćka cveta, samo uveče kad pčele ne lete */
+  if (FAZE[x.v].some((f) => { if (!f.pcele) return false; const [a, b] = termin(x.v, f, f.d, x.god); return a <= x.b && b >= x.a; })) { q.sati = [[18, 20]]; q.tmin = 6; }
+  return q;
+};
+const naUslov = (x) => !['obavezno', 'ako je kišno', 'ako je toplo i kišno'].includes(x.p.vaznost);
+function pravila() {
+  const t = danas(), g = sezona(), L = [], kraj = plus(t, 200);
+  for (const x of sva()) {
+    if (x.unos || x.pres || x.b < t || x.a > kraj) continue;
+    const kisno = /kišno/.test(x.p.vaznost), ime = VOCE[x.v].ime;
+    L.push({ id: x.key, tip: 'radi', ...zaPrskanje(x), uk: kisno ? 5 : 0, tiho: naUslov(x), pauza: 3, tab: 'prskanje', n: `${ime}: dobar termin za prskanje`, t: `${x.p.ime}: {kad}. Bez kiše i jakog vetra.${kisno ? ' Najavljena je kiša, pa je zaštita potrebna.' : ''} Sredstvo: ${x.p.sredstvo}.` });
+  }
+  for (const v of st.voce) for (const god of [g - 1, g, g + 1]) {
+    const r = rezTermin(v, god);
+    if (r.b >= t && r.a <= kraj && !st.poslovi[`rez-${v}-${god}`]) L.push({ id: `${r.r.id}-${god}`, tip: 'radi', od: ymd(r.a), do: ymd(r.b), sati: [[9, 15]], kp: 24, vetar: 30, tmin: v === 'tresnja' ? 10 : 0, tmax: 33, noc: -5, uk: 0, tiho: false, pauza: 7, tab: 'rezidba', n: `${VOCE[v].ime}: dobar dan za orezivanje`, t: `${r.r.ime}: {kad}. Suvo je i ostaje suvo bar dan posle, pa rane mogu da se osuše.` });
+    for (const f of FAZE[v]) {
+      const [a, b] = termin(v, f, f.d, god); if (b < t || a > kraj) continue;
+      if (['bal', 'cve', 'pre'].includes(f.id)) L.push({ id: `mraz-${v}-${f.id}-${god}`, tip: 'mraz', od: ymd(a), do: ymd(b), prag: f.id === 'bal' ? -2 : 0, pauza: 1, tab: 'danas', n: `Mraz preti: ${VOCE[v].ime.toLowerCase()}`, t: `{kad} se očekuje {v} °C, a ${f.id === 'bal' ? 'cvetni pupoljci' : 'cvet i mladi plodić'} tada stradaju. Zalij zemlju ispod krošnje dan ranije, a mlada stabla prekrij agrotekstilom preko noći.` });
+      if (v === 'tresnja' && f.id === 'ber') L.push({ id: `kisa-${v}-${god}`, tip: 'kisa', od: ymd(a), do: ymd(b), mm: 5, pauza: 3, tab: 'danas', n: 'Trešnja: oberi zrele pre kiše', t: 'U naredna dva dana najavljeno je {v} mm kiše, a zreli plodovi od nje pucaju.' });
+    }
+  }
+  for (const e of st.dnevnik) {
+    const x = e.key && sva().find((q) => q.key === e.key), dat = izYmd(e.dat);
+    if (x && st.voce.includes(e.v) && /fungicid|bakar/i.test(x.p.sredstvo) && razlika(t, dat) <= 9) L.push({ id: `ispr-${e.id}`, tip: 'isprano', od: ymd(plus(dat, 1)), do: ymd(plus(dat, 9)), mm: 25, pauza: 60, tab: 'dnevnik', n: `${VOCE[e.v].ime}: kiša je verovatno isprala zaštitu`, t: `Od prskanja ${kratko(dat)} palo je {v} mm. Na etiketi proveri kada i da li sme da se ponovi.` });
+  }
+  for (const god of [t.getFullYear(), t.getFullYear() + 1]) {
+    if (new Date(god, 8, 10) >= t && new Date(god, 4, 20) <= kraj) L.push({ id: `susa-${god}`, tip: 'susa', od: `${god}-05-20`, do: `${god}-09-10`, mm: 15, pauza: 7, tab: 'danas', n: 'Vreme je za zalivanje', t: 'Za deset dana palo je {v} mm, a kiša nije na vidiku. Zalij obilno, uveče ili rano ujutru, u zemlju a ne po lišću.' });
+    if (new Date(god, 11, 31) >= t && new Date(god, 10, 20) <= kraj && !st.poslovi[`krec-${god}`]) L.push({ id: `krec-${god}`, tip: 'radi', od: `${god}-11-20`, do: `${god}-12-31`, sati: [[10, 14]], kp: 24, vetar: 30, tmin: 4, tmax: 30, noc: -50, uk: 0, tiho: false, pauza: 10, tab: 'danas', n: 'Dobar dan za krečenje debala', t: 'Krečenje debala: {kad}. Biće suvo, pa kreč stigne da se osuši.' });
+  }
+  return L;
 }
-async function ucitajVreme() {
+const DANI = ['u nedelju', 'u ponedeljak', 'u utorak', 'u sredu', 'u četvrtak', 'u petak', 'u subotu'];
+const sadSat = () => { const d = new Date(); return `${ymd(d)}T${pad(d.getHours())}:00`; };
+const kadTekst = (d, sad, w) => { const r = razlika(izYmd(d), izYmd(sad.slice(0, 10))); return (r === 0 ? 'danas' : r === 1 ? 'sutra' : DANI[izYmd(d).getDay()]) + (w ? ` ${w[0]}–${w[1]} h` : ''); };
+/* Ocena jednog termina: 'dobro' ili razlog zašto nije. p = indeks prvog sata u danu. */
+function prozor(h, p, w, r) {
+  const a = p + w[0], b = p + w[1], n = h.time.length; if (b + r.kp >= n) return 'nema podataka';
+  for (let i = a; i <= b + r.kp; i++) if (h.precipitation[i] > 0.1 || h.precipitation_probability[i] >= 40) return 'kiša';
+  let t1 = 99, t2 = -99, noc = 99;
+  for (let i = a; i <= b; i++) { if (h.wind_speed_10m[i] > r.vetar) return 'vetar'; t1 = Math.min(t1, h.temperature_2m[i]); t2 = Math.max(t2, h.temperature_2m[i]); }
+  if (t1 < r.tmin) return 'hladno'; if (t2 > r.tmax) return 'vruće';
+  for (let i = b; i <= Math.min(n - 1, b + 16); i++) noc = Math.min(noc, h.temperature_2m[i]);
+  return noc < r.noc ? 'mraz noću' : 'dobro';
+}
+const zbir = (h, a, b) => { let z = 0; for (let i = Math.max(0, a); i < Math.min(h.time.length, b); i++) z += h.precipitation[i] || 0; return z; };
+/* Šta prognoza kaže za svako pravilo. Vraća { id, dan, w, naslov, tekst } za ono što je ispunjeno. */
+function dogadjaji(h, L, sad) {
+  const s = h.time.indexOf(sad), O = []; if (s < 0) return O; const dn = sad.slice(0, 10), p0 = h.time.indexOf(`${dn}T00:00`);
+  for (const r of L) {
+    let dan = null, w = null, v = 0;
+    if (r.tip === 'radi') {
+      if (r.uk && zbir(h, s, s + 96) < r.uk) continue;
+      for (let d = 0; d < 5 && !dan; d++) { const p = p0 + d * 24, D = (h.time[p] || '').slice(0, 10); if (D < r.od || D > r.do) continue; for (const q of r.sati) if (p + q[0] > s && prozor(h, p, q, r) === 'dobro') { dan = D; w = q; break; } }
+    } else if (r.tip === 'mraz') {
+      v = 99; for (let i = s; i < Math.min(h.time.length, s + 48); i++) { const D = h.time[i].slice(0, 10); if (D >= r.od && D <= r.do && h.temperature_2m[i] <= r.prag && h.temperature_2m[i] < v) { v = h.temperature_2m[i]; dan = D; } }
+    } else if (dn >= r.od && dn <= r.do) {
+      if (r.tip === 'kisa') { v = zbir(h, s, s + 48); if (v >= r.mm) dan = dn; }
+      if (r.tip === 'isprano') { const a = h.time.indexOf(`${r.od}T00:00`); if (a >= 0) { v = zbir(h, a, s); if (v >= r.mm) dan = dn; } }
+      if (r.tip === 'susa') { v = zbir(h, s - 240, s); let m = -99; for (let i = s; i < Math.min(h.time.length, s + 72); i++) m = Math.max(m, h.temperature_2m[i]); if (s >= 240 && v < r.mm && zbir(h, s, s + 72) < 5 && m >= 25) dan = dn; }
+    }
+    if (!dan) continue;
+    const k = kadTekst(dan, sad, w), z = r.t.replace('{kad}', k).replace('{v}', String(Math.floor(v + 0.5)));
+    O.push({ id: r.id, dan, w, naslov: r.n, tekst: z[0].toUpperCase() + z.slice(1) });
+  }
+  return O;
+}
+const adresa = (m) => `https://api.open-meteo.com/v1/forecast?latitude=${m.lat}&longitude=${m.lon}&hourly=temperature_2m,precipitation,precipitation_probability,wind_speed_10m&past_days=10&forecast_days=7&timezone=auto`;
+async function ucitajVreme(silom) {
   const m = st.mesto; if (!m) return;
+  const kljuc = `${m.lat},${m.lon}`;
+  if (!vreme) { try { const c = JSON.parse(localStorage.getItem(KPROG)); if (c && c.kljuc === kljuc && c.h.time.includes(sadSat())) { vreme = c; crtaj(); } } catch { /* nema sačuvane */ } }
+  if (!silom && vreme && vreme.h && Date.now() - vreme.kad < 36e5) return;
   try {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${m.lat}&longitude=${m.lon}&hourly=temperature_2m,precipitation,precipitation_probability,wind_speed_10m&forecast_days=6&timezone=auto`);
-    if (!r.ok) throw 0; const j = await r.json(); vreme = { m: m.ime, dani: oceni(j.hourly) };
-  } catch { vreme = { m: m.ime, greska: true }; }
+    const r = await fetch(adresa(m)); if (!r.ok) throw 0; const j = await r.json(); if (st.mesto !== m) return; const kraj = j.hourly.temperature_2m.findIndex((x) => x === null); if (kraj >= 0) for (const k in j.hourly) j.hourly[k].length = kraj;
+    vreme = { kljuc, m: m.ime, kad: Date.now(), h: j.hourly, visina: j.elevation };
+    try { localStorage.setItem(KPROG, JSON.stringify(vreme)); } catch { /* radi i bez toga */ }
+  } catch { if (!vreme) vreme = { m: m.ime, greska: true }; else vreme.staro = true; }
   if (ui.tab === 'danas') crtaj();
 }
-function vremeHtml() {
-  if (!st.mesto) return '<div class="card"><h3>Kada je dobar dan za prskanje?</h3><p>Izaberi mesto i ovde ćeš videti prognozu kiše, vetra i temperature.</p><button class="btn g" data-a="mesto">Izaberi mesto</button></div>';
-  if (!vreme) return '<div class="card">Učitavam prognozu…</div>';
-  if (vreme.greska) return `<div class="card"><p>Prognoza za ${esc(vreme.m)} trenutno nije dostupna.</p><button class="btn g" data-a="vreme">Pokušaj ponovo</button></div>`;
-  const osetljivo = st.voce.filter((v) => ['bal', 'cve', 'pre'].includes(fazaSada(v).f.id)), mraz = vreme.dani.find((d) => d.min <= 0);
-  const DN = ['ned', 'pon', 'uto', 'sre', 'čet', 'pet', 'sub'];
-  return `${mraz && osetljivo.length ? `<div class="note bad"><b>Opasnost od mraza</b> ${kratko(izYmd(mraz.d))}: ${Math.round(mraz.min)} °C, a cveta ${osetljivo.map((v) => VOCE[v].ime.toLowerCase()).join(', ')}.</div>` : ''}
-  <div class="card"><h3>Može li da se prska? (${esc(vreme.m)})</h3><div class="vr">${vreme.dani.map((d) => `<div><b>${DN[izYmd(d.d).getDay()]}</b>${Math.round(d.min)}/${Math.round(d.max)}°<div class="${d.jutro === 'dobro' ? 'ok' : ''}" style="border-radius:6px;margin-top:5px">jutro<br>${d.jutro}</div><div class="${d.vece === 'dobro' ? 'ok' : ''}" style="border-radius:6px;margin-top:4px">veče<br>${d.vece}</div></div>`).join('')}</div><p class="m" style="margin:8px 0 0">„Dobro” znači: bez kiše i 6 sati posle, vetar do 13 km/h, 8–25 °C. Prognoza: Open-Meteo.</p></div>`;
+function nadjiMe() {
+  if (!navigator.geolocation) return toast('Lokacija nije dostupna, izaberi grad u podešavanjima');
+  toast('Tražim lokaciju…');
+  navigator.geolocation.getCurrentPosition(async (p) => {
+    st.mesto = { ime: LOK, lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }; vreme = null; promena(); await ucitajVreme(true);
+    const n = vreme && vreme.visina, nv = n >= 600 ? 14 : n >= 300 ? 7 : 0;
+    if (n !== undefined && nv !== st.visina) { st.visina = nv; promena(); toast(`Visina je oko ${Math.round(n)} m, datumi su usklađeni`); } else toast('Prognoza je povezana');
+    if ($('#dlg').open) podesavanja();
+  }, () => toast('Lokacija nije dozvoljena, izaberi grad u podešavanjima'), { timeout: 15000, maximumAge: 6e5 });
 }
+/* Zašto nema termina: razlozi po danima, da preporuka bude jasna i kad je „sačekaj”. */
+function razlozi(h, r, sad) { const p0 = h.time.indexOf(`${sad.slice(0, 10)}T00:00`), s = h.time.indexOf(sad), R = new Set(); for (let d = 0; d < 5; d++) { const D = (h.time[p0 + d * 24] || '').slice(0, 10); if (D >= r.od && D <= r.do) for (const q of r.sati) if (p0 + d * 24 + q[0] > s) { const z = prozor(h, p0 + d * 24, q, r); if (z !== 'dobro' && z !== 'nema podataka') R.add(z); } } return [...R]; }
+/* Preporuka za jedan posao: { ok, t } */
+function savet(id) {
+  if (!vreme || !vreme.h) return null; const sad = sadSat(), r = pravila().find((q) => q.id === id); if (!r || !vreme.h.time.includes(sad)) return null;
+  if (r.uk && zbir(vreme.h, vreme.h.time.indexOf(sad), vreme.h.time.indexOf(sad) + 96) < r.uk) return { ok: false, t: 'Za sada nije potrebno, nema veće kiše u naredna 4 dana.' };
+  const e = dogadjaji(vreme.h, [r], sad)[0]; if (e) return { ok: true, t: `Najbolji termin: ${kadTekst(e.dan, sad, e.w)}.` };
+  const z = razlozi(vreme.h, r, sad); return z.length ? { ok: false, t: `Sačekaj. U narednih 5 dana smeta: ${z.join(', ')}.` } : null;
+}
+const savetHtml = (id) => { const x = savet(id); return x ? `<div class="note ${x.ok ? 'good' : ''}" style="margin:10px 0"><b>Vreme:</b> ${x.t}</div>` : ''; };
+function preporukeHtml() {
+  if (!st.mesto) return '<div class="card"><h3>Poveži prognozu</h3><p>Pratiću vreme i javiti kad je dobar dan za prskanje i orezivanje, kad preti mraz i kad treba zaliti.</p><div class="row"><button class="btn" data-a="nadji">Gde sam sada</button><button class="btn g" data-a="mesto">Izaberi grad</button></div><p class="m" style="margin:8px 0 0">„Gde sam sada” koristi u voćnjaku. Servisu Open-Meteo se šalje samo približno mesto.</p></div>';
+  if (!vreme) return '<div class="card">Učitavam prognozu…</div>';
+  if (!vreme.h || !vreme.h.time.includes(sadSat())) return `<div class="card"><p>Prognoza (${esc(vreme.m)}) trenutno nije dostupna.</p><button class="btn g" data-a="vreme">Pokušaj ponovo</button></div>`;
+  const L = pravila(), sad = sadSat(), E = dogadjaji(vreme.h, L, sad).map((e) => ({ ...e, r: L.find((r) => r.id === e.id) })), red = { mraz: 0, kisa: 1, isprano: 2, radi: 3, susa: 4 };
+  E.sort((a, b) => red[a.r.tip] - red[b.r.tip] || (a.dan < b.dan ? -1 : a.dan > b.dan ? 1 : 0));
+  const M = E.filter((e) => e.r.tip === 'mraz'), spojeno = [...M.filter((e, i) => M.findIndex((q) => q.tekst === e.tekst) === i).map((e) => ({ ...e, naslov: `Mraz preti: ${M.filter((q) => q.tekst === e.tekst).map((q) => q.naslov.split(': ')[1]).join(', ')}` })), ...E.filter((e) => e.r.tip !== 'mraz')];
+  const kart = spojeno.filter((e) => !e.r.tiho).map((e) => { const kr = /^krec-/.test(e.id), rz = e.r.tab === 'rezidba'; return `<div class="note ${e.r.tip === 'mraz' ? 'bad' : e.r.tip === 'radi' ? 'good' : 'warn'}"><b>${esc(e.naslov)}</b><br>${esc(e.tekst)}${kr || rz ? `<div class="row t">${rz ? `<button class="btn g" data-a="rez" data-x="${st.voce.find((v) => e.id.startsWith(REZIDBA_TERMIN[v].id + '-'))}">Kako</button>` : ''}<button class="btn g" data-a="uradjeno" data-x="${kr ? e.id : `rez-${st.voce.find((v) => e.id.startsWith(REZIDBA_TERMIN[v].id + '-'))}-${e.id.split('-')[1]}`}">Urađeno</button></div>` : ''}</div>`; });
+  return `<h2>Šta da radim po prognozi</h2>${kart.join('') || '<div class="card"><p style="margin:0">Narednih dana nema posla za koji je vreme povoljno, i ne preti mraz. Javiću kad se to promeni.</p></div>'}${prognozaHtml(sad)}`;
+}
+function prognozaHtml(sad) {
+  const h = vreme.h, DN = ['ned', 'pon', 'uto', 'sre', 'čet', 'pet', 'sub'], p0 = h.time.indexOf(`${sad.slice(0, 10)}T00:00`), cvet = st.voce.some((v) => fazaSada(v).f.pcele), zima = !cvet && zimski(danas().getMonth()), q = { kp: 6, vetar: 13, tmin: zima ? 5 : 8, tmax: 25, noc: -50 }, W = zima ? [['10–14 h', [10, 14]]] : [...(cvet ? [] : [['jutro', [7, 10]]]), ['veče', [18, 20]]];
+  const D = [0, 1, 2, 3, 4].map((d) => { const p = p0 + d * 24, T = h.temperature_2m.slice(p, p + 24); return `<div><b>${DN[izYmd(h.time[p].slice(0, 10)).getDay()]}</b>${Math.round(Math.min(...T))}/${Math.round(Math.max(...T))}°<br>${Math.round(zbir(h, p, p + 24))} mm${W.map(([n, w]) => { const o = prozor(h, p, w, q); return `<div class="${o === 'dobro' ? 'ok' : ''}" style="border-radius:8px;margin-top:5px">${n}<br>${o}</div>`; }).join('')}</div>`; });
+  return `<div class="card"><h3>Može li da se prska? (${esc(vreme.m)})</h3><div class="vr">${D.join('')}</div><p class="m" style="margin:8px 0 0">${cvet ? '<b>Voćke cvetaju: prskaj samo uveče, bez insekticida.</b> ' : ''}„Dobro” znači: bez kiše i 6 sati posle, vetar do 13 km/h, ${q.tmin}–25 °C. Prognoza: Open-Meteo, ${vreme.staro ? 'nema veze, sačuvana ' : ''}${kratko(new Date(vreme.kad))} u ${new Date(vreme.kad).getHours()} h.</p></div>`;
+}
+/* Telefon prati prognozu i dok je aplikacija zatvorena. */
+async function pratiPrognozu() { try { await Prognoza.prati({ url: st.mesto ? adresa(st.mesto) : '', pravila: JSON.stringify(pravila().filter((r) => !r.tiho)) }); } catch (e) { greska = e.message || String(e); } }
 
 /* ---------- Prikazi ---------- */
 const TAB = [['danas', '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>', 'Danas'], ['prskanje', '<path d="M12 3.5c3.6 4.2 6 7.2 6 10.4a6 6 0 0 1-12 0c0-3.2 2.4-6.2 6-10.4z"/><path d="M9.3 14.5a2.8 2.8 0 0 0 2.5 2.6"/>', 'Prskanje'], ['rezidba', '<circle cx="6.5" cy="6.5" r="2.7"/><circle cx="6.5" cy="17.5" r="2.7"/><path d="M8.8 8 20 17M8.8 16 20 7"/>', 'Orezivanje'], ['bolesti', '<path d="M8 11a4 4 0 0 1 8 0v4a4 4 0 0 1-8 0zM9 7.5 7.5 5M15 7.5 16.5 5M8 12H4M20 12h-4M8.3 16 5 18.5M15.7 16l3.3 2.5M12 10v8"/>', 'Bolesti'], ['dnevnik', '<path d="M6 4h11a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 17 20H6zM6 4v16M9.5 8.5h5.5M9.5 12h5.5"/>', 'Dnevnik']];
@@ -217,17 +311,17 @@ const detalji = (x) => `<dl><dt>Sredstvo</dt><dd><b>${x.p.sredstvo}</b></dd><dt>
 const P = {
   danas() {
     const t = danas(), S = sva(), sada = S.filter((x) => ['sada', 'kasni'].includes(stanje(x))), dalje = S.filter((x) => stanje(x) === 'ceka').slice(0, 5);
-    const prvi = sada.find((x) => x.p.vaznost === 'obavezno') || sada[0], gl = prvi || dalje[0], rez = st.voce.map((v) => rezTermin(v, t.getFullYear())).filter((r) => r.a <= t && t <= r.b);
+    const prvi = sada.find((x) => x.p.vaznost === 'obavezno') || sada[0], gl = prvi || dalje[0], rez = st.voce.map((v) => rezTermin(v, t.getFullYear())).filter((r) => r.a <= t && t <= r.b && !st.poslovi[`rez-${r.v}-${t.getFullYear()}`] && !savet(`${r.r.id}-${t.getFullYear()}`)?.ok);
     const m = t.getMonth(), pos = POSLOVI[m].filter(([, v]) => !v || v.some((k) => st.voce.includes(k)));
     const hf = prvi ? prvi.f.slika : fazaSada(gl ? gl.v : st.voce[0]).f.slika;
     return `<section class="hero">${slika(hf, '')}<div>${prvi ? `<h2>Vreme je za prskanje</h2><p>${VOCE[prvi.v].ime}: ${prvi.p.ime.toLowerCase()}, do ${kratko(prvi.b)}</p>` : gl ? `<h2>Danas nema prskanja</h2><p>Sledeće je za ${dana(razlika(gl.a, t))}: ${VOCE[gl.v].ime.toLowerCase()}, ${gl.p.ime.toLowerCase()}, oko ${kratko(gl.a)}</p>` : '<h2>Danas nema prskanja</h2>'}</div></section>
     ${dozvola() === 'default' ? '<div class="note row"><span style="flex:1;min-width:180px">Uključi obaveštenja i javiću ti kad dođe vreme za prskanje.</span><button class="btn" data-a="notif">Uključi</button></div>' : ''}
+    ${preporukeHtml()}
     ${karence().map((k) => `<div class="note bad"><b>Ne beri: ${VOCE[k.e.v].ime.toLowerCase()}</b> do ${kratko(k.od)} (još ${dana(razlika(k.od, t))}). Prskano ${kratko(izYmd(k.e.dat))}${k.e.sred ? ', ' + esc(k.e.sred) : ''}.</div>`).join('')}
-    ${rez.map((r) => `<div class="note"><b>${r.r.ime}</b>: pogodno vreme je do ${kratko(r.b)}. <button class="btn g" data-a="rez" data-x="${r.v}" style="margin-top:8px">Kako se orezuje</button></div>`).join('')}
-    ${sada.length ? `<h2>Sada na redu</h2>${sada.map((x) => `<div class="card ${VK[x.v]}"><div class="row"><span class="tag v">${VOCE[x.v].ime}</span>${vaznost(x.p)}${stanje(x) === 'kasni' ? '<span class="tag warn">rok je prošao, proveri fazu</span>' : ''}</div><h3 style="margin-top:8px">${x.p.ime}</h3><p class="m">${opseg(x.a, x.b)} · ${x.f.ime}</p>${x.f.pcele ? '<div class="note bad">Cveta: bez insekticida.</div>' : ''}${detalji(x)}${dugmad(x)}</div>`).join('')}` : ''}
+    ${rez.map((r) => `<div class="note"><b>${r.r.ime}</b>: pogodno vreme je do ${kratko(r.b)}. <button class="btn g" data-a="rez" data-x="${r.v}" style="margin-top:8px">Kako se orezuje</button> <button class="btn g" data-a="uradjeno" data-x="rez-${r.v}-${t.getFullYear()}" style="margin-top:8px">Orezao sam</button>${savetHtml(`${r.r.id}-${t.getFullYear()}`)}</div>`).join('')}
+    ${sada.length ? `<h2>Sada na redu</h2>${sada.map((x) => `<div class="card ${VK[x.v]}"><div class="row"><span class="tag v">${VOCE[x.v].ime}</span>${vaznost(x.p)}${stanje(x) === 'kasni' ? '<span class="tag warn">rok je prošao, proveri fazu</span>' : ''}</div><h3 style="margin-top:8px">${x.p.ime}</h3><p class="m">${opseg(x.a, x.b)} · ${x.f.ime}</p>${x.f.pcele ? '<div class="note bad">Cveta: bez insekticida.</div>' : ''}${detalji(x)}${savetHtml(x.key)}${dugmad(x)}</div>`).join('')}` : ''}
     <h2>Gde su moje voćke</h2>
     ${st.voce.map((v) => { const s = fazaSada(v); return `<div class="card fz ${VK[v]}">${slika(s.f.slika, s.f.ime)}<div><span class="tag v">${VOCE[v].ime}</span><h3 style="margin-top:6px">${s.f.ime}</h3><p class="m">${s.f.znak}</p>${s.f.radi ? `<p>${s.f.radi}</p>` : ''}<button class="btn g" data-a="faza" data-x="${v}">Nije ta faza?</button></div></div>`; }).join('')}
-    ${vremeHtml()}
     <h2>Poslovi za ${MES[m]}</h2><div class="card">${pos.map(([p, v]) => { const k = `${t.getFullYear()}-${m}-${POSLOVI[m].findIndex((q) => q[0] === p)}`; return `<label class="ck ${st.poslovi[k] ? 'done' : ''}"><input type="checkbox" data-a="posao" data-x="${k}" ${st.poslovi[k] ? 'checked' : ''}><span>${p}</span></label>`; }).join('')}</div>
     ${dalje.length ? `<h2>Sledeća prskanja</h2><div class="card"><ul class="list">${dalje.map((x) => `<li class="${VK[x.v]}"><div class="x"><b>${x.p.ime}</b><br><span class="m">${VOCE[x.v].ime} · ${opseg(x.a, x.b)}</span></div><span class="tag">za ${dana(razlika(x.a, t))}</span></li>`).join('')}</ul></div>` : ''}`;
   },
@@ -323,7 +417,7 @@ function podesavanja() {
   const d = dozvola();
   dlg(`<div class="in"><h2 style="margin-top:0">Podešavanja</h2><h3>Moje voćke</h3>${Object.keys(VOCE).map((v) => `<label class="ck"><input type="checkbox" data-a="imam" data-x="${v}" ${st.voce.includes(v) ? 'checked' : ''}>${VOCE[v].ime}</label>`).join('')}
   <label for="vis">Gde je voćnjak</label><select id="vis"><option value="0">Ravnica, do 300 m</option><option value="7">Brdo, 300–600 m (oko 7 dana kasnije)</option><option value="14">Preko 600 m (oko 14 dana kasnije)</option></select>
-  <label for="mes">Mesto za prognozu</label><select id="mes"><option value="">Bez prognoze</option>${MESTA.map(([i]) => `<option ${st.mesto?.ime === i ? 'selected' : ''}>${i}</option>`).join('')}</select><p class="m" style="margin-top:6px">Prognoza se traži od servisa Open-Meteo, šalju se samo koordinate izabranog mesta.</p>
+  <label for="mes">Mesto za prognozu</label><select id="mes"><option value="">Bez prognoze</option>${st.mesto?.ime === LOK ? `<option selected>${LOK}</option>` : ''}${MESTA.map(([i]) => `<option ${st.mesto?.ime === i ? 'selected' : ''}>${i}</option>`).join('')}</select><div class="row t"><button class="btn g" data-a="nadji">Uzmi moju lokaciju</button></div><p class="m" style="margin-top:6px">Prognoza se traži od servisa Open-Meteo, šalje se samo približno mesto.<span class="samo-app"> Telefon je proverava na svaka 3 sata i javlja dobar termin, mraz, kišu i sušu.</span></p>
   <h2>Obaveštenja</h2><p>${{ granted: 'Uključena su.', denied: NATIVNO ? 'Blokirana su. Dozvoli ih u podešavanjima telefona: Aplikacije, Moj voćnjak, Obaveštenja.' : 'Blokirana su. Dozvoli ih u podešavanjima pregledača za ovaj sajt.', default: 'Nisu uključena.', nema: 'Ovaj pregledač ih ne podržava. Na iPhone-u prvo dodaj aplikaciju na početni ekran.' }[d]}</p><div class="row">${d === 'default' ? '<button class="btn" data-a="notif">Uključi</button>' : ''}${d === 'granted' ? '<button class="btn g" data-a="proba">Probno obaveštenje</button>' : ''}</div>
   <div id="stn" class="samo-app" style="margin-top:10px"></div><p class="samo-web" style="margin-top:10px">Telefon može da ugasi aplikaciju, pa obaveštenje zakasni ili izostane. <b>Najsigurnije je da sve termine ubaciš u kalendar telefona</b>, on zvoni i kad je aplikacija zatvorena (3 dana ranije i na sam dan).</p><button class="btn ${NATIVNO ? 'g' : ''}" data-a="ics">${NATIVNO ? 'Dodaj termine i u kalendar' : 'Preuzmi sve termine za kalendar'}</button><p class="m" style="margin-top:6px">Datumi u kalendaru se ne pomeraju sami. Ako potvrdiš fazu i termini se pomere, preuzmi ponovo.</p>
   <h2>Rezervna kopija</h2><p>Podaci su samo na ovom uređaju.</p><div class="row"><button class="btn g" data-a="izvoz">Sačuvaj kopiju</button><button class="btn g" data-a="uvoz">Učitaj kopiju</button><input type="file" id="fajl" accept=".json,application/json" hidden></div>
@@ -346,7 +440,7 @@ const nadji = (k) => sva().find((x) => x.key === k);
 const promena = () => { snimi(); crtaj(); };
 const A = {
   tab: idi, voce: (x) => { ui.v = x; idi(ui.tab); }, filter: (x) => { ui.filter = x; crtaj(); }, bolest, faza: izborFaze, notif: ukljuci, mesto: podesavanja, izvori,
-  rez: (x) => { ui.v = x; idi('rezidba'); }, vreme: () => { vreme = null; crtaj(); ucitajVreme(); }, zatvori: () => $('#dlg').close(),
+  rez: (x) => { ui.v = x; idi('rezidba'); }, vreme: () => { vreme = null; crtaj(); ucitajVreme(true); }, nadji: nadjiMe, uradjeno: (k) => { st.poslovi[k] = true; promena(); toast('Zabeleženo'); }, zatvori: () => $('#dlg').close(),
   prskao: (k) => unos(null, nadji(k)), nov: () => unos(), izmeni: (id) => unos(st.dnevnik.find((e) => e.id === id)),
   presk: (k) => { st.preskoci[k] = true; promena(); }, vrati: (k) => { delete st.preskoci[k]; promena(); },
   obrisi: (id) => { if (!confirm('Obrisati ovaj upis?')) return; st.dnevnik = st.dnevnik.filter((e) => e.id !== id); $('#dlg').close(); promena(); },
@@ -375,7 +469,7 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', async (e) => {
   if (e.target.id === 'vis') { st.visina = +e.target.value; promena(); }
-  if (e.target.id === 'mes') { const m = MESTA.find((x) => x[0] === e.target.value); st.mesto = m ? { ime: m[0], lat: m[1], lon: m[2] } : null; vreme = null; promena(); ucitajVreme(); }
+  if (e.target.id === 'mes') { if (e.target.value === LOK) return; const m = MESTA.find((x) => x[0] === e.target.value); st.mesto = m ? { ime: m[0], lat: m[1], lon: m[2] } : null; vreme = null; promena(); ucitajVreme(); }
   if (e.target.id === 'fajl' && e.target.files[0]) {
     try { const x = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(x.dnevnik) || !Array.isArray(x.voce)) throw 0; if (!confirm('Zameniti sadašnje podatke podacima iz kopije?')) return; st = cist(x); vreme = null; $('#dlg').close(); promena(); ucitajVreme(); toast('Kopija je učitana'); } catch { toast('Ovo nije ispravna kopija'); }
     e.target.value = '';
@@ -383,7 +477,7 @@ document.addEventListener('change', async (e) => {
 });
 $('#set').addEventListener('click', podesavanja);
 let dan = ymd(danas());
-const osvezi = () => { if (ymd(danas()) !== dan) { dan = ymd(danas()); crtaj(); ucitajVreme(); } posaljiPodsetnike(); if (NATIVNO && $('#stn')) stanjeNativno(); };
+const osvezi = () => { if (ymd(danas()) !== dan) { dan = ymd(danas()); crtaj(); } ucitajVreme(); posaljiPodsetnike(); if (NATIVNO && $('#stn')) stanjeNativno(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) osvezi(); });
 setInterval(osvezi, 15 * 60e3);
 crtaj(); ucitajVreme();

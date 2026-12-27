@@ -15,6 +15,8 @@ PID=$(adb shell pidof $PKG | tr -d '\r')
 adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
 adb exec-out screencap -p > ekran.png
 node ci/probe.js || { adb logcat -d | grep -iE "Capacitor|chromium|AndroidRuntime" | tail -60; exit 1; }
+adb shell dumpsys jobscheduler | grep -q "$PKG/androidx.work" && echo "ok   praćenje prognoze je zakazano" || { echo "LOŠE praćenje prognoze nije zakazano"; exit 1; }
+adb exec-out screencap -p > ekran.png
 # zatvori aplikaciju (kao kad je sistem ugasi) i sačekaj zakazano obaveštenje
 adb shell input keyevent KEYCODE_HOME
 sleep 2

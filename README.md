@@ -15,9 +15,10 @@ Orezivanje i prskanje za trešnju, krušku viljamovku i šljivu. Android aplikac
 preuzmi [moj-vocnjak.apk](https://github.com/fianketo/Moj-asistent/releases/download/vocnjak/moj-vocnjak.apk), otvori ga i dozvoli instalaciju iz tog izvora.
 Nova verzija se instalira preko stare, podaci ostaju.
 
-- **Danas**: šta je sada na redu, u kojoj su fazi voćke, prognoza za prskanje (Open-Meteo, samo ako se izabere mesto), poslovi za mesec i zabrana berbe dok traje karenca.
+- **Danas**: šta je sada na redu, u kojoj su fazi voćke, preporuke po prognozi, poslovi za mesec i zabrana berbe dok traje karenca.
 - **Prskanje**: sve faze sa fotografijama, okvirnim datumima, sredstvom, aktivnom materijom i uputstvom. „Potvrdi fazu” pomera sve naredne datume; pomera ih i nadmorska visina.
 - **Orezivanje**: kada, koja je grana rodna (crteži i fotografije pupoljaka), šta se seče, gde se seče, greške.
+- **Prognoza** (Open-Meteo, za izabrani grad ili približnu lokaciju): najbolji termin za svako prskanje i orezivanje, mraz u cvetanju, kiša pred berbu, ispran fungicid, zalivanje, krečenje. Telefon je proverava na 3 sata i javlja i kad je aplikacija zatvorena. Računanje je na dva mesta, `dogadjaji()` u `app.js` i `PrognozaWorker.java`; test na emulatoru proverava da daju isto.
 - **Bolesti**: slike, prepoznavanje, šta raditi, kada se prska.
 - **Dnevnik**: upis prskanja, karenca, kalkulator količine sredstva.
 - **Podsetnici**: 3 dana ranije, na dan i pred istek roka. Zakazuje ih Android, pa stižu i kad je aplikacija zatvorena i posle restarta. Termini mogu i u kalendar telefona (`.ics`).

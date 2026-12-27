@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BatteryPlugin.class);
+        registerPlugin(PrognozaPlugin.class);
         super.onCreate(savedInstanceState);
         applyBarColors(getResources().getConfiguration());
     }
